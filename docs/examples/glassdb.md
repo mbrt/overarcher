@@ -91,6 +91,10 @@ flowchart LR
 Explore further:
 
 ```sh
+# Exclude both benchmark packages and their descendants.
+# This leaves 9 packages and 17 relationships; the legend is recalculated.
+cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*' --format mermaid
+
 # Show the compilation targets of two packages.
 cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans
 

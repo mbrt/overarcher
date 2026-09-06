@@ -43,9 +43,15 @@ To introduce a real use, add `pub page: Page,` to `Query` in `fixtures/catalog/s
 
 Text, JSON, and Mermaid default to the same first-level view. `--expand` opens one or more elements in place; siblings remain collapsed. Selecting a deeper element also opens its ancestors. `--level` focuses on one element's immediate children, retaining uses to the surrounding context. Selectors accept exact IDs, package names, or unambiguous names and module paths; ambiguous names produce an error with candidate IDs.
 
+Use `--exclude PATTERN [PATTERN ...]` to filter out elements, their descendants, and connected uses before grouping relationships. Patterns match whole names, full IDs, or module-path suffixes. `*` matches zero or more characters (including path separators); `?` matches one character. Matching is case-sensitive, and other characters are literal. Quote patterns so the shell passes them through. The option can be repeated, and any matching pattern excludes an element.
+
+Exclusions apply to focused and expanded views and to `--all`, across every output format. The workspace root remains available even when all its contents are excluded. Unmatched patterns leave the output selection unchanged; focusing on or expanding an excluded element reports an error. JSON records the filters, matched roots, and removal counts. Coverage notes still describe the complete extraction; unresolved targets cannot be excluded by target identity until they are resolved.
+
 Relationships are aggregated without source details by default. `--details` adds evidence and coverage notes; `--all` explicitly requests the complete hierarchy and uses. Full snapshots and detailed evidence preserve the underlying owning types and members.
 
 Mermaid view diagrams encode use counts as arrow widths. A legend shows the minimum, median, and maximum counts among the displayed relationships, with matching sample arrows. Widths use a logarithmic scale from 1.5 to 6 pixels, recalculated for each view. Equal counts have equal widths; when all counts match, every arrow is 3 pixels wide. Text and JSON retain exact counts.
+
+The arrow-width scale and legend are recalculated after exclusions, using only the remaining relationships.
 
 ## Explore GlassDB
 
@@ -54,6 +60,12 @@ See the [generated first-level diagram](docs/examples/glassdb.md).
 ```sh
 # The first level has 11 workspace packages.
 cargo run -- ~/priv/glassdb-rs
+
+# Hide both benchmark packages with one pattern.
+cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*'
+
+# Combine an exact name and a wildcard pattern in a diagram.
+cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*' glassdb-proto --format mermaid
 
 # Expand two packages to show their compilation targets.
 cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans

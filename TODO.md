@@ -4,7 +4,8 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## To implement
 
-- [ ] Allow filtering out selected elements from a view, for example `glassdb-bench-scale` in the GlassDB example. Exclude their descendants and connected relationships consistently across text, JSON, and Mermaid, and recalculate the arrow-width legend for the remaining relationships.
+- [x] Filter selected elements with `--exclude`, including `*` and `?` patterns such as `glassdb-bench-*`. Descendants and connected uses are excluded across text, JSON, and Mermaid, and the arrow-width legend is recalculated. Checked on GlassDB and targeted filtering cases; see [view filtering](docs/design.md#what-a-level-should-show).
+- [ ] Include only selected packages and their observed dependencies up to a configurable depth: 1 includes direct dependencies, 2 also includes dependencies of those dependencies, and so on. Support multiple starting packages; dependency depth is separate from hierarchy expansion.
 - [ ] Evaluate semantic Rust extraction on GlassDB, including method receivers, field accesses, trait implementations, and generic references that the current syntax-based prototype cannot resolve reliably.
 - [ ] Select and record the analysis configuration: Cargo targets, features, conditional compilation, and inclusion of tests and benchmarks.
 - [ ] Improve coverage of macros, generated code, `#[path]` modules, and incomplete projects, retaining source evidence and explicit reasons for unresolved or skipped analysis.
@@ -16,6 +17,7 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## Open questions
 
+- [ ] Why does the GlassDB diagram show no incoming dependencies on `glassdb-proto`? Trace actual uses in the source and determine whether extraction, name resolution, or projection is missing them.
 - [ ] What evidence shows that an actual use requires knowledge of an implementation detail rather than an appropriate interface?
 - [ ] How should interfaces and their explanations be established: inferred from observed uses and conventions, explicitly described by users, or a combination? What role, if any, should language models have?
 - [ ] Which semantic extraction approach should replace or complement `syn`? Evaluate rust-analyzer integration against coverage and maintenance costs.

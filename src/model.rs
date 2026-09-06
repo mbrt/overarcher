@@ -36,6 +36,14 @@ pub struct Snapshot {
 }
 
 #[derive(Serialize)]
+pub struct Exclusions {
+    pub patterns: Vec<String>,
+    pub matched_roots: Vec<String>,
+    pub removed_elements: usize,
+    pub removed_observations: usize,
+}
+
+#[derive(Serialize)]
 pub struct Link {
     pub from: String,
     pub to: String,
@@ -80,6 +88,65 @@ impl Snapshot {
             .filter(|n| n.parent.as_deref() == Some(scope))
             .map(|n| n.id.clone())
             .collect()
+    }
+
+    pub fn exclude(&mut self, patterns: &[String]) -> Exclusions {
+        let matched: BTreeSet<_> =
+            self.elements
+                .values()
+                .filter(|node| {
+                    node.id != "workspace"
+                        && patterns.iter().any(|pattern| {
+                            wildcard_matches(pattern, &node.name)
+                                || wildcard_matches(pattern, &node.id)
+                                || node.id.match_indices("::").any(|(index, _)| {
+                                    wildcard_matches(pattern, &node.id[index + 2..])
+                                })
+                        })
+                })
+                .map(|node| node.id.clone())
+                .collect();
+
+        let has_matching_ancestor = |id: &str| {
+            let mut parent = self.elements[id].parent.as_deref();
+            while let Some(id) = parent {
+                if matched.contains(id) {
+                    return true;
+                }
+                parent = self
+                    .elements
+                    .get(id)
+                    .and_then(|node| node.parent.as_deref());
+            }
+            false
+        };
+        let matched_roots = matched
+            .iter()
+            .filter(|id| !has_matching_ancestor(id))
+            .cloned()
+            .collect();
+        let removed: BTreeSet<_> = self
+            .elements
+            .keys()
+            .filter(|id| matched.contains(*id) || has_matching_ancestor(id))
+            .cloned()
+            .collect();
+        let observations_before = self.uses.len();
+        // Filter evidence before aggregation so excluded uses cannot reappear as context edges.
+        self.uses.retain(|usage| {
+            !std::iter::once(usage.from.as_str())
+                .chain(usage.member.as_deref())
+                .chain(usage.to.as_deref())
+                .chain(usage.target_member.as_deref())
+                .any(|id| removed.contains(id))
+        });
+        self.elements.retain(|id, _| !removed.contains(id));
+        Exclusions {
+            patterns: patterns.to_vec(),
+            matched_roots,
+            removed_elements: removed.len(),
+            removed_observations: observations_before - self.uses.len(),
+        }
     }
 
     pub fn contains(&self, scope: &str, id: &str) -> bool {
@@ -212,4 +279,24 @@ impl Snapshot {
         }
         Ok(result)
     }
+}
+
+/// Match a whole name or path: `*` spans any characters and `?` spans one character.
+fn wildcard_matches(pattern: &str, value: &str) -> bool {
+    let value: Vec<_> = value.chars().collect();
+    let mut matched = vec![false; value.len() + 1];
+    matched[0] = true;
+    for token in pattern.chars() {
+        if token == '*' {
+            for index in 1..matched.len() {
+                matched[index] |= matched[index - 1];
+            }
+        } else {
+            for index in (1..matched.len()).rev() {
+                matched[index] = matched[index - 1] && (token == '?' || token == value[index - 1]);
+            }
+            matched[0] = false;
+        }
+    }
+    matched[value.len()]
 }

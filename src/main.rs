@@ -1,7 +1,7 @@
 mod extract;
 mod model;
 
-use model::{Level, Snapshot};
+use model::{Exclusions, Level, Snapshot};
 use std::{
     collections::{BTreeMap, BTreeSet},
     env,
@@ -20,6 +20,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut format = String::from("text");
     let mut scope = None;
     let mut expand = Vec::new();
+    let mut exclude = Vec::new();
     let mut details = false;
     let mut all = false;
     let mut input_set = false;
@@ -28,18 +29,23 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         match arg.as_str() {
             "--help" | "-h" => {
                 println!(
-                    "overarcher [PROJECT | FILE.rs] [OPTIONS]\n\nDefault: the workspace's first level, with aggregate actual uses.\n\n  --expand BLOCK...           Open one or more blocks, keeping siblings collapsed\n  --level BLOCK               Focus on a block's immediate children\n  --format text|json|mermaid  Select output (default: text)\n  --details                  Include source evidence and full coverage notes\n  --all                      Dump the complete hierarchy and observations\n\nBlocks accept exact IDs, package names, or unambiguous names/module paths.\nDeep expansion opens its ancestors too. --expand can be repeated.\n\nExamples:\n  cargo run -- ~/priv/glassdb-rs\n  cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans\n  cargo run -- ~/priv/glassdb-rs --level glassdb_storage\n\nPrototype: syntax-based observations, not compiler resolution or a purity verdict."
+                    "overarcher [PROJECT | FILE.rs] [OPTIONS]\n\nDefault: the workspace's first level, with aggregate actual uses.\n\n  --expand BLOCK...           Open one or more blocks, keeping siblings collapsed\n  --exclude PATTERN...       Exclude matching blocks, descendants, and connected uses\n  --level BLOCK               Focus on a block's immediate children\n  --format text|json|mermaid  Select output (default: text)\n  --details                  Include source evidence and full coverage notes\n  --all                      Dump all remaining elements and observations\n\nBlocks accept exact IDs, package names, or unambiguous names/module paths.\nDeep expansion opens its ancestors too. --expand and --exclude can be repeated.\nExclusions match names, IDs, or module paths; * spans any characters and ? one.\nQuote wildcard patterns to keep your shell from expanding them.\n\nExamples:\n  cargo run -- ~/priv/glassdb-rs\n  cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*'\n  cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans\n  cargo run -- ~/priv/glassdb-rs --level glassdb_storage\n\nPrototype: syntax-based observations, not compiler resolution or a purity verdict."
                 );
                 return Ok(());
             }
             "--level" => scope = Some(args.next().ok_or("--level needs a block name or ID")?),
-            "--expand" => {
-                let before = expand.len();
+            "--expand" | "--exclude" => {
+                let values = if arg == "--expand" {
+                    &mut expand
+                } else {
+                    &mut exclude
+                };
+                let before = values.len();
                 while args.peek().is_some_and(|a| !a.starts_with('-')) {
-                    expand.push(args.next().unwrap());
+                    values.push(args.next().unwrap());
                 }
-                if before == expand.len() {
-                    return Err("--expand needs one or more block names or IDs".into());
+                if before == values.len() {
+                    return Err(format!("{arg} needs one or more names, IDs, or patterns").into());
                 }
             }
             "--format" => format = args.next().ok_or("--format needs text, json, or mermaid")?,
@@ -58,17 +64,46 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if all && (scope.is_some() || !expand.is_empty()) {
         return Err("--all cannot be combined with --level or --expand".into());
     }
-    let snapshot = extract::analyze(&input)?;
+    let mut snapshot = extract::analyze(&input)?;
     let scope = scope
         .as_deref()
         .map(|s| snapshot.select(s, "workspace"))
         .transpose()?
         .unwrap_or_else(|| "workspace".into());
+    let exclusions = if exclude.is_empty() {
+        None
+    } else {
+        Some(snapshot.exclude(&exclude))
+    };
+    if !snapshot.elements.contains_key(&scope) {
+        return Err(format!(
+            "selected level {scope:?} was excluded; choose another level or change --exclude"
+        )
+        .into());
+    }
     let level = snapshot.level(&scope, &expand)?;
     match format.as_str() {
-        "json" => print_json(&snapshot, &level, all, details)?,
-        "mermaid" => print_mermaid(&snapshot, &level, all),
-        _ => print_text(&snapshot, &level, all, details),
+        "json" => print_json(&snapshot, &level, all, details, exclusions.as_ref())?,
+        "mermaid" => {
+            print_mermaid(&snapshot, &level, all);
+            if let Some(exclusions) = &exclusions {
+                println!(
+                    "  %% Filtered out {} elements and {} observations.",
+                    exclusions.removed_elements, exclusions.removed_observations
+                );
+            }
+        }
+        _ => {
+            print_text(&snapshot, &level, all, details);
+            if let Some(exclusions) = &exclusions {
+                println!(
+                    "Excluded {} elements and {} observations ({} matched roots).",
+                    exclusions.removed_elements,
+                    exclusions.removed_observations,
+                    exclusions.matched_roots.len()
+                );
+            }
+        }
     }
     Ok(())
 }
@@ -78,14 +113,14 @@ fn print_json(
     level: &Level,
     all: bool,
     details: bool,
+    exclusions: Option<&Exclusions>,
 ) -> Result<(), serde_json::Error> {
     if all {
-        println!(
-            "{}",
-            serde_json::to_string_pretty(
-                &serde_json::json!({"schema":"overarcher-prototype-1","analysis":"syntax-only","snapshot":snapshot})
-            )?
-        );
+        let mut output = serde_json::json!({"schema":"overarcher-prototype-1","analysis":"syntax-only","snapshot":snapshot});
+        if let Some(exclusions) = exclusions {
+            output["exclusions"] = serde_json::to_value(exclusions)?;
+        }
+        println!("{}", serde_json::to_string_pretty(&output)?);
         return Ok(());
     }
     let evidence_ids: BTreeSet<_> = level
@@ -103,6 +138,9 @@ fn print_json(
         "relationships":level.links.iter().map(|l|serde_json::json!({"from":l.from,"to":l.to,"kind":l.kind,"observations":l.evidence.len()})).collect::<Vec<_>>(),
         "coverage":{"internal_observations":level.hidden_uses.len(),"unresolved_observations":level.unresolved_uses.len(),"notes":snapshot.limitations.len(),"complete":false},
     });
+    if let Some(exclusions) = exclusions {
+        output["exclusions"] = serde_json::to_value(exclusions)?;
+    }
     if details {
         output["relationships"] = serde_json::to_value(&level.links)?;
         output["evidence"] = serde_json::to_value(
