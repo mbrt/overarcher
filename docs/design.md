@@ -66,7 +66,11 @@ Start with explained findings and coverage, rather than a single purity score. �
 
 Show the enclosing element's role and interface, its immediate children with their roles and interfaces, and relationships among them. Summarize relationships to the surrounding context separately. Opening a child reveals its implementation, recursively.
 
-When projecting a relationship, map each endpoint to its displayed ancestor. Aggregate matching relationships for readability, but retain their kinds, evidence, and findings. Relationships wholly inside one collapsed element belong to its lower-level view; indicate descendant findings separately without mislabeling them as failures of the current level. Collapsing everything into one box cannot certify its contents.
+The default output shows only the workspace's first level, with its packages collapsed. Users can expand one or more elements in place while leaving siblings collapsed, or focus on a chosen element. Package and crate levels remain explicit; selectors can jump directly to a library or module by opening its ancestors. Text, JSON, and diagrams must use the same selected view. Source evidence and the complete snapshot require explicit requests so routine navigation stays compact.
+
+In view diagrams, arrow width represents the number of observed uses between each displayed pair. The legend shows sample arrows for the minimum, median, and maximum counts. The prototype uses a logarithmic width scale calculated from the current view; widths across different views are therefore not directly comparable. Exact counts remain available in text and JSON. This visual weight expresses observation volume, not architectural quality.
+
+When projecting a relationship, map each endpoint to its nearest displayed ancestor. Aggregate matching relationships for readability, but retain their kinds, evidence, and findings. Relationships wholly inside one collapsed element belong to its lower-level view; indicate descendant findings separately without mislabeling them as failures of the current level. Collapsing everything into one box cannot certify its contents.
 
 Explanations should cite source facts and distinguish authored or inferred intent. An optional language model could help draft summaries or propose findings; it should not be required to extract the graph or silently turn a guess into an architectural rule.
 
@@ -111,6 +115,10 @@ Initial experiment: the example produced `Query → Store` and `Store → Page`,
 
 One design implication is already visible: both the original and changed example collapse to `search → storage` at the module level. Assessing purity therefore requires retaining the underlying type and member uses behind each projected relationship; the collapsed arrows alone are insufficient.
 
+The next experiment uses `~/priv/glassdb-rs`: 11 workspace packages and 39 compilation targets. The default view presents the 11 packages and 24 matched relationships between package pairs, with evidence hidden until requested. `--expand` opens several chosen elements in place; `--level` focuses on one element. The same selection drives text, JSON, and Mermaid. A [generated first-level diagram](examples/glassdb.md) records this example.
+
+This experiment required simple syntactic matching across workspace path dependencies and re-exports. Dependency declarations populate the name lookup but create no use edges themselves. Renamed dependencies and custom library names were checked in a small temporary workspace; an unused dependency stayed absent from the graph until a type used it. External dependencies, type inference, trait implementations, and configuration selection still limit coverage.
+
 ## Next discussion
 
-Observed uses can tell us which parts of a module other types rely on. The next question is what evidence establishes that an observed use requires implementation knowledge: dependency structure, explicit module explanations, inferred conventions, or a combination. Accessibility alone cannot decide it. Also clarify whether a level follows Rust containment exclusively and whether the first real workflow is documentation browsing or reviewing a change.
+Track implementation work and unresolved design questions in [TODO.md](../TODO.md). Keep this document as the record of design reasoning and answers as those questions are resolved.

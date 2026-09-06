@@ -1,5 +1,5 @@
 use serde::Serialize;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Serialize)]
 pub struct Source {
@@ -46,7 +46,8 @@ pub struct Link {
 #[derive(Serialize)]
 pub struct Level {
     pub scope: String,
-    pub children: Vec<String>,
+    pub nodes: Vec<String>,
+    pub expanded: BTreeSet<String>,
     pub links: Vec<Link>,
     pub hidden_uses: Vec<usize>,
     pub unresolved_uses: Vec<usize>,
@@ -73,13 +74,63 @@ impl Snapshot {
         );
     }
 
-    fn bucket(&self, id: &str, scope: &str) -> String {
+    pub fn children(&self, scope: &str) -> Vec<String> {
+        self.elements
+            .values()
+            .filter(|n| n.parent.as_deref() == Some(scope))
+            .map(|n| n.id.clone())
+            .collect()
+    }
+
+    pub fn contains(&self, scope: &str, id: &str) -> bool {
+        let mut current = Some(id);
+        while let Some(id) = current {
+            if id == scope {
+                return true;
+            }
+            current = self.elements.get(id).and_then(|n| n.parent.as_deref());
+        }
+        false
+    }
+
+    pub fn select(&self, selector: &str, scope: &str) -> Result<String, String> {
+        for candidate in [selector.to_string(), format!("package:{selector}")] {
+            if self.elements.contains_key(&candidate) && self.contains(scope, &candidate) {
+                return Ok(candidate);
+            }
+        }
+        let matches: Vec<_> = self
+            .elements
+            .values()
+            .filter(|n| {
+                self.contains(scope, &n.id)
+                    && (n.name == selector || n.id.ends_with(&format!("::{selector}")))
+            })
+            .collect();
+        match matches.as_slice() {
+            [node] => Ok(node.id.clone()),
+            [] => Err(format!(
+                "no element {selector:?} in {scope}; use a name or ID from the displayed blocks"
+            )),
+            _ => Err(format!(
+                "ambiguous element {selector:?}; use an exact ID, for example:\n{}",
+                matches
+                    .iter()
+                    .take(8)
+                    .map(|n| format!("  {}", n.id))
+                    .collect::<Vec<_>>()
+                    .join("\n")
+            )),
+        }
+    }
+
+    fn bucket(&self, id: &str, scope: &str, visible: &BTreeSet<String>) -> String {
         if id == scope {
             return "@self".into();
         }
         let mut current = id;
         while let Some(element) = self.elements.get(current) {
-            if element.parent.as_deref() == Some(scope) {
+            if visible.contains(current) {
                 return current.into();
             }
             match element.parent.as_deref() {
@@ -90,20 +141,33 @@ impl Snapshot {
         "@outside".into()
     }
 
-    pub fn level(&self, scope: &str) -> Result<Level, String> {
+    pub fn level(&self, scope: &str, expand: &[String]) -> Result<Level, String> {
         if !self.elements.contains_key(scope) {
             return Err(format!(
-                "unknown level {scope:?}; run without --level to list IDs"
+                "unknown level {scope:?}; use a name or ID from the displayed blocks"
             ));
         }
+        let mut expanded = BTreeSet::new();
+        for selector in expand {
+            let id = self.select(selector, scope)?;
+            if self.children(&id).is_empty() {
+                return Err(format!("{id} has no children to expand"));
+            }
+            let mut current = id.as_str();
+            while current != scope {
+                expanded.insert(current.to_string());
+                current = self.elements[current].parent.as_deref().unwrap();
+            }
+        }
+        let mut visible: BTreeSet<String> = self.children(scope).into_iter().collect();
+        for id in &expanded {
+            visible.extend(self.children(id));
+        }
+        // Expanded ancestors remain visible as groups; all other nodes stay collapsed.
         let mut result = Level {
             scope: scope.into(),
-            children: self
-                .elements
-                .values()
-                .filter(|n| n.parent.as_deref() == Some(scope))
-                .map(|n| n.id.clone())
-                .collect(),
+            nodes: visible.iter().cloned().collect(),
+            expanded,
             links: Vec::new(),
             hidden_uses: Vec::new(),
             unresolved_uses: Vec::new(),
@@ -114,12 +178,12 @@ impl Snapshot {
                 .as_deref()
                 .filter(|id| self.elements.contains_key(*id))
                 .unwrap_or(&actual_use.from);
-            let from = self.bucket(from_id, scope);
+            let from = self.bucket(from_id, scope, &visible);
             let to = actual_use
                 .target_member
                 .as_deref()
                 .or(actual_use.to.as_deref())
-                .map(|id| self.bucket(id, scope));
+                .map(|id| self.bucket(id, scope, &visible));
             if from == "@outside" && to.as_deref().is_none_or(|id| id == "@outside") {
                 continue;
             }
@@ -127,7 +191,7 @@ impl Snapshot {
                 result.unresolved_uses.push(index);
                 continue;
             };
-            if from == to && from != "@self" {
+            if from == to && from != "@self" && !result.expanded.contains(&from) {
                 result.hidden_uses.push(index);
                 continue;
             }

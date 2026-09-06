@@ -2,7 +2,11 @@ mod extract;
 mod model;
 
 use model::{Level, Snapshot};
-use std::{collections::BTreeSet, env, path::PathBuf};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    env,
+    path::PathBuf,
+};
 
 fn main() {
     if let Err(error) = run() {
@@ -15,18 +19,32 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut input = PathBuf::from(".");
     let mut format = String::from("text");
     let mut scope = None;
+    let mut expand = Vec::new();
+    let mut details = false;
+    let mut all = false;
     let mut input_set = false;
-    let mut args = env::args().skip(1);
+    let mut args = env::args().skip(1).peekable();
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--help" | "-h" => {
                 println!(
-                    "overarcher [PROJECT | FILE.rs] [--level ID] [--format text|json|mermaid]\n\nPrototype: inspect source hierarchy and syntactic actual uses.\nDefault input: current Cargo project. Default output: hierarchy and observed uses.\nWith --level, show immediate children and projected uses.\nExample: cargo run -- fixtures/catalog --level catalog:lib:catalog\nNo compiler resolution, purity score, or visibility-based findings."
+                    "overarcher [PROJECT | FILE.rs] [OPTIONS]\n\nDefault: the workspace's first level, with aggregate actual uses.\n\n  --expand BLOCK...           Open one or more blocks, keeping siblings collapsed\n  --level BLOCK               Focus on a block's immediate children\n  --format text|json|mermaid  Select output (default: text)\n  --details                  Include source evidence and full coverage notes\n  --all                      Dump the complete hierarchy and observations\n\nBlocks accept exact IDs, package names, or unambiguous names/module paths.\nDeep expansion opens its ancestors too. --expand can be repeated.\n\nExamples:\n  cargo run -- ~/priv/glassdb-rs\n  cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans\n  cargo run -- ~/priv/glassdb-rs --level glassdb_storage\n\nPrototype: syntax-based observations, not compiler resolution or a purity verdict."
                 );
                 return Ok(());
             }
-            "--level" => scope = Some(args.next().ok_or("--level needs an element ID")?),
+            "--level" => scope = Some(args.next().ok_or("--level needs a block name or ID")?),
+            "--expand" => {
+                let before = expand.len();
+                while args.peek().is_some_and(|a| !a.starts_with('-')) {
+                    expand.push(args.next().unwrap());
+                }
+                if before == expand.len() {
+                    return Err("--expand needs one or more block names or IDs".into());
+                }
+            }
             "--format" => format = args.next().ok_or("--format needs text, json, or mermaid")?,
+            "--details" => details = true,
+            "--all" => all = true,
             _ if !arg.starts_with('-') && !input_set => {
                 input = arg.into();
                 input_set = true;
@@ -37,135 +55,222 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if !["text", "json", "mermaid"].contains(&format.as_str()) {
         return Err("format must be text, json, or mermaid".into());
     }
+    if all && (scope.is_some() || !expand.is_empty()) {
+        return Err("--all cannot be combined with --level or --expand".into());
+    }
     let snapshot = extract::analyze(&input)?;
-    let level = scope.as_deref().map(|s| snapshot.level(s)).transpose()?;
+    let scope = scope
+        .as_deref()
+        .map(|s| snapshot.select(s, "workspace"))
+        .transpose()?
+        .unwrap_or_else(|| "workspace".into());
+    let level = snapshot.level(&scope, &expand)?;
     match format.as_str() {
-        "json" => println!(
-            "{}",
-            serde_json::to_string_pretty(&serde_json::json!({
-                "schema": "overarcher-prototype-0", "analysis": "syntax-only", "snapshot": snapshot, "level": level
-            }))?
-        ),
-        "mermaid" => print_mermaid(&snapshot, level.as_ref()),
-        _ => print_text(&snapshot, level.as_ref()),
+        "json" => print_json(&snapshot, &level, all, details)?,
+        "mermaid" => print_mermaid(&snapshot, &level, all),
+        _ => print_text(&snapshot, &level, all, details),
     }
     Ok(())
 }
 
-fn print_text(snapshot: &Snapshot, level: Option<&Level>) {
-    println!("Overarcher prototype · syntax-only · actual uses, not accessibility\n");
-    if let Some(level) = level {
-        println!("Level: {}", level.scope);
-        for id in &level.children {
-            let node = &snapshot.elements[id];
-            println!("  {} [{}]  {}", node.name, node.kind, node.id);
+fn print_json(
+    snapshot: &Snapshot,
+    level: &Level,
+    all: bool,
+    details: bool,
+) -> Result<(), serde_json::Error> {
+    if all {
+        println!(
+            "{}",
+            serde_json::to_string_pretty(
+                &serde_json::json!({"schema":"overarcher-prototype-1","analysis":"syntax-only","snapshot":snapshot})
+            )?
+        );
+        return Ok(());
+    }
+    let evidence_ids: BTreeSet<_> = level
+        .links
+        .iter()
+        .flat_map(|l| l.evidence.iter())
+        .chain(level.unresolved_uses.iter())
+        .copied()
+        .collect();
+    let mut output = serde_json::json!({
+        "schema":"overarcher-prototype-1", "analysis":"syntax-only",
+        "scope":&snapshot.elements[&level.scope],
+        "expanded":level.expanded,
+        "blocks":level.nodes.iter().map(|id| &snapshot.elements[id]).collect::<Vec<_>>(),
+        "relationships":level.links.iter().map(|l|serde_json::json!({"from":l.from,"to":l.to,"kind":l.kind,"observations":l.evidence.len()})).collect::<Vec<_>>(),
+        "coverage":{"internal_observations":level.hidden_uses.len(),"unresolved_observations":level.unresolved_uses.len(),"notes":snapshot.limitations.len(),"complete":false},
+    });
+    if details {
+        output["relationships"] = serde_json::to_value(&level.links)?;
+        output["evidence"] = serde_json::to_value(
+            evidence_ids
+                .iter()
+                .map(|&i| (i.to_string(), &snapshot.uses[i]))
+                .collect::<BTreeMap<_, _>>(),
+        )?;
+        output["limitations"] = serde_json::to_value(&snapshot.limitations)?;
+    }
+    println!("{}", serde_json::to_string_pretty(&output)?);
+    Ok(())
+}
+
+fn print_text(snapshot: &Snapshot, level: &Level, all: bool, details: bool) {
+    println!("Overarcher · syntax-only · {}\n", level.scope);
+    if all {
+        print_blocks(snapshot, level, "workspace", 0, true);
+        println!("\nObserved uses:");
+        for usage in &snapshot.uses {
+            print_use(usage);
         }
+    } else {
+        print_blocks(snapshot, level, &level.scope, 0, false);
         println!("\nObserved relationships:");
+        let mut pairs: BTreeMap<(&str, &str), Vec<String>> = BTreeMap::new();
         for link in &level.links {
+            pairs
+                .entry((&link.from, &link.to))
+                .or_default()
+                .push(format!("{} {}", link.evidence.len(), link.kind));
+        }
+        if pairs.is_empty() {
+            println!("  No matched uses cross these blocks in this analysis.");
+        }
+        for ((from, to), counts) in pairs {
             println!(
-                "  {} -> {} [{}; {} observations]",
-                link.from,
-                link.to,
-                link.kind,
-                link.evidence.len()
+                "  {} -> {}  ({})",
+                label(from, level),
+                label(to, level),
+                counts.join(", ")
             );
-            for &index in &link.evidence {
-                let usage = &snapshot.uses[index];
-                println!(
-                    "    {}:{}  {}",
-                    usage.source.file, usage.source.line, usage.spelling
-                );
+        }
+        if details {
+            println!("\nSource evidence for this view:");
+            let evidence: BTreeSet<_> = level
+                .links
+                .iter()
+                .flat_map(|l| l.evidence.iter())
+                .chain(level.unresolved_uses.iter())
+                .collect();
+            for &index in evidence {
+                print_use(&snapshot.uses[index]);
             }
         }
         println!(
-            "  {} uses inside collapsed elements; {} unresolved uses at this scope.",
+            "\n{} observations inside collapsed blocks; {} unresolved observations in this scope.",
             level.hidden_uses.len(),
             level.unresolved_uses.len()
         );
-    } else {
-        print_tree(snapshot, "workspace", 0);
-        println!("\nObserved uses (syntactic matches need semantic verification):");
-        for usage in &snapshot.uses {
-            println!(
-                "  {} -> {} [{}] {}:{} ({})",
-                usage.from,
-                usage.to.as_deref().unwrap_or("?"),
-                usage.kind,
-                usage.source.file,
-                usage.source.line,
-                usage.spelling
-            );
+        println!("Expand: --expand BLOCK [BLOCK ...]   Focus: --level BLOCK");
+    }
+    println!(
+        "Partial analysis; {} coverage notes. Use --details for evidence and limitations.",
+        snapshot.limitations.len()
+    );
+    if details || all {
+        for limitation in &snapshot.limitations {
+            println!("  - {limitation}");
         }
     }
-    println!("\nCoverage / limitations:");
-    for limitation in &snapshot.limitations {
-        println!("  - {limitation}");
+}
+
+fn print_use(usage: &model::ActualUse) {
+    println!(
+        "  {} -> {} [{}] {}:{} ({})",
+        usage.from,
+        usage.to.as_deref().unwrap_or("?"),
+        usage.kind,
+        usage.source.file,
+        usage.source.line,
+        usage.spelling
+    );
+}
+
+fn print_blocks(snapshot: &Snapshot, level: &Level, scope: &str, depth: usize, all: bool) {
+    for id in snapshot.children(scope) {
+        let node = &snapshot.elements[&id];
+        let children = snapshot.children(&id).len();
+        let state = if children == 0 {
+            "".into()
+        } else if all || level.expanded.contains(&id) {
+            " · expanded".into()
+        } else {
+            format!(" · {children} children")
+        };
+        println!(
+            "{}{} [{}{}]  {}",
+            "  ".repeat(depth),
+            node.name,
+            node.kind,
+            state,
+            id
+        );
+        if all || level.expanded.contains(&id) {
+            print_blocks(snapshot, level, &id, depth + 1, all);
+        }
     }
 }
 
-fn print_tree(snapshot: &Snapshot, id: &str, depth: usize) {
-    let node = &snapshot.elements[id];
-    println!(
-        "{}{} [{}]  {}",
-        "  ".repeat(depth),
-        node.name,
-        node.kind,
-        node.id
-    );
-    for child in snapshot
-        .elements
-        .values()
-        .filter(|n| n.parent.as_deref() == Some(id))
-    {
-        print_tree(snapshot, &child.id, depth + 1);
+fn label<'a>(id: &'a str, level: &Level) -> &'a str {
+    if id == "@outside" {
+        return "surrounding context";
     }
+    if id == "@self" {
+        return "self";
+    }
+    id.strip_prefix(&format!("{}::", level.scope))
+        .or_else(|| id.strip_prefix("package:"))
+        .unwrap_or(id)
 }
 
-fn print_mermaid(snapshot: &Snapshot, level: Option<&Level>) {
-    println!(
-        "flowchart LR\n  %% Syntax-only prototype; no purity verdict. Unknown uses are retained in JSON/text."
-    );
-    let mut ids: BTreeSet<String> = match level {
-        Some(level) => level.children.iter().cloned().collect(),
-        None => snapshot.elements.keys().cloned().collect(),
+fn print_mermaid(snapshot: &Snapshot, level: &Level, all: bool) {
+    println!("flowchart LR\n  %% Partial syntax analysis; no purity verdict.");
+    let mut ids: BTreeSet<String> = if all {
+        snapshot.elements.keys().cloned().collect()
+    } else {
+        level.nodes.iter().cloned().collect()
     };
-    if let Some(level) = level {
+    if !all {
         for link in &level.links {
             ids.extend([link.from.clone(), link.to.clone()]);
         }
     }
     let ids: Vec<_> = ids.into_iter().collect();
-    for (index, id) in ids.iter().enumerate() {
-        let label = snapshot
+    let index = |id: &str| ids.iter().position(|x| x == id).unwrap();
+    let text = |id: &str| {
+        let name = snapshot
             .elements
             .get(id)
             .map(|n| format!("{} ({})", n.name, n.kind))
-            .unwrap_or_else(|| id.clone());
-        println!(
-            "  n{index}[\"{}\"]",
-            label
-                .replace('&', "&amp;")
-                .replace('"', "&quot;")
-                .replace('<', "&lt;")
-        );
-    }
-    let index = |id: &str| ids.iter().position(|x| x == id).unwrap();
-    if let Some(level) = level {
-        for link in &level.links {
-            println!(
-                "  n{} -->|{}: {}| n{}",
-                index(&link.from),
-                link.kind,
-                link.evidence.len(),
-                index(&link.to)
-            );
+            .unwrap_or_else(|| label(id, level).into());
+        name.replace('&', "&amp;")
+            .replace('"', "&quot;")
+            .replace('<', "&lt;")
+    };
+    fn draw(
+        snapshot: &Snapshot,
+        level: &Level,
+        id: &str,
+        ids: &[String],
+        text: &dyn Fn(&str) -> String,
+    ) {
+        let index = ids.iter().position(|x| x == id).unwrap();
+        if level.expanded.contains(id) {
+            println!("  subgraph n{index}[\"{}\"]", text(id));
+            for child in snapshot.children(id) {
+                draw(snapshot, level, &child, ids, text);
+            }
+            println!("  end");
+        } else {
+            println!("  n{index}[\"{}\"]", text(id));
         }
-        println!(
-            "  %% {} uses within collapsed elements; {} unresolved uses at this scope.",
-            level.hidden_uses.len(),
-            level.unresolved_uses.len()
-        );
-    } else {
+    }
+    if all {
+        for id in &ids {
+            println!("  n{}[\"{}\"]", index(id), text(id));
+        }
         for node in snapshot.elements.values() {
             if let Some(parent) = &node.parent {
                 println!("  n{} -. contains .-> n{}", index(parent), index(&node.id));
@@ -181,5 +286,68 @@ fn print_mermaid(snapshot: &Snapshot, level: Option<&Level>) {
                 );
             }
         }
+    } else {
+        for id in snapshot.children(&level.scope) {
+            draw(snapshot, level, &id, &ids, &text);
+        }
+        for id in ids.iter().filter(|id| id.starts_with('@')) {
+            println!("  n{}[\"{}\"]", index(id), text(id));
+        }
+        let mut pairs: BTreeMap<(&str, &str), usize> = BTreeMap::new();
+        for link in &level.links {
+            *pairs.entry((&link.from, &link.to)).or_default() += link.evidence.len();
+        }
+        if !pairs.is_empty() {
+            let mut counts: Vec<_> = pairs.values().copied().collect();
+            counts.sort_unstable();
+            let minimum = counts[0] as f64;
+            let maximum = counts[counts.len() - 1] as f64;
+            let median =
+                (counts[(counts.len() - 1) / 2] as f64 + counts[counts.len() / 2] as f64) / 2.0;
+            // A logarithmic scale keeps smaller relationships visible across large ranges.
+            let width = |count: f64| {
+                if minimum == maximum {
+                    3.0
+                } else {
+                    1.5 + 4.5 * (count.ln() - minimum.ln()) / (maximum.ln() - minimum.ln())
+                }
+            };
+            for (edge, ((from, to), count)) in pairs.iter().enumerate() {
+                println!("  n{} --> n{}", index(from), index(to));
+                println!(
+                    "  linkStyle {edge} stroke-width:{:.2}px",
+                    width(*count as f64)
+                );
+            }
+            println!(
+                "  subgraph use_legend[\"Actual uses · logarithmic width · per view\"]\n    direction LR"
+            );
+            for (sample, (name, count)) in [
+                ("Minimum", minimum),
+                ("Median", median),
+                ("Maximum", maximum),
+            ]
+            .iter()
+            .enumerate()
+            {
+                println!(
+                    "    legend_{sample}_from[\"{name}: {count} uses\"] --> legend_{sample}_to[\" \"]"
+                );
+            }
+            println!("  end\n  classDef legend_sample fill:transparent,stroke:transparent");
+            for (sample, count) in [minimum, median, maximum].iter().enumerate() {
+                println!("  class legend_{sample}_from,legend_{sample}_to legend_sample");
+                println!(
+                    "  linkStyle {} stroke-width:{:.2}px",
+                    pairs.len() + sample,
+                    width(*count)
+                );
+            }
+        }
+        println!(
+            "  %% {} internal observations; {} unresolved observations at this scope.",
+            level.hidden_uses.len(),
+            level.unresolved_uses.len()
+        );
     }
 }

@@ -25,6 +25,7 @@ struct Scanner {
     snapshot: Snapshot,
     units: Vec<Unit>,
     aliases: BTreeMap<String, String>,
+    dependencies: BTreeMap<String, BTreeMap<String, String>>,
     active_files: BTreeSet<PathBuf>,
     root: PathBuf,
 }
@@ -35,6 +36,7 @@ pub fn analyze(input: &Path) -> Result<Snapshot, Box<dyn Error>> {
         snapshot: Snapshot::default(),
         units: Vec::new(),
         aliases: BTreeMap::new(),
+        dependencies: BTreeMap::new(),
         active_files: BTreeSet::new(),
         root: if input.is_file() {
             input.parent().unwrap().into()
@@ -83,10 +85,41 @@ pub fn analyze(input: &Path) -> Result<Snapshot, Box<dyn Error>> {
         let members = metadata["workspace_members"]
             .as_array()
             .ok_or("metadata has no members")?;
-        for package in metadata["packages"]
+        let packages = metadata["packages"]
             .as_array()
-            .ok_or("metadata has no packages")?
-        {
+            .ok_or("metadata has no packages")?;
+        let mut libraries = BTreeMap::new();
+        for package in packages.iter().filter(|p| members.contains(&p["id"])) {
+            for target in package["targets"]
+                .as_array()
+                .ok_or("package has no targets")?
+            {
+                if target["kind"].as_array().is_some_and(|kinds| {
+                    kinds
+                        .iter()
+                        .any(|k| matches!(k.as_str(), Some("lib" | "rlib" | "proc-macro")))
+                }) {
+                    let manifest = PathBuf::from(
+                        package["manifest_path"]
+                            .as_str()
+                            .ok_or("missing manifest path")?,
+                    );
+                    libraries.insert(
+                        fs::canonicalize(manifest.parent().unwrap())?,
+                        (
+                            format!(
+                                "{}:{}:{}",
+                                package["name"].as_str().unwrap(),
+                                target["kind"][0].as_str().unwrap(),
+                                target["name"].as_str().unwrap()
+                            ),
+                            target["name"].as_str().unwrap().to_string(),
+                        ),
+                    );
+                }
+            }
+        }
+        for package in packages {
             if !members.contains(&package["id"]) {
                 continue;
             }
@@ -102,6 +135,30 @@ pub fn analyze(input: &Path) -> Result<Snapshot, Box<dyn Error>> {
                 let kind = target["kind"][0].as_str().unwrap_or("unknown");
                 let target_name = target["name"].as_str().ok_or("target has no name")?;
                 let crate_id = format!("{name}:{kind}:{target_name}");
+                let mut dependencies = BTreeMap::new();
+                for dependency in package["dependencies"]
+                    .as_array()
+                    .ok_or("package has no dependencies")?
+                {
+                    let Some(path) = dependency["path"].as_str() else {
+                        continue;
+                    };
+                    if let Some((library, library_name)) = libraries.get(&fs::canonicalize(path)?) {
+                        let import_name = dependency["rename"]
+                            .as_str()
+                            .map(|name| name.replace('-', "_"))
+                            .unwrap_or_else(|| library_name.clone());
+                        dependencies.insert(import_name, library.clone());
+                    }
+                }
+                let package_dir = PathBuf::from(package["manifest_path"].as_str().unwrap());
+                if let Some((library, import_name)) =
+                    libraries.get(&fs::canonicalize(package_dir.parent().unwrap())?)
+                    && library != &crate_id
+                {
+                    dependencies.insert(import_name.clone(), library.clone());
+                }
+                scanner.dependencies.insert(crate_id.clone(), dependencies);
                 let file =
                     PathBuf::from(target["src_path"].as_str().ok_or("target has no source")?);
                 scanner
@@ -115,7 +172,8 @@ pub fn analyze(input: &Path) -> Result<Snapshot, Box<dyn Error>> {
     scanner.snapshot.limitations.extend([
         "Syntax-only prototype: local name matches are candidates, not compiler-resolved facts. No purity verdict.".into(),
         "Observes declared type paths, explicit path calls, construction, method-call and field-access syntax. Imports and visibility alone create no uses.".into(),
-        "No type inference, macro expansion, cfg evaluation, dependency-crate resolution, or runtime call graph. Generic/trait resolution and local shadowing are unsupported.".into(),
+        "No type inference, macro expansion, cfg evaluation, external dependency analysis, or runtime call graph. Generic/trait resolution and local shadowing are unsupported.".into(),
+        "Workspace path dependencies and simple re-exports support syntactic matching only; Cargo declarations alone create no actual-use relationships. All discovered targets and cfg alternatives are scanned.".into(),
         "Fields and methods are presented under their types; actual uses are aggregated by owning type, with member/source evidence. Free functions retain their own identity.".into(),
     ]);
     scanner.snapshot.limitations.sort();
@@ -178,6 +236,12 @@ impl Scanner {
         crate_id: &str,
         module_dir: &Path,
     ) -> Result<(), Box<dyn Error>> {
+        if let Some(dependencies) = self.dependencies.get(crate_id) {
+            for (name, target) in dependencies {
+                self.aliases
+                    .insert(format!("{module}::{name}"), target.clone());
+            }
+        }
         for item in &items {
             let declaration = match item {
                 Item::Struct(n) => Some((&n.ident, "struct")),
