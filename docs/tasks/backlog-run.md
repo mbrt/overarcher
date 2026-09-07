@@ -61,7 +61,7 @@ Removed the completed projection-conformance ticket and its dedicated brief afte
 
 ## Current review and decision preparation
 
-B09a candidate `03b0aa4` is frozen under reviewer `b06_semantic`; live demo `/tmp/overarcher-b09a-demo/demo.html` remains available, and acceptance will follow technical review. B04c is a bounded behavior-preserving optimization of B04a's measured repeated edge scans: owner `b04_performance`, `/tmp/overarcher-b04c`, branch `backlog/b04c-edge-routing`, base `e09d772`, cache/artifacts `/tmp/overarcher-build-b04c` and `/tmp/overarcher-b04c-artifacts`. It touches routing internals, independent from B01's controls/projection, with exact route/evidence equivalence required and no camera/navigation changes.
+B09a candidate `03b0aa4` passed review by `b06_semantic`; live demo `/tmp/overarcher-b09a-demo/demo.html` remains available for acceptance. The subsequently completed edge-routing optimization is described in the permanent performance report; it preserved routes, evidence, layout and camera behavior.
 
 Reviewed Q03 (`fe3d146` by `b06_semantic`), Q04 (`3f29451` by `b03_conformance`), and Q07 (`5113331` by `b03_conformance`) briefs were presented with options/consequences and recommendations through asynchronous input. Each awaits an actual answer; their branch worktrees remain needed. No proposed interface authority, finding threshold, or identity strategy is selected.
 
@@ -73,7 +73,7 @@ Using the reviewed permanent semantic-extraction report as the artifact, root pr
 
 ## Final routing review and resumption
 
-B04c committed `c3180805d4ac530cab12fdd6170311207efdfa05`; `b03_conformance` independently reviews it. Source geometry and behavior must remain unchanged; the permanent performance report, raw metrics, comparison script and fixture preserve the evidence. After a pass, prepare against current main, verify equivalence, integrate and remove its worktree before closure.
+Routing candidate `c3180805d4ac530cab12fdd6170311207efdfa05` passed independent review, integrated, and completed cleanup as recorded below. The permanent performance report, raw metrics, comparison script and fixture preserve its reusable evidence.
 
 The remaining feature answers are B01 kind filtering (`7e7b666`, guide/demo under `/tmp/overarcher-b01` and `/tmp/overarcher-b01-artifacts`) and B09a literal module paths (`03b0aa4`, guide/demo under `/tmp/overarcher-b09a` and `/tmp/overarcher-b09a-demo`). Approval of either permits its prepared branch to integrate after checking any newer main changes; then clean up and schedule newly ready work. B02 follows B01's shared projection/UI baseline and the already recorded outgoing-only decision.
 
@@ -82,3 +82,9 @@ Q01/Q03/Q04/Q05/Q06/Q07/Q09/Q12 await actual user choices; Q06 needs both execut
 ## Routing completion
 
 Independent review passed `c318080`; routing implementation integrated `630787f` with mechanically unchanged reviewed files, and integration-check route equality passed. Cleanup records integrated `c6e11ba`; clean worktree `/tmp/overarcher-b04c` was removed after checking durable ancestry, processes and artifacts. The permanent [routing report](../research/edge-routing.md), raw timings and regression/comparison tools remain.
+
+## End-of-run cleanup checkpoint
+
+Deleted the completed, unreferenced routing ticket and dedicated brief after closure evidence was committed at `af137f2`. Checked canonical retained tickets and the current B01, B09a, Q03, Q04, Q07 and Q09 briefs in their active worktrees; none referenced the routing ticket. No permanent document linked its deleted brief. Code, tests, benchmark/comparison scripts, durable report/raw evidence remain. Rechecked remaining ticket references: measurement and semantic-research tickets remain referenced, as do the completed selection decisions.
+
+No ready implementation or actionable active work remains without a human answer. All delegated agents have completed their assignments. Preserve B01/B09a acceptance worktrees and demos, plus Q03/Q04/Q07/Q09 decision-brief worktrees; no servers are required. Canonical TODO lists every pending request and dependency. The final coordination worktree is temporary and will be removed after these records are merged; retained item paths remain available for resumption.
