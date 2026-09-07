@@ -25,6 +25,7 @@ The user requested TODO-driven work, linked Markdown details, explicit readiness
 - Instructions: [develop-backlog](../../.agents/skills/develop-backlog/SKILL.md).
 - Project decision: [development workflow](../design.md#development-workflow).
 - Skill validation passes, the five workflow files' local Markdown links resolve, and `git diff --check` passes. The walkthrough below was checked against the rules, including resumption and behavior changes during integration. No product code changes or product tests are part of this item.
+- Integration with main at `5b41c5c`: all four `cargo test --offline` regression tests pass; Rust formatting, skill validation, and local workflow link checks pass. TODO conflicts retain the accepted HTML ticket and new follow-ups while preserving approved completed-ticket pruning; the design conflict retains both HTML and workflow sections. The skill and AGENTS.md match approved candidate `1cfcdf0` exactly, and product code, fixtures, tests, Cargo files, and README match main exactly. The conflict resolutions preserve accepted behavior.
 
 ## Guided review
 

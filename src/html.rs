@@ -1,0 +1,23 @@
+//! Standalone exploration prototype. Assets are embedded; no server or CDN is needed.
+use crate::model::{Level, Snapshot};
+
+pub fn print(
+    snapshot: &Snapshot,
+    level: &Level,
+    exclude: &[String],
+    project: &str,
+) -> Result<(), serde_json::Error> {
+    let data = serde_json::to_string(&serde_json::json!({
+        "snapshot": snapshot,
+        "project": project,
+        "initial": {"scope": level.scope, "expanded": level.expanded, "patterns": exclude},
+    }))?
+    // Project-controlled names and paths must never terminate the JSON script element.
+    .replace('<', "\\u003c");
+    let page = include_str!("html_explorer.html")
+        .replace("/* MODEL */", include_str!("html_model.js"))
+        .replace("/* EXPLORER */", include_str!("html_explorer.js"));
+    let (before, after) = page.split_once("__SNAPSHOT__").unwrap();
+    print!("{before}{data}{after}");
+    Ok(())
+}

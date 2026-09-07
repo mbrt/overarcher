@@ -5,6 +5,11 @@ Implementation work and open questions from the ongoing design discussion. See [
 ## To implement
 
 - [ ] **DEV-001 — active (integration):** Autonomous backlog workflow approved by the user on 2026-09-07. Merging the reviewed branch, then removing its worktree and completed ticket. Prerequisites: none. See the [task brief](docs/tasks/DEV-001-development-workflow.md).
+- [x] **HTML-001 — done:** Interactive HTML prototype accepted on 2026-09-07, independently reviewed, merged at `7c9248c`, and checked; its item worktree was removed. See the [task brief](docs/tasks/HTML-001-interactive-exploration.md) and [design](docs/design.md#interactive-html-exploration).
+- [ ] Filter displayed elements by kind, e.g. include only structs and exclude functions.
+- [ ] Focus on one component plus only its direct observed dependencies (one hop), hiding unrelated components.
+- [ ] Keep browser and CLI projection semantics aligned as filtering and selection evolve; evaluate shared projection code or conformance fixtures before stabilizing the HTML output.
+- [ ] Improve readability and interaction performance for large expanded diagrams; evaluate layout stability and snapshot size while retaining source evidence.
 - [ ] Include only selected packages and their observed dependencies up to a configurable depth: 1 includes direct dependencies, 2 also includes dependencies of those dependencies, and so on. Support multiple starting packages; dependency depth is separate from hierarchy expansion.
 - [ ] Evaluate semantic Rust extraction on GlassDB, including method receivers, field accesses, trait implementations, and generic references that the current syntax-based prototype cannot resolve reliably.
 - [ ] Extend import resolution beyond known public module globs: private/restricted globs, enum globs, and named exports or glob source modules that depend on other glob imports. Evaluate this with the semantic extraction work.
@@ -18,6 +23,8 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## Open questions
 
+- [ ] Does expanding components in place remain readable on GlassDB, or should focusing on a component become the primary navigation as diagrams get larger?
+- [ ] Should interactive documentation remain a generated snapshot, or should a local watch mode refresh analysis as source files change?
 - [ ] What evidence shows that an actual use requires knowledge of an implementation detail rather than an appropriate interface?
 - [ ] How should interfaces and their explanations be established: inferred from observed uses and conventions, explicitly described by users, or a combination? What role, if any, should language models have?
 - [ ] Which semantic extraction approach should replace or complement `syn`? Evaluate rust-analyzer integration against coverage and maintenance costs.
