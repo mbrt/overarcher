@@ -40,7 +40,8 @@ flowchart TD
     Human -->|Accepted| Integrate[Check combined result and merge automatically]
     Feature -->|No additional human review needed| Integrate
     Integrate --> Cleanup[Preserve records and remove item worktree]
-    Cleanup --> Done[Done: unblock dependents]
+    Cleanup --> Record[Commit and merge closure records on coordination branch]
+    Record --> Done[Done: unblock dependents]
 ```
 
 Walk through these three scenarios against the skill:
@@ -49,7 +50,7 @@ Walk through these three scenarios against the skill:
 2. **A disputed finding:** the implementer fixes it or rejects it with evidence. The reviewer examines that response. Unresolved judgment is shown to the human; the item cannot silently pass.
 3. **Human requests a feature change:** the item returns to active in its existing worktree. Checks and adversarial review cover the revision, then a refreshed guided demo requests acceptance. Dependents remain blocked until completion.
 
-Closure check: commit the candidate and review fixes on the item's branch. After all required reviews pass, verify the combined result and merge automatically, record the integration revision, preserve the review evidence and useful artifacts, remove the item worktree, and close the ticket. Periodic sweeps remove leftovers from closed tickets, while pending reviews and unpreserved work stay available with their retention reason recorded.
+Closure check: commit the candidate and review fixes on the item's branch. After all required reviews pass, verify the combined result and merge automatically, record the integration revision, preserve the review evidence and useful artifacts, and remove the item worktree. Commit and merge the factual closure records using a temporary coordination branch/worktree, then remove that temporary worktree; this bookkeeping does not create another ticket or require another feature review. Periodic sweeps remove leftovers from closed tickets, while pending reviews and unpreserved work stay available with their retention reason recorded.
 
 Expected decision: these scenarios preserve autonomy while retaining human control over feature acceptance. Reply `accept DEV-001` or name the rule or scenario to change. This new coordination capability is awaiting the same guided human acceptance it establishes for new features.
 
@@ -62,7 +63,8 @@ Expected decision: these scenarios preserve autonomy while retaining human contr
 - Follow-up requirement: remove worktrees on ticket closure and periodically clean up leftovers. Implementation adds closure conditions, safe preservation/removal, and a sweep at run boundaries and between batches.
 - Candidate `255d0b2` received independent review. **Implement:** the protection for active worktrees conflicted with removing a worktree before `done`. Add an explicit `active (cleanup)` phase after integration, review, preservation, and worker release; removal is permitted in that phase after confirming no process still needs the worktree. The reviewer verified candidate `81ba3e6`: resolved, with no remaining material findings.
 - Cleanup inventory at the cleanup amendment: the main checkout and this pending-review item worktree were retained. A separate HTML item worktree now also exists and belongs to its own active ticket. Retain this item worktree until acceptance, merge, and closure.
-- Follow-up requirement: commit work autonomously on separate branches and merge after successful review. The amendment defines successful review, automatic commits and merges, verification of the combined result, and preservation of unrelated changes. Independent review of this amendment is pending.
+- Follow-up requirement: commit work autonomously on separate branches and merge after successful review. The amendment defines successful review, automatic commits and merges, verification of the combined result, and preservation of unrelated changes.
+- Candidate `eecfbb9` received independent review. **Implement:** final closure records needed a commit path after deleting the item worktree. A temporary coordination branch/worktree now carries factual closure records, which are checked against the actual outcome, merged autonomously, and cleaned up without creating another ticket or feature-review cycle. Review-result-only commits likewise record evidence without reopening the implementation. The revision is awaiting re-review.
 
 ## Handoff
 
