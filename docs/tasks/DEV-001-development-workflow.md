@@ -58,7 +58,8 @@ Expected decision: these scenarios preserve autonomy while retaining human contr
 - **Implement:** acceptance now becomes stale when later edits change accepted behavior or invalidate the demonstrated criteria. Repeat guided human acceptance for those changes; record equivalence and checks for mechanical integration.
 - **Implement (optional review suggestion):** record the canonical TODO path and designated integration checkout/branch to make resumption explicit.
 - The reviewer examined revised candidate `71050e4` and these dispositions: no unresolved material findings or introduced contradictions.
-- Follow-up requirement: remove worktrees on ticket closure and periodically clean up leftovers. Implementation adds closure conditions, safe preservation/removal, and a sweep at run boundaries and between batches. Independent review of this addition is pending.
+- Follow-up requirement: remove worktrees on ticket closure and periodically clean up leftovers. Implementation adds closure conditions, safe preservation/removal, and a sweep at run boundaries and between batches.
+- Candidate `255d0b2` received independent review. **Implement:** the protection for active worktrees conflicted with removing a worktree before `done`. Add an explicit `active (cleanup)` phase after integration, review, preservation, and worker release; removal is permitted in that phase after confirming no process still needs the worktree. The revised candidate is awaiting re-review.
 
 ## Handoff
 
