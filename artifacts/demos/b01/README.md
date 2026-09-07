@@ -12,7 +12,7 @@ Five Rust regression tests and independent CLI/browser comparisons passed. Brows
 
 ## Regenerate
 
-The pages open directly after a fresh clone. After feature integration, regenerate from the integration checkout using the commands below; the temporary item worktree is no longer needed. These commands assume that checkout is `/home/mbrt/priv/overarcher`; adjust that path elsewhere. Cargo needs its normal dependency cache for offline builds.
+The pages open directly after a fresh clone. The feature integrated into `main` at `8a7bc4b`. Regenerate from the integration checkout using the commands below; the temporary item worktree has been removed. These commands assume that checkout is `/home/mbrt/priv/overarcher`; adjust that path elsewhere. Cargo needs its normal dependency cache for offline builds.
 
 ```sh
 cd /home/mbrt/priv/overarcher

@@ -106,3 +106,13 @@ The user approved `/tmp/overarcher-b09a-demo/demo.html`, byte-identical to the c
 The feature integrated at `b625bc2`, was checked in main, and its clean unused item worktree `/tmp/overarcher-b09a` was removed after cleanup-readiness record `882b75b`. B09a is complete; its retained task and README record actual acceptance and regeneration from main. Preserve the ticket while B09b refers to it and the demo while the B01 artifact guide links it. Earlier B09a acceptance-pending and item-worktree references above are historical.
 
 Cleanup rechecked the remaining registrations: B01 acceptance and Q03/Q04/Q07/Q09 decision worktrees remain required. B04a/B06 and selection-decision tickets remain referenced. No stale registration or newly ready implementation was found. B01's feature acceptance and the outstanding design choices remain pending; B09a approval does not settle them. Closure coordination worktree `/tmp/overarcher-b09a-closure` will be removed after merging these factual records.
+
+## Approved kind filtering completed; dependency-boundary question
+
+The user approved `artifacts/demos/b01/index.html`, accepting reviewed kind-filter behavior `7e7b666`. Combined candidate `8388591` passed independent integration review; nine Rust tests, 25 conformance scenarios, 178 route comparisons and formatting passed. Fresh combined catalog payload, SVG, evidence, kind controls, JSON export, reset and exclusions matched the approved page; narrow layout and page-error checks passed. Main's route/module-path changes are preserved.
+
+The feature integrated at `8a7bc4b`, was checked in main, and its clean unused worktree `/tmp/overarcher-b01` was removed after cleanup-readiness record `e9a66ad`. B01 is complete. Its ticket remains referenced by B02; retained guides still reference both accepted demos. Earlier B01 acceptance-pending and item-worktree references are historical.
+
+Read-only B02 preparation found that Q11 settled outgoing direction and expansion but not dependency box boundaries. Q13 compares the current browsing boundaries (`search → storage`) with referenced owners (`search → Store`). The reviewed comparison is integrated as a decision artifact through this coordination branch; no dependency-view implementation or mapping choice is made. Keep `/tmp/overarcher-q13` for the actual answer, and record it in design before starting B02. B02 now waits on Q13.
+
+Cleanup retains Q03/Q04/Q07/Q09/Q13 decision worktrees and referenced completed tickets. No stale registration was found. This temporary closure coordination worktree is removed after its records and reviewed decision artifact integrate.
