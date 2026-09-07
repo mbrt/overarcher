@@ -90,6 +90,8 @@ The prototype includes all Cargo targets and does not evaluate conditional compi
 
 Cargo metadata discovers workspace packages, compilation targets, and the import names of workspace path dependencies. The prototype parses real Rust with `syn`, follows ordinary module files, inventories modules/types/functions/fields/inherent methods, and collects type paths and selected expression uses. Simple imports and re-exports support syntactic name matching within and between workspace packages. Imports and Cargo dependency declarations are not counted as uses themselves.
 
+Public module glob re-exports such as `pub use generated::*` expose known public bindings for matching, including chains and cycles of these re-exports. Uses still point to the original definitions. Ambiguous names stay unresolved, explicit bindings take precedence, and private or restricted declarations are not promoted. Other glob imports and exports that need further name resolution remain incomplete; see the [GlassDB diagnosis](docs/design.md#missing-dependencies-on-glassdb-proto).
+
 This is not compiler analysis: matches are marked `syntactic_candidate` in detailed evidence; unresolved observations remain in coverage counts and detailed output. Method receivers and field accesses are not inferred, and macros, conditional compilation, trait impls, local shadowing, `#[path]`, and dependencies outside the workspace are incomplete or unsupported. Partial results cannot establish purity. There is no automatic encapsulation assessment or snapshot comparison yet; these remain design work.
 
 The CLI and JSON format are provisional. We refine the runnable project directly as the design develops.

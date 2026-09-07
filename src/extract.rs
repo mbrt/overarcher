@@ -26,6 +26,8 @@ struct Scanner {
     units: Vec<Unit>,
     aliases: BTreeMap<String, String>,
     dependencies: BTreeMap<String, BTreeMap<String, String>>,
+    public_names: BTreeSet<String>,
+    public_globs: Vec<(String, String)>,
     active_files: BTreeSet<PathBuf>,
     root: PathBuf,
 }
@@ -37,6 +39,8 @@ pub fn analyze(input: &Path) -> Result<Snapshot, Box<dyn Error>> {
         units: Vec::new(),
         aliases: BTreeMap::new(),
         dependencies: BTreeMap::new(),
+        public_names: BTreeSet::new(),
+        public_globs: Vec::new(),
         active_files: BTreeSet::new(),
         root: if input.is_file() {
             input.parent().unwrap().into()
@@ -168,12 +172,14 @@ pub fn analyze(input: &Path) -> Result<Snapshot, Box<dyn Error>> {
             }
         }
     }
+    scanner.expand_glob_reexports();
     scanner.collect_uses();
     scanner.snapshot.limitations.extend([
         "Syntax-only prototype: local name matches are candidates, not compiler-resolved facts. No purity verdict.".into(),
         "Observes declared type paths, explicit path calls, construction, method-call and field-access syntax. Imports and visibility alone create no uses.".into(),
         "No type inference, macro expansion, cfg evaluation, external dependency analysis, or runtime call graph. Generic/trait resolution and local shadowing are unsupported.".into(),
         "Workspace path dependencies and simple re-exports support syntactic matching only; Cargo declarations alone create no actual-use relationships. All discovered targets and cfg alternatives are scanned.".into(),
+        "Public module glob re-exports use known public bindings; private/restricted glob imports and enum globs remain unresolved.".into(),
         "Fields and methods are presented under their types; actual uses are aggregated by owning type, with member/source evidence. Free functions retain their own identity.".into(),
     ]);
     scanner.snapshot.limitations.sort();
@@ -244,16 +250,19 @@ impl Scanner {
         }
         for item in &items {
             let declaration = match item {
-                Item::Struct(n) => Some((&n.ident, "struct")),
-                Item::Enum(n) => Some((&n.ident, "enum")),
-                Item::Trait(n) => Some((&n.ident, "trait")),
-                Item::Type(n) => Some((&n.ident, "type_alias")),
-                Item::Fn(n) => Some((&n.sig.ident, "function")),
-                Item::Mod(n) => Some((&n.ident, "module")),
+                Item::Struct(n) => Some((&n.ident, "struct", &n.vis)),
+                Item::Enum(n) => Some((&n.ident, "enum", &n.vis)),
+                Item::Trait(n) => Some((&n.ident, "trait", &n.vis)),
+                Item::Type(n) => Some((&n.ident, "type_alias", &n.vis)),
+                Item::Fn(n) => Some((&n.sig.ident, "function", &n.vis)),
+                Item::Mod(n) => Some((&n.ident, "module", &n.vis)),
                 _ => None,
             };
-            if let Some((name, kind)) = declaration {
+            if let Some((name, kind, visibility)) = declaration {
                 let id = format!("{module}::{name}");
+                if matches!(visibility, syn::Visibility::Public(_)) {
+                    self.public_names.insert(id.clone());
+                }
                 if self.snapshot.elements.contains_key(&id) {
                     self.snapshot.limitations.push(format!(
                         "Duplicate declaration {id}; conditional alternatives are not resolved."
@@ -268,7 +277,13 @@ impl Scanner {
                 );
             }
             if let Item::Use(n) = item {
-                self.add_import(&n.tree, String::new(), module, crate_id);
+                self.add_import(
+                    &n.tree,
+                    String::new(),
+                    module,
+                    crate_id,
+                    matches!(n.vis, syn::Visibility::Public(_)),
+                );
             }
             if let Item::Mod(n) = item {
                 let id = format!("{module}::{}", n.ident);
@@ -317,14 +332,25 @@ impl Scanner {
         Ok(())
     }
 
-    fn add_import(&mut self, tree: &UseTree, prefix: String, module: &str, crate_id: &str) {
+    fn add_import(
+        &mut self,
+        tree: &UseTree,
+        prefix: String,
+        module: &str,
+        crate_id: &str,
+        public: bool,
+    ) {
         match tree {
-            UseTree::Path(p) => {
-                self.add_import(&p.tree, format!("{prefix}{}::", p.ident), module, crate_id)
-            }
+            UseTree::Path(p) => self.add_import(
+                &p.tree,
+                format!("{prefix}{}::", p.ident),
+                module,
+                crate_id,
+                public,
+            ),
             UseTree::Group(g) => {
                 for item in &g.items {
-                    self.add_import(item, prefix.clone(), module, crate_id);
+                    self.add_import(item, prefix.clone(), module, crate_id, public);
                 }
             }
             UseTree::Name(n) => {
@@ -337,21 +363,102 @@ impl Scanner {
                 } else {
                     (n.ident.to_string(), format!("{prefix}{}", n.ident))
                 };
+                if public {
+                    self.public_names.insert(format!("{module}::{name}"));
+                }
                 self.aliases.insert(
                     format!("{module}::{name}"),
                     normalize(module, crate_id, &path),
                 );
             }
             UseTree::Rename(n) => {
+                if public {
+                    self.public_names.insert(format!("{module}::{}", n.rename));
+                }
                 self.aliases.insert(
                     format!("{module}::{}", n.rename),
                     normalize(module, crate_id, &format!("{prefix}{}", n.ident)),
                 );
             }
+            UseTree::Glob(_) if public => self.public_globs.push((
+                module.into(),
+                normalize(module, crate_id, prefix.trim_end_matches("::")),
+            )),
             UseTree::Glob(_) => self
                 .snapshot
                 .limitations
                 .push(format!("Glob import in {module} is not resolved.")),
+        }
+    }
+
+    fn expand_glob_reexports(&mut self) {
+        let mut exports: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        for name in &self.public_names {
+            if let Some(target) = resolve_path(&self.snapshot, &self.aliases, name.clone()) {
+                exports.entry(name.clone()).or_default().insert(target);
+            }
+        }
+        let mut rules = Vec::new();
+        for (module, path) in &self.public_globs {
+            match resolve_path(&self.snapshot, &self.aliases, path.clone()) {
+                Some(target)
+                    if matches!(
+                        self.snapshot.elements[&target].kind.as_str(),
+                        "module" | "crate"
+                    ) =>
+                {
+                    rules.push((module.clone(), target))
+                }
+                _ => self.snapshot.limitations.push(format!(
+                    "Unresolved public glob re-export {path}::* in {module}."
+                )),
+            }
+        }
+
+        // Propagate sets of definitions so cycles terminate and collisions never pick a winner.
+        loop {
+            let mut additions = Vec::new();
+            for (module, source) in &rules {
+                for (binding, targets) in &exports {
+                    let Some((parent, name)) = binding.rsplit_once("::") else {
+                        continue;
+                    };
+                    if parent != source {
+                        continue;
+                    }
+                    let destination = format!("{module}::{name}");
+                    if self.snapshot.elements.contains_key(&destination)
+                        || self.aliases.contains_key(&destination)
+                    {
+                        continue;
+                    }
+                    additions.push((destination, targets.clone()));
+                }
+            }
+            let mut changed = false;
+            for (binding, targets) in additions {
+                let existing = exports.entry(binding).or_default();
+                let before = existing.len();
+                existing.extend(targets);
+                changed |= existing.len() != before;
+            }
+            if !changed {
+                break;
+            }
+        }
+        for (binding, targets) in exports {
+            if self.snapshot.elements.contains_key(&binding) || self.aliases.contains_key(&binding)
+            {
+                continue;
+            }
+            if targets.len() == 1 {
+                self.aliases
+                    .insert(binding, targets.into_iter().next().unwrap());
+            } else {
+                self.snapshot
+                    .limitations
+                    .push(format!("Ambiguous public glob re-export for {binding}."));
+            }
         }
     }
 
@@ -496,6 +603,18 @@ fn path_text(path: &syn::Path) -> String {
 }
 
 fn normalize(module: &str, crate_id: &str, path: &str) -> String {
+    match path {
+        "crate" => return crate_id.into(),
+        "self" => return module.into(),
+        "super" => {
+            return module
+                .rsplit_once("::")
+                .map(|(parent, _)| parent)
+                .unwrap_or(crate_id)
+                .into();
+        }
+        _ => {}
+    }
     if let Some(tail) = path.strip_prefix("crate::") {
         return format!("{crate_id}::{tail}");
     }
@@ -521,13 +640,21 @@ fn resolve(
     if spelling.starts_with("::") {
         return None;
     }
-    let mut path = if spelling == "Self" {
+    let path = if spelling == "Self" {
         owner?.to_string()
     } else if let Some(tail) = spelling.strip_prefix("Self::") {
         format!("{}::{tail}", owner?)
     } else {
         normalize(module, crate_id, spelling)
     };
+    resolve_path(snapshot, aliases, path)
+}
+
+fn resolve_path(
+    snapshot: &Snapshot,
+    aliases: &BTreeMap<String, String>,
+    mut path: String,
+) -> Option<String> {
     let mut seen = BTreeSet::new();
     while seen.insert(path.clone()) {
         if snapshot.elements.contains_key(&path) {

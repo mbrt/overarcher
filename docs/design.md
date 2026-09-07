@@ -117,9 +117,30 @@ Initial experiment: the example produced `Query → Store` and `Store → Page`,
 
 One design implication is already visible: both the original and changed example collapse to `search → storage` at the module level. Assessing purity therefore requires retaining the underlying type and member uses behind each projected relationship; the collapsed arrows alone are insufficient.
 
-The next experiment uses `~/priv/glassdb-rs`: 11 workspace packages and 39 compilation targets. The default view presents the 11 packages and 24 matched relationships between package pairs, with evidence hidden until requested. `--expand` opens several chosen elements in place; `--level` focuses on one element. The same selection drives text, JSON, and Mermaid. A [generated first-level diagram](examples/glassdb.md) records this example.
+The next experiment uses `~/priv/glassdb-rs`: 11 workspace packages and 39 compilation targets. After resolving the public glob re-exports described below, the default view presents the 11 packages and 27 matched relationships between package pairs, with evidence hidden until requested. `--expand` opens several chosen elements in place; `--level` focuses on one element. The same selection drives text, JSON, and Mermaid. A [generated first-level diagram](examples/glassdb.md) records this example.
 
 This experiment required simple syntactic matching across workspace path dependencies and re-exports. Dependency declarations populate the name lookup but create no use edges themselves. Renamed dependencies and custom library names were checked in a small temporary workspace; an unused dependency stayed absent from the graph until a type used it. External dependencies, type inference, trait implementations, and configuration selection still limit coverage.
+
+## Missing dependencies on glassdb-proto
+
+The missing arrows were a name-resolution gap. In GlassDB at HEAD `8a3ff3695c0b094d5421329d07a8e94fe467c2f6`, `crates/glassdb-proto/src/lib.rs` exposes its generated types through:
+
+```rust
+mod generated;
+pub use generated::*;
+```
+
+The extractor already parsed the checked-in `generated.rs` and inventoried its types. It ignored the glob re-export, so consumers using `use glassdb_proto as pb` could not match paths such as `pb::StructuralLog` to `glassdb_proto::generated::StructuralLog`. The full snapshot contained unresolved consumer uses; the diagram projection had no resolved relationships to aggregate. This did not require running a build script or regenerating protobuf code.
+
+Source evidence includes `crates/glassdb-storage/src/structlog.rs:49–50`, where `StructuralLog::to_proto` returns and constructs `pb::StructuralLog`, and `crates/glassdb/src/version.rs:65`, where `set_db_metadata` constructs `pb::DatabaseMetadata`. A minimal two-package reproduction failed with `pub use generated::*` and passed when only that line was replaced with a named re-export. Removing the consumer's `pb` alias while retaining the glob still failed, isolating the missing glob binding.
+
+The fix expands public module glob re-exports before collecting actual uses. Known public bindings propagate to a fixed point, including through chained and cyclic globs. Each inferred binding retains a set of candidate definitions: collisions remain unresolved, while explicit names and declarations take precedence. Private and restricted declarations are not promoted. These rules follow the relevant [Rust glob import and shadowing semantics](https://doc.rust-lang.org/reference/items/use-declarations.html#glob-imports) within the prototype's partial inventory.
+
+Re-running GlassDB restores **51 observed uses** of proto definitions: 50 from `glassdb-storage` (32 signature references, 17 constructions, and one body type reference) and one construction from `glassdb`. The same fix resolves 17 other observations through globs, including a previously missing `glassdb-bench-scale → glassdb-concurr` arrow. The overview now has **27 package pairs**, including both incoming arrows to `glassdb-proto`; excluding `glassdb-bench-*` leaves 9 packages and 19 pairs. The underlying inventory and total observations are unchanged: existing unresolved uses gained targets. The [example diagram](examples/glassdb.md) has been regenerated, including its width legend.
+
+CLI regression tests in [tests/glob_reexports.rs](../tests/glob_reexports.rs) verify the missing edge, original definition/source identity, cycles, ambiguity, explicit binding precedence, and visibility. Removing the consumer's actual use while retaining its import removes the edge. Re-exports and dependency declarations still create no use observations themselves.
+
+This is partial syntactic resolution, not full Rust name resolution. Private/restricted glob imports and enum globs remain unsupported. Named exports and source module paths are resolved before glob propagation, so ones that themselves depend on glob bindings can remain unresolved. Macro-derived methods, including protobuf decoding calls, still need semantic extraction. Missing arrows elsewhere must therefore be interpreted alongside coverage, not as proof that no dependency exists.
 
 ## Next discussion
 
