@@ -1,0 +1,74 @@
+---
+name: develop-backlog
+description: Coordinate autonomous development from a Markdown backlog, using separate worktrees, parallel implementation agents, adversarial review, and guided human acceptance of new features. Use when asked to advance or resume the project backlog; delegated workers follow their assigned item.
+---
+
+# Develop the backlog
+
+Advance the authorized backlog until no actionable work remains or the user's run limit is reached. Keep independent work moving while human decisions are pending. Use the project's TODO as the canonical queue and its linked documents for details.
+
+## Queue and readiness
+
+Keep implementation items and design questions separate. Give each item a stable ID, status, outcome, prerequisite IDs, and a link to details when the TODO entry is insufficient. Preserve existing work and IDs when normalizing older entries. Check the current checkout and active worktrees before claiming work; an unchecked item may already have an owner.
+
+| Status | Meaning and required information |
+| --- | --- |
+| `ready` | Outcome and acceptance criteria permit useful work; prerequisites are satisfied. |
+| `active` | An owner is working; record worktree, branch, base revision, and phase: implementation, adversarial review, or integration. |
+| `waiting-human` | Name whether feedback or acceptance is needed, the exact decision, and the review artifact or demo. |
+| `blocked` | Name prerequisite IDs or an external condition and what will unblock the item. |
+| `done` | Implemented, checked, adversarial findings resolved, integrated and checked; new features also have recorded human acceptance. A design question instead needs a recorded answer and decision link. |
+
+Use checked TODO boxes only for `done`. Update status as it changes, rather than creating a second status list in task notes. The coordinator owns the canonical TODO; workers report status changes and edit only their assigned task documents and implementation files.
+
+A research task or runnable experiment can be ready while the eventual implementation awaits a design decision. Split these outcomes so unknowns do not block evidence gathering. Record newly discovered tasks and questions; ready status requires that they fit the authorized scope. Dependencies normally require `done`; using a provisional result requires an explicit recorded agreement from the human.
+
+## Worktree ownership and scheduling
+
+1. Inspect TODO, linked requirements, applicable project instructions, working-tree changes, and existing worktree ownership. Resume active work where possible. If a recorded owner is absent, inspect its branch and changes before reassigning it.
+2. Create a separate Git worktree and branch for every item that changes files, including coordinator-implemented items. Record its path and base revision. Start from the recorded integration baseline containing its completed prerequisites. Leave unrelated uncommitted work in place; if a task needs it, record the dependency and coordinate with its owner.
+3. Delegate independent ready items to sub-agents up to available capacity. Each assignment names the item, worktree, outcome, acceptance criteria, dependencies, owned files, and required evidence. Run commands with an explicit worktree directory. Use distinct ports, output paths, and mutable build caches where concurrent jobs could collide. A worktree alone does not isolate these resources.
+4. Refill capacity as agents finish. Reserve or free capacity for reviews rather than leaving all completed implementations waiting behind more implementation. Schedule overlapping interface changes with explicit dependencies even when their files are isolated.
+
+Workers implement and perform appropriate checks inside their own worktree. They report the changes, verification, remaining concerns, and candidate revision to the coordinator. They do not integrate another item's branch or start their own backlog scheduler.
+
+## Adversarial review loop
+
+After implementation and its checks, assign a separate sub-agent that did not implement the item to adversarial review. Apply this to every implementation item, including documentation or workflow changes. This is independent technical review; human feature acceptance is a later step.
+
+Give the reviewer the requirements, applicable standards, exact base and candidate revisions, changed files, and worktree path. Have it inspect the complete item diff, including new files. Freeze writes during each review round; the reviewer reports findings without editing. Its brief is to challenge correctness, requirement coverage, regressions, edge cases, and whether the verification supports the claims. Require concrete scenarios and file references rather than speculative objections. Initial review should be independent of the author's preferred verdict.
+
+For every finding, record one disposition in the item's linked notes:
+
+- **Implement:** make the correction and run the relevant checks.
+- **Reject:** explain why the finding does not apply, with requirements, code evidence, or a reproducer.
+
+Send both the revised candidate and the dispositions back to the reviewer. Have it verify fixes, challenge unsupported rejections, and inspect consequences of the changes. Repeat until there are no unresolved material findings. A follow-up task can capture an out-of-scope improvement, but does not close a defect in the current acceptance criteria. Repeated disagreement that needs human judgment becomes `waiting-human` with evidence and the specific choice; continue unrelated work. A run limit leaves review incomplete rather than implying a pass.
+
+Record the final reviewed revision and review outcome. Subsequent substantive changes, including conflict resolutions, receive targeted re-review and appropriate checks before completion.
+
+## Guided human acceptance
+
+Every new feature requires human review after implementation, checks, and adversarial review. Set it to `waiting-human` with reason `acceptance`; technical completion alone cannot make it `done`. Routine fixes and documentation can finish after technical review unless the item or user requests human review.
+
+Use the available `show-me` skill for each human review or design-feedback request. Prepare the smallest artifact that makes the decision concrete. For features, also provide a focused runnable demo in the actual project, following its prototype conventions. If the skill is unavailable, record that limitation and produce an equivalent focused diagram and demo; the human acceptance requirement still applies.
+
+Keep a durable review guide linked from the TODO item. Include:
+
+- What changed for the user and the specific acceptance decision.
+- A ready-to-open artifact or exact worktree-aware demo command, using prepared data where possible.
+- A short sequence of actions with expected visible results and relevant before/after examples.
+- A concise verification and adversarial-review summary, plus limitations that affect the decision.
+- A simple way to respond: accept the item or identify the behavior to change.
+
+Run the demo yourself before presenting it. Label live results and mockups accurately. Keep commands, artifacts, and any required server available while review is pending; record restart instructions for session boundaries. Ask through the conversation's user-input mechanism, and continue independent work. Silence and elapsed time do not count as acceptance.
+
+Record the human's actual answer and which candidate it covers. Requested changes return the item to `active`; implement, check, and run adversarial review on the revision before requesting acceptance again. Human acceptance is separate from permission to publish or deploy.
+
+## Integration and resumption
+
+The coordinator serializes integration into the designated integration checkout. Inspect its current state immediately before applying an item's changes and preserve unrelated edits. Run checks appropriate to the combined result, not only the isolated branch. Keep branches and worktrees needed for pending review; remove them only once their work is preserved and their review is complete.
+
+Mark an implementation item `done` only after its completion conditions hold. Record resolved design answers in the project's design document and link from the question. Reevaluate dependent items and schedule newly ready work.
+
+Before ending a run, leave TODO statuses accurate and the linked notes sufficient to resume: branch/worktree, candidate and base revisions, verification, review dispositions, artifacts, human decisions, and next action. Summarize pending human requests together. End when no ready or actionable active work remains, or the user-set limit is reached; these instructions govern an active run and do not schedule a later one.

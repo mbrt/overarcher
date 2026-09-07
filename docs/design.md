@@ -142,6 +142,16 @@ CLI regression tests in [tests/glob_reexports.rs](../tests/glob_reexports.rs) ve
 
 This is partial syntactic resolution, not full Rust name resolution. Private/restricted glob imports and enum globs remain unsupported. Named exports and source module paths are resolved before glob propagation, so ones that themselves depend on glob bindings can remain unresolved. Macro-derived methods, including protobuf decoding calls, still need semantic extraction. Missing arrows elsewhere must therefore be interpreted alongside coverage, not as proof that no dependency exists.
 
+## Development workflow
+
+Use [develop-backlog](../.agents/skills/develop-backlog/SKILL.md) for the reusable coordination loop, [AGENTS.md](../AGENTS.md) for project rules, and [TODO.md](../TODO.md) as the canonical queue. Keep implementation work and design questions separate; link substantial requirements, experiments, review evidence, and demos from each item. A short user prompt starts or resumes work within the requested scope.
+
+Each implementation item has a separate branch and worktree so parallel agents can work independently. The coordinator owns queue updates and serializes integration. Separate worktrees still need distinct mutable runtime resources where jobs could interfere.
+
+After implementation and checks, a separate sub-agent conducts adversarial review. Implement or reject each finding with evidence and return the result to the reviewer until material findings are resolved. New features then require human acceptance, supported by a focused show-me artifact and an exercised project demo. Human feedback blocks only dependent work. Record actual acceptance before marking the feature done; routine implementation decisions remain autonomous.
+
+These requirements come from the user's development-workflow discussion. The skill defines the operational statuses and completion conditions; [DEV-001](tasks/DEV-001-development-workflow.md) contains the setup and guided walkthrough.
+
 ## Next discussion
 
 Track implementation work and unresolved design questions in [TODO.md](../TODO.md). Keep this document as the record of design reasoning and answers as those questions are resolved.

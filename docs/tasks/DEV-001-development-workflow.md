@@ -1,0 +1,52 @@
+# DEV-001: autonomous development workflow
+
+## Outcome and scope
+
+Make backlog development resumable and parallel, with isolated item worktrees, independent adversarial review, and easy human acceptance of every new feature. This item installs the workflow instructions; product implementation remains in its existing tasks. Status lives in [TODO](../../TODO.md).
+
+The user requested TODO-driven work, linked Markdown details, explicit readiness and dependencies, parallel sub-agents, and show-me reviews. They additionally require a separate adversarial reviewer with a fix-or-reject loop, one worktree per item, and guided human review of new features.
+
+## Acceptance criteria
+
+- Project instructions route backlog coordination to the discoverable skill and preserve the runnable-project prototype convention.
+- Statuses distinguish technical work, human feedback/acceptance, dependencies, and completion; feature completion requires actual human acceptance.
+- Every implementation item uses its own worktree; the coordinator handles tracker updates and serialized integration.
+- A separate reviewer challenges each implementation; every finding has an evidenced disposition and is returned for review.
+- Human review uses focused artifacts and an exercised demo, while independent work continues.
+
+## Implementation and verification
+
+- Worktree: `/tmp/overarcher-develop-backlog`; branch: `codex/develop-backlog`; base: `45fb5f2`.
+- Instructions: [develop-backlog](../../.agents/skills/develop-backlog/SKILL.md).
+- Project decision: [development workflow](../design.md#development-workflow).
+- Validation and adversarial review results will be recorded here before handoff.
+
+## Guided review
+
+This is an instruction workflow, so the focused demo is the following walkthrough. Product feature reviews must include an exercised runnable project demo.
+
+```mermaid
+flowchart TD
+    Ready[Ready item] --> Work[Implement and check in its own worktree]
+    Work --> Review[Separate adversarial reviewer]
+    Review -->|Findings| Respond[Implement or reject with evidence]
+    Respond --> Review
+    Review -->|Material findings resolved| Feature{New feature?}
+    Feature -->|Yes| Human[Waiting for human: guided artifact and demo]
+    Human -->|Changes requested| Work
+    Human -->|Accepted| Integrate[Integrate and check combined result]
+    Feature -->|No additional human review needed| Integrate
+    Integrate --> Done[Done: unblock dependents]
+```
+
+Walk through these three scenarios against the skill:
+
+1. **Two independent features:** each gets a separate worktree and implementation agent. After adversarial review, each waits for human acceptance. Other ready items continue.
+2. **A disputed finding:** the implementer fixes it or rejects it with evidence. The reviewer examines that response. Unresolved judgment is shown to the human; the item cannot silently pass.
+3. **Human requests a feature change:** the item returns to active in its existing worktree. Checks and adversarial review cover the revision, then a refreshed guided demo requests acceptance. Dependents remain blocked until completion.
+
+Expected decision: these scenarios preserve autonomy while retaining human control over feature acceptance. Reply `accept DEV-001` or name the rule or scenario to change. This optional workflow review is requested for this item; new product features require human acceptance by policy.
+
+## Review dispositions
+
+Pending independent adversarial review.

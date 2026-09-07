@@ -4,6 +4,7 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## To implement
 
+- [ ] **DEV-001 — active (adversarial review):** Establish the autonomous development workflow. Owner: workflow coordinator; worktree: `/tmp/overarcher-develop-backlog`; branch: `codex/develop-backlog`; base: `45fb5f2`; prerequisites: none. See [requirements, validation, and guided review](docs/tasks/DEV-001-development-workflow.md).
 - [x] Filter selected elements with `--exclude`, including `*` and `?` patterns such as `glassdb-bench-*`. Descendants and connected uses are excluded across text, JSON, and Mermaid, and the arrow-width legend is recalculated. Checked on GlassDB and targeted filtering cases; see [view filtering](docs/design.md#what-a-level-should-show).
 - [x] Resolve public module glob re-exports to their definitions before matching actual uses. Checked on GlassDB and CLI regression fixtures covering unused imports, chained/cyclic globs, ambiguity, shadowing, and visibility; see [the missing proto dependencies](docs/design.md#missing-dependencies-on-glassdb-proto).
 - [ ] Include only selected packages and their observed dependencies up to a configurable depth: 1 includes direct dependencies, 2 also includes dependencies of those dependencies, and so on. Support multiple starting packages; dependency depth is separate from hierarchy expansion.
@@ -19,6 +20,7 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## Open questions
 
+- [x] How should autonomous development be coordinated? Use a skill for the execution loop, project instructions for standing rules, and TODO plus linked briefs for resumable state. Each item gets a separate worktree and adversarial review; new features require guided human acceptance. See [development workflow](docs/design.md#development-workflow).
 - [x] Why does the GlassDB diagram show no incoming dependencies on `glassdb-proto`? Its `pub use generated::*` was ignored during name resolution, leaving consumer references unresolved. Fixed and verified: `glassdb` and `glassdb-storage` now have incoming arrows to it. See [diagnosis and resolution](docs/design.md#missing-dependencies-on-glassdb-proto).
 - [ ] What evidence shows that an actual use requires knowledge of an implementation detail rather than an appropriate interface?
 - [ ] How should interfaces and their explanations be established: inferred from observed uses and conventions, explicitly described by users, or a combination? What role, if any, should language models have?
