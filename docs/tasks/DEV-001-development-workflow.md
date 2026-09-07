@@ -14,6 +14,7 @@ The user requested TODO-driven work, linked Markdown details, explicit readiness
 - Work is committed autonomously on item branches. Successful review triggers the merge without another approval prompt; features first require adversarial review and human acceptance. Completion requires a recorded integration revision.
 - A separate reviewer challenges each implementation; every finding has an evidenced disposition and is returned for review.
 - Human review uses focused artifacts and an exercised demo, while independent work continues.
+- Any important decision or tradeoff requires a pointed human question and pauses the ticket, regardless of whether it introduces a feature. Record the answer before resuming; important choices raised during review or integration use the same gate.
 - Closing an item removes its worktree after preserving its work and review artifacts; periodic sweeps also clean up leftovers while protecting active work and pending reviews.
 
 ## Implementation and verification
@@ -32,23 +33,28 @@ This is an instruction workflow, so the focused demo is the following walkthroug
 flowchart TD
     Ready[Ready item] --> Work[Implement, check, and commit on its own branch]
     Work --> Review[Separate adversarial reviewer]
+    Work -->|Important tradeoff| Decide[Pause ticket: show options and pointed question]
+    Review -->|Important tradeoff| Decide
+    Decide -->|Human settles choice| Work
     Review -->|Findings| Respond[Implement or reject with evidence]
     Respond --> Review
     Review -->|Material findings resolved| Feature{New feature?}
     Feature -->|Yes| Human[Waiting for human: guided artifact and demo]
     Human -->|Changes requested| Work
     Human -->|Accepted| Integrate[Check combined result and merge automatically]
+    Integrate -->|Important tradeoff| Decide
     Feature -->|No additional human review needed| Integrate
     Integrate --> Cleanup[Preserve records and remove item worktree]
     Cleanup --> Record[Commit and merge closure records on coordination branch]
     Record --> Done[Done: unblock dependents]
 ```
 
-Walk through these three scenarios against the skill:
+Walk through these four scenarios against the skill:
 
 1. **Two independent features:** each gets a separate worktree and implementation agent. After adversarial review, each waits for human acceptance. Other ready items continue.
 2. **A disputed finding:** the implementer fixes it or rejects it with evidence. The reviewer examines that response. Unresolved judgment is shown to the human; the item cannot silently pass.
 3. **Human requests a feature change:** the item returns to active in its existing worktree. Checks and adversarial review cover the revision, then a refreshed guided demo requests acceptance. Dependents remain blocked until completion.
+4. **An internal refactor exposes a tradeoff:** resolving more uses may take longer to analyze. Pause the ticket, show the available evidence, and ask: "Should this refactor prioritize resolving more uses even if analysis takes longer, or retain the current latency target and report incomplete coverage?" State the recommendation and its reason. Wait for the answer and record it before implementing the choice; unrelated tickets continue. An already-recorded human decision can settle this without asking again. This is a decision gate even though no new feature was requested.
 
 Closure check: commit the candidate and review fixes on the item's branch. After all required reviews pass, verify the combined result and merge automatically, record the integration revision, preserve the review evidence and useful artifacts, and remove the item worktree. Commit and merge the factual closure records using a temporary coordination branch/worktree, then remove that temporary worktree; this bookkeeping does not create another ticket or require another feature review. Periodic sweeps remove leftovers from closed tickets, while pending reviews and unpreserved work stay available with their retention reason recorded.
 
@@ -65,7 +71,8 @@ Expected decision: these scenarios preserve autonomy while retaining human contr
 - Cleanup inventory at the cleanup amendment: the main checkout and this pending-review item worktree were retained. A separate HTML item worktree now also exists and belongs to its own active ticket. Retain this item worktree until acceptance, merge, and closure.
 - Follow-up requirement: commit work autonomously on separate branches and merge after successful review. The amendment defines successful review, automatic commits and merges, verification of the combined result, and preservation of unrelated changes.
 - Candidate `eecfbb9` received independent review. **Implement:** final closure records needed a commit path after deleting the item worktree. A temporary coordination branch/worktree now carries factual closure records, which are checked against the actual outcome, merged autonomously, and cleaned up without creating another ticket or feature-review cycle. Review-result-only commits likewise record evidence without reopening the implementation. The reviewer verified `4d5bbc3`: resolved, with no remaining material findings. Follow-up commits only record this verdict and the human-review handoff.
+- Follow-up requirement: important decisions and tradeoffs require pointed human questions and pausing the ticket across all work types. The amendment adds decision tracking, preservation while paused, resumption after a recorded answer, and a merge condition independent of feature acceptance. Independent review is pending.
 
 ## Handoff
 
-The instruction changes have working-directory copies in the canonical checkout, preserving its ongoing HTML implementation. The item is committed on `codex/develop-backlog` and has not been merged into `main`; copying files previously made the instructions available but does not satisfy the merge requirement. The task remains unchecked until human acceptance, merge verification, and worktree cleanup are complete. Its isolated branch/worktree is retained for inspection and requested changes. Next action: review the three scenarios and closure check above; acceptance authorizes merging without a further prompt.
+The instruction changes have working-directory copies in the canonical checkout, preserving its ongoing HTML implementation. The item is committed on `codex/develop-backlog` and has not been merged into `main`; copying files previously made the instructions available but does not satisfy the merge requirement. The task remains unchecked until human acceptance, merge verification, and worktree cleanup are complete. Its isolated branch/worktree is retained for inspection and requested changes. Next action: review the four scenarios and closure check above; acceptance authorizes merging without a further prompt.

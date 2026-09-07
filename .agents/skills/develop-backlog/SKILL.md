@@ -1,6 +1,6 @@
 ---
 name: develop-backlog
-description: Coordinate autonomous development from a Markdown backlog, using separate worktrees, parallel implementation agents, adversarial review, and guided human acceptance of new features. Use when asked to advance or resume the project backlog; delegated workers follow their assigned item.
+description: Coordinate autonomous development from a Markdown backlog, using separate worktrees, parallel implementation agents, adversarial review, and guided human decisions and feature acceptance. Use when asked to advance or resume the project backlog; delegated workers follow their assigned item.
 ---
 
 # Develop the backlog
@@ -15,9 +15,9 @@ Keep implementation items and design questions separate. Give each item a stable
 | --- | --- |
 | `ready` | Outcome and acceptance criteria permit useful work; prerequisites are satisfied. |
 | `active` | An owner is working; record worktree, branch, base revision, and phase: implementation, adversarial review, integration, or cleanup. |
-| `waiting-human` | Name whether feedback or acceptance is needed, the exact decision, and the review artifact or demo. |
+| `waiting-human` | Name whether a decision, other feedback, or acceptance is needed, the exact question, and the review artifact or demo. Pause the ticket's implementation and merge until the required answer arrives. |
 | `blocked` | Name prerequisite IDs or an external condition and what will unblock the item. |
-| `done` | Implemented and committed on its item branch, required reviews passed, merged into the designated integration branch and checked, and its item worktree removed; new features also have recorded human acceptance. A design question instead needs a recorded answer and decision link, with any file changes committed, reviewed, merged, and its item worktree removed. |
+| `done` | Implemented and committed on its item branch, required human decisions recorded, required reviews passed, merged into the designated integration branch and checked, and its item worktree removed; new features also have recorded human acceptance. A design question instead needs a recorded answer and decision link, with any file changes committed, reviewed, merged, and its item worktree removed. |
 
 Use checked TODO boxes only for `done`. Update status as it changes, rather than creating a second status list in task notes. The coordinator owns the canonical TODO; workers report status changes and edit only their assigned task documents and implementation files.
 
@@ -34,6 +34,16 @@ Workers implement and perform appropriate checks inside their own worktree. They
 
 Commit work autonomously on the item's separate branch at meaningful checkpoints, before review handoffs, and before ending a run with changes. Stage only changes belonging to that item, including its task notes and review fixes. Commit incomplete work as clearly described work in progress so it is recoverable; a commit does not imply completion. Each review handoff identifies a committed candidate. The coordinator commits its owned tracker and decision updates on the appropriate item branch before closure, preserving other contributors' edits; final closure records follow the bookkeeping procedure below. Local commits require no additional human confirmation.
 
+## Important decisions and tradeoffs
+
+Whenever an agent judges that an important decision or tradeoff is needed, obtain human feedback before committing to a direction. This applies to every kind of ticket, including bugs, refactors, architecture, infrastructure, research, and documentation. Examples include architectural boundaries, public contracts or compatibility, persistent data, and consequential choices involving correctness, performance, cost, or user experience. These examples are not exhaustive. Routine implementation choices within agreed requirements remain autonomous. Reuse prior human decisions within their stated scope; the agent's own recommendation is not human feedback.
+
+Checkpoint existing work on the item branch, set the ticket to `waiting-human (decision)`, and pause its implementation and merge. Have assigned workers stop implementation too. Record the unresolved question separately in the TODO's design-question list and link the ticket and its decision brief. Keep its worktree and evidence available. Block dependent tickets on that question while continuing independent tickets. Preparing read-only evidence or a focused review artifact can support the question while paused; implementing a preferred option must wait.
+
+Use `show-me` to expose the tradeoff with the smallest useful comparison or diagram. Ask a pointed question that names the choice, why it matters, the viable options and their consequences, and the agent's recommendation with its reason. Ask for the decision the ticket needs, rather than a general request for thoughts. Use a focused demo when it materially helps the human choose. Present the question through the conversation's user-input mechanism and keep it pending until an actual answer arrives; elapsed time, a default option, technical review, and another agent's agreement cannot substitute for human feedback.
+
+Record the human's answer and rationale in the design document, link it from the question, and update the affected ticket's requirements before resuming. If the answer does not settle the choice, keep the ticket paused and ask the remaining pointed question. At any stage, including review or integration, reopen the decision when new evidence or changes introduce an important tradeoff outside the earlier answer's scope. A human design decision permits implementation in that direction; it does not replace the later acceptance of a new feature.
+
 ## Adversarial review loop
 
 After implementation and its checks, assign a separate sub-agent that did not implement the item to adversarial review. Apply this to every implementation item, including documentation or workflow changes. This is independent technical review; human feature acceptance is a later step.
@@ -45,13 +55,13 @@ For every finding, record one disposition in the item's linked notes:
 - **Implement:** make the correction and run the relevant checks.
 - **Reject:** explain why the finding does not apply, with requirements, code evidence, or a reproducer.
 
-Send both the revised candidate and the dispositions back to the reviewer. Have it verify fixes, challenge unsupported rejections, and inspect consequences of the changes. Repeat until there are no unresolved material findings. A follow-up task can capture an out-of-scope improvement, but does not close a defect in the current acceptance criteria. Repeated disagreement that needs human judgment becomes `waiting-human` with evidence and the specific choice; continue unrelated work. A run limit leaves review incomplete rather than implying a pass.
+Send both the revised candidate and the dispositions back to the reviewer. Have it verify fixes, challenge unsupported rejections, and inspect consequences of the changes. Repeat until there are no unresolved material findings. A follow-up task can capture an out-of-scope improvement, but does not close a defect in the current acceptance criteria. A finding that exposes an important tradeoff immediately uses the human-decision procedure above; it need not wait for repeated disagreement. Other repeated disagreement that needs human judgment also becomes `waiting-human` with evidence and the specific choice; continue unrelated work. A run limit leaves review incomplete rather than implying a pass.
 
 Record the final reviewed revision and review outcome. Subsequent substantive changes, including conflict resolutions, receive targeted re-review and appropriate checks before completion.
 
 ## Guided human acceptance
 
-Every new feature requires human review after implementation, checks, and adversarial review. Set it to `waiting-human` with reason `acceptance`; technical completion alone cannot make it `done`. Routine fixes and documentation can finish after technical review unless the item or user requests human review.
+Every new feature requires human review after implementation, checks, and adversarial review. Set it to `waiting-human` with reason `acceptance`; technical completion alone cannot make it `done`. Other tickets can finish after technical review once any important decisions have human answers, unless the item or user also requests final human acceptance.
 
 Use the available `show-me` skill for each human review or design-feedback request. Prepare the smallest artifact that makes the decision concrete. For features, also provide a focused runnable demo in the actual project, following its prototype conventions. If the skill is unavailable, record that limitation and produce an equivalent focused diagram and demo; the human acceptance requirement still applies.
 
@@ -69,7 +79,7 @@ Record the human's actual answer and which candidate it covers. Requested change
 
 ## Integration and resumption
 
-Successful review means the applicable checks pass, the adversarial reviewer has no unresolved material findings, and all required human acceptance is recorded. For new features, that includes the human's acceptance of the demonstrated behavior. Successful review authorizes the coordinator to merge the item branch into the designated integration branch autonomously, with no separate merge-approval prompt. Passing technical review alone leaves a feature awaiting human acceptance.
+Successful review means the applicable checks pass, the adversarial reviewer has no unresolved material findings, and all required human decisions and acceptance are recorded. For new features, that includes the human's acceptance of the demonstrated behavior. Successful review authorizes the coordinator to merge the item branch into the designated integration branch autonomously, with no separate merge-approval prompt. Passing technical review alone does not settle an important tradeoff or constitute feature acceptance.
 
 Before merging, prepare and check the combined result against the current destination in the item's worktree. Resolve conflicts there, commit the resolutions, and repeat technical review and human acceptance where required by the changed behavior. The coordinator serializes merges, verifies that the destination and reviewed candidate have not changed, and follows the repository's merge convention. Record the reviewed candidate and resulting integration revision, and verify the merged result. Copying files into a checkout or leaving an approved branch unmerged does not complete integration.
 
