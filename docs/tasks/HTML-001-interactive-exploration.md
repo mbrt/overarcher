@@ -8,12 +8,12 @@ Acceptance decision: does the interaction provide a useful starting point for ex
 
 - Canonical TODO: `/home/mbrt/priv/overarcher/TODO.md`.
 - Integration checkout: `/home/mbrt/priv/overarcher`, branch `main`.
-- Item worktree: `/tmp/overarcher-html-explorer`, branch `codex/html-explorer`.
+- Historical item worktree: `/tmp/overarcher-html-explorer` (removed after integration). Branch `codex/html-explorer` retains its commits.
 - Base: `45fb5f2c9a0062944563e0cb684ea89b4a241385`.
 - Initial candidate: `bce1947` (`Prototype standalone interactive HTML exploration`).
 - Revised candidate: `aa6d2b3bd483db5da1724cdc5d31ce8c8829d003` (`Separate dependency routes and preserve exploration focus`).
 - Owner: primary implementation agent; independent reviewer: `html_review`.
-- The work began in the integration checkout under its previous instructions. When the workflow instructions changed, the completed implementation was copied into the isolated item worktree and committed for independent review. Concurrent development-workflow changes remain separate. Implementation files are also available in the integration working tree; no main-branch commit or merge has been made for this item.
+- The work began in the integration checkout under its previous instructions. When the workflow instructions changed, the completed implementation was copied into the isolated item worktree and committed for independent review. Concurrent development-workflow changes remain separate. The accepted item has now been merged; the integration and cleanup record appears below.
 
 ## Guided review
 
@@ -25,14 +25,6 @@ Regenerate it from the integration checkout:
 cd /home/mbrt/priv/overarcher
 cargo run --quiet -- ~/priv/glassdb-rs --format html > /tmp/glassdb.html
 # Open /tmp/glassdb.html in a browser.
-```
-
-To regenerate the isolated candidate instead:
-
-```sh
-cd /tmp/overarcher-html-explorer
-cargo run --offline --quiet -- ~/priv/glassdb-rs --format html > /tmp/glassdb-review.html
-# Open /tmp/glassdb-review.html in a browser.
 ```
 
 Try these three short scenarios:
@@ -75,7 +67,9 @@ The revised candidate passed the original review reproducer: no inaccessible arr
 
 Independent re-review of `aa6d2b3bd483db5da1724cdc5d31ce8c8829d003` reported **no remaining material findings**. The reviewer verified selectable arrows in initial, filtered, expanded, focused, and narrower focused GlassDB views; keyboard expansion/collapse retained focus, and there were no browser errors. The guide was reviewed too.
 
-The reviewed implementation was copied into the integration checkout with byte-for-byte equality checks on implementation files and README, preserving concurrent workflow changes. The prepared HTML matches that implementation. Human acceptance is now recorded above; the next action is the authorized local merge and worktree cleanup. No implementation changes have been made since the reviewed candidate.
+The reviewed implementation was merged into `main` at `7c9248cf6fba066c7c53a29e6f01c816c968ff19` after recording human acceptance. Changes after reviewed candidate `aa6d2b3` contain only tracker additions, the reviewed guide, and factual acceptance/review records; implementation behavior is unchanged. Existing concurrent workflow edits were preserved byte for byte during integration. All four regression tests and `git diff --check` passed on the merged result.
+
+The item worktree `/tmp/overarcher-html-explorer` was removed after confirming it was clean, its reviewer had completed, and no process used it. The prepared GlassDB HTML is preserved in the integration checkout and matched the candidate byte for byte. The item branch is retained. Final status and cleanup records are committed through the temporary coordination branch `codex/html-explorer-closure`; its worktree is removed after that bookkeeping merge.
 
 ## Limitations relevant to acceptance
 

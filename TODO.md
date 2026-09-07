@@ -4,7 +4,7 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## To implement
 
-- [ ] **HTML-001 — active (integration):** Interactive HTML prototype accepted by the user on 2026-09-07. Independent review and checks passed; completing merge and cleanup. Prerequisites: none. See the [task brief](docs/tasks/HTML-001-interactive-exploration.md) and [design](docs/design.md#interactive-html-exploration).
+- [x] **HTML-001 — done:** Interactive HTML prototype accepted on 2026-09-07, independently reviewed, merged at `7c9248c`, and checked; its item worktree was removed. See the [task brief](docs/tasks/HTML-001-interactive-exploration.md) and [design](docs/design.md#interactive-html-exploration).
 - [ ] Filter displayed elements by kind, e.g. include only structs and exclude functions.
 - [ ] Focus on one component plus only its direct observed dependencies (one hop), hiding unrelated components.
 - [ ] Keep browser and CLI projection semantics aligned as filtering and selection evolve; evaluate shared projection code or conformance fixtures before stabilizing the HTML output.
