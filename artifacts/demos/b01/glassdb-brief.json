@@ -1,0 +1,12 @@
+{
+  "title": "Try the same kind filter on GlassDB",
+  "changed": "This demonstrates the structs-only view on a larger project. The node_store module starts expanded, with function boxes hidden.",
+  "before": "Expanding a module showed its functions alongside its structs.",
+  "after": "Kind controls hide functions while retaining their uses in the nearest visible ancestor.",
+  "steps": [
+    "Click All kinds: validate_node_path appears inside node_store.",
+    "Click NodeStore: its methods and fields appear.",
+    "Click Structs only: function and member boxes disappear. Click a remaining arrow to inspect evidence retained from hidden boxes."
+  ],
+  "feedback": "Accept this filtering behavior on real code, or identify a view where hiding kinds makes the structure or evidence harder to understand."
+}

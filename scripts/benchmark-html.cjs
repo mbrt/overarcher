@@ -99,9 +99,11 @@ const report = {
         const arrangement = measure(() => layout());
         const arranged = layout();
         const route = measure(() => {
+          // Include index construction; old snapshots still use the original four-argument route.
+          const routes = typeof indexEdgeRoutes === 'function' ? indexEdgeRoutes(view.pairs) : null;
           for (const [i, pair] of view.pairs.entries()) {
             const from = arranged.positions.get(pair.from), to = arranged.positions.get(pair.to);
-            if (from && to) edgePath(from, to, pair, i);
+            if (from && to) edgePath(from, to, pair, i, routes?.get(pair));
           }
         });
         const redraw = measure(() => draw());

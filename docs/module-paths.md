@@ -40,9 +40,9 @@ The extractor never picks a `cfg_attr` path branch or guesses its default locati
 
 ## Try the actual project
 
-Open the [committed module-path demo](/home/mbrt/priv/overarcher/artifacts/demos/b09a/index.html). Its opening block explains why the renderer looks familiar: the change is recovered module definitions and relationships. It states the previous missing arrow, the new result, what to try, and the exact feedback requested.
+Open the [accepted module-path demo](../artifacts/demos/b09a/index.html). Its opening block explains why the renderer looks familiar: the change is recovered module definitions and relationships. It states the previous missing arrow, the new result, what to try, and the exact feedback requested.
 
-The [review README](/home/mbrt/priv/overarcher/artifacts/demos/b09a/README.md) identifies the candidate and includes exact regeneration commands using the committed Rust fixture. Before feature integration, regenerate from `backlog/b09a-module-paths`; the artifact-only integration does not add the extractor to `main`. The recipe reapplies the saved review introduction after generating HTML.
+The [demo README](../artifacts/demos/b09a/README.md) records the accepted candidate and includes regeneration commands from the integration checkout using the committed Rust fixture. The recipe reapplies the saved introduction after generating HTML. The feedback prompt in the saved page records the original review request; the user accepted that demonstration on 2026-09-07.
 
 Click `Request → Record`: its evidence points to `entry.rs:4`. Select `Record`: its definition points to `wire/records.rs:1`. Expand `child` to find `Page` from `wire/child.rs:1`. Open **Limitations**: `conditional` was preserved but its contents were skipped because the extractor does not evaluate its `cfg_attr` path. Even an easily evaluated predicate is left to the future configuration policy.
 
