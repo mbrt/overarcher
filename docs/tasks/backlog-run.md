@@ -122,3 +122,5 @@ Independent review of the Q13 artifact, queue gating and kind-filter closure rec
 ## Dependency-boundary decision completed
 
 The user answered Q13: “keep current component boundaries”. Independent review passed `abb54cd`, the answer integrated at `bbc1530` and matched the reviewed design record. After cleanup-readiness record `5c64528`, the clean unused `/tmp/overarcher-q13` worktree was removed. Q13 is complete and remains referenced by B02; its answer preserves Q10/Q11. B02 is now ready to implement the recorded current-boundary direct-outgoing selection. Q03/Q04/Q07/Q09 worktrees remain required; no stale registration was found.
+
+B02 implementation assigned to `b02_worker` in `/tmp/overarcher-b02`, branch `backlog/b02-direct-dependencies`, base `9efe409a8d5c1a24f99cfa8b40e87768da98c42c`. Isolated build cache `/tmp/overarcher-build-b02`; coordinator owns canonical TODO and demo documentation, worker owns implementation/tests/README and its task notes. No feature acceptance is implied by the settled design decisions.
