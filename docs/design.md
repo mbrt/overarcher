@@ -187,3 +187,11 @@ The user chose “keep their uses when functions are hidden” for element-kind 
 For one-hop focus, the user confirmed “yes, selected + outgoing”: initially show the selected component and its outgoing observed dependency components collapsed, with expansion available. Hide incoming-only consumers, unrelated components, and transitive-only dependencies. Imports and declarations alone do not establish an observed dependency. Dependency selection is separate from hierarchy expansion.
 
 These answers authorize implementation of the two requested filters. Final human acceptance of each implemented feature remains pending.
+
+## Direct-dependency component boundaries (2026-09-07)
+
+The user chose “keep current component boundaries” for Q13. A direct-dependency selection uses the boundaries already displayed in the starting view: selected `search` keeps the collapsed `storage` dependency, while a view exposing `Query` and `Store` keeps those type boundaries. It does not automatically drill into referenced owners or choose a new same-depth/same-kind grouping. This preserves the user's current browsing abstraction; the resulting grouping intentionally depends on the starting view.
+
+Capture the starting projection before collapsing the selected component and its outgoing dependency components. Use the existing nearest-displayed-ancestor mapping for observations from the selected component's subtree, retaining only the selected component and the boundaries reached by those outgoing observations. Hidden function/member boxes retain their observations; exclusions continue to remove excluded uses. Later expansion reveals contents within the captured components without selecting another dependency hop. Incoming-only consumers, unrelated components and transitive-only dependencies remain outside the selection. Source identities and evidence remain unchanged.
+
+This settles the grouping choice alongside the earlier outgoing-only and initially-collapsed decisions. The implemented dependency-view feature still requires independent technical review and human acceptance.
