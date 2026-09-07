@@ -1,12 +1,12 @@
 {
-  "title": "Expand incoming and outgoing context independently",
-  "changed": "Focus here now separates Incoming context from Outgoing context. Open the side you want to explore, one level at a time.",
-  "before": "Surrounding context grouped both directions together; the earlier demo offered a separate Direct dependencies mode.",
-  "after": "Focus and expansion share one navigation flow. Incoming and outgoing context each have their own expand/collapse control.",
+  "title": "Distinguish context from code components",
+  "changed": "Context boxes now use a pale blue fill, dashed outlines and rounder corners. Regular code components keep solid green styling.",
+  "before": "Context and component boxes had the same appearance.",
+  "after": "The context style stays distinct when either direction is expanded or selected.",
   "steps": [
-    "Select search, then choose Focus here. Expect Query between collapsed Incoming context and Outgoing context nodes.",
-    "Open Outgoing context: storage appears while incoming uses stay grouped. Expand storage to see Store; telemetry stays hidden.",
-    "Open Incoming context too: consumer appears and storage is shared rather than duplicated. Collapse one context to regroup that direction's arrows; a component still exposed by the other stays visible."
+    "Select search, then choose Focus here. Compare the blue dashed Incoming/Outgoing context boxes with the solid green Query box.",
+    "Open either context and expand storage. Context controls keep their distinct style; real component boxes stay solid green.",
+    "Open both contexts, then close one. Selective expansion and shared-neighbor behavior work as before."
   ],
-  "feedback": "Accept these focus and context controls, or describe what should change about selective expansion, collapse, or shared neighbors."
+  "feedback": "Does the new style make context boxes easy to distinguish from regular components, including when selected or expanded?"
 }

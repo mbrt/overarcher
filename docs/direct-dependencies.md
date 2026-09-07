@@ -10,6 +10,8 @@ flowchart LR
     Q --> O["Outgoing context +"]
 ```
 
+Context boxes use pale blue fills, dashed outlines and rounder corners; actual code components retain solid green styling. The context appearance persists when expanded, hovered or selected.
+
 **Incoming context** contains components that use the focused code. **Outgoing context** contains components used by the focused code. Open either node to reveal one level of direct neighboring components, initially collapsed. Each direction expands and collapses independently; the context control remains available after opening it. This follows the [selective-context decision](design.md#selective-focused-context-2026-09-07).
 
 The context uses the component boundaries from the view before focusing. In the demo, start at the module view, select `search`, and choose **Focus here**. `Query` is inside the focused module. Open outgoing context to reveal `storage`; incoming uses stay grouped. Expanding `storage` reveals `Store`, without introducing transitive-only `telemetry`. To explore storage's own neighborhood, focus it and open its context.

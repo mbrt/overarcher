@@ -34,7 +34,11 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 14px; pa
 .node text { fill: #213f38; font: 13px system-ui, sans-serif; pointer-events: none; }
 .node .kind { fill: #62796e; font-size: 10px; letter-spacing: .6px; }
 .node .name { font-size: 16px; font-weight: 600; }
+.node.context > rect { fill: #eef2ff; stroke: #6b7d9d; stroke-width: 1.5; stroke-dasharray: 6 4; }
+.node.context text { fill: #30466c; }
+.node.context .kind { fill: #536780; }
 .node:hover > rect, .node.selected > rect { stroke: var(--accent); stroke-width: 2.5; }
+.node.context:hover > rect, .node.context.selected > rect { fill: #e4ebfb; stroke: #425c8d; stroke-width: 2.5; }
 .edge { fill: none; stroke: #668b80; opacity: .65; pointer-events: none; }
 .edge-hit { fill: none; stroke: transparent; stroke-width: 10; cursor: pointer; }
 .relationship:hover .edge, .relationship.selected .edge { stroke: #075f54; opacity: 1; }

@@ -184,13 +184,14 @@ function draw() {
     accessibleClick(group, () => { selection = {edge: pair.key}; inspect(); highlight(); }); graph.append(group);
   }
   for (const box of arranged.positions.values()) {
+    const contextNode = box.id.startsWith('@');
     const contextSide = box.id === '@incoming' ? 'incoming' : box.id === '@outgoing' ? 'outgoing' : null;
     const expandable = Boolean(contextSide) || view.activeChildren(box.id).length > 0;
     const opened = contextSide ? state.context.open.includes(contextSide) : box.inside;
     const label = `${name(box.id)}${expandable ? (opened ? ', collapse' : ', expand') : ', inspect'}`;
-    const group = svg('g', {class: `node${box.inside ? ' group' : ''}`, 'data-node': box.id, 'aria-label': label, transform: `translate(${box.x},${box.y})`});
+    const group = svg('g', {class: `node${contextNode ? ' context' : ''}${box.inside ? ' group' : ''}`, 'data-node': box.id, 'aria-label': label, transform: `translate(${box.x},${box.y})`});
     if (expandable) group.setAttribute('aria-expanded', Boolean(opened));
-    group.append(svg('rect', {width: box.width, height: box.inside ? 46 : box.height, rx: 7}));
+    group.append(svg('rect', {width: box.width, height: box.inside ? 46 : box.height, rx: contextNode ? 18 : 7}));
     group.append(svg('text', {x: 13, y: 18, class: 'kind'}, (elements[box.id]?.kind || 'context').replaceAll('_', ' ').toUpperCase()));
     const maxChars = Math.floor((box.width - 50) / 8.5), title = name(box.id);
     group.append(svg('text', {x: 13, y: 37, class: 'name'}, title.length > maxChars ? title.slice(0, maxChars - 1) + '…' : title));
