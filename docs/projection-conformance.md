@@ -50,7 +50,8 @@ semantics, duplicate and overlapping patterns, and empty views. Comparisons cove
   resolution, owners, and members; repeated records retain their multiplicity.
 - Internal and unresolved observation counts, exclusion roots and removal
   counts, and unchanged extraction limitation text and coverage-note count.
-- Compact CLI observation counts and browser diagram pairs aggregated by kind.
+- Compact CLI observation counts and browser diagram pairs aggregated by kind,
+  including the complete evidence records used by the arrow inspector.
 
 Normalization sorts object keys and unordered collections using deterministic
 string comparison. It resolves evidence indexes to complete observation records
@@ -83,6 +84,10 @@ passed with Rust 1.98.1 and Node.js 24.8.0. No semantic drift was found within t
 fixture. A temporary mutation that doubled only the browser's excluded-observation
 counter made the package-exclusion comparison fail, confirming that the check
 detects disagreement rather than merely running both implementations.
+An independent review also substituted evidence index zero for every browser
+diagram-pair observation while retaining pair counts. The revised comparison
+rejected this mutation at the initial collapsed view by comparing full pair
+evidence with duplicate multiplicity preserved.
 
 This is a regression check for the existing duplicated projection logic. It does
 not select a shared-code architecture or stabilize the JSON contract. Both

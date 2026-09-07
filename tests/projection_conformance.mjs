@@ -49,13 +49,17 @@ function html(args = []) {
   };
 }
 
+function observations(ids, evidence) {
+  return sorted(ids.map(id => {
+    assert.ok(Object.hasOwn(evidence, id), `Missing evidence ${id}`);
+    return evidence[id];
+  }));
+}
+
 function relationships(links, evidence) {
   return sorted(links.map(link => ({
     from: link.from, to: link.to, kind: link.kind,
-    evidence: sorted(link.evidence.map(id => {
-      assert.ok(Object.hasOwn(evidence, id), `Missing evidence ${id}`);
-      return evidence[id];
-    })),
+    evidence: observations(link.evidence, evidence),
   })));
 }
 
@@ -78,15 +82,20 @@ function compare(cli, projection, snapshot, patterns, label) {
     removed_elements: projection.removed.size, removed_observations: projection.removedObservations,
   }, cli.exclusions || {patterns: [], matched_roots: [], removed_elements: 0, removed_observations: 0}, `${label}: exclusions`);
 
-  // Browser diagram pairs combine kinds. Derive the expected counts from CLI links.
+  // Browser pairs combine kinds and supply the arrow inspector's evidence.
+  // Compare the complete observation multiset, not only its length.
   const pairs = new Map();
   for (const link of cli.relationships) {
     const id = key([link.from, link.to]);
-    if (!pairs.has(id)) pairs.set(id, {from: link.from, to: link.to, kinds: {}, count: 0});
+    if (!pairs.has(id)) pairs.set(id, {from: link.from, to: link.to, kinds: {}, evidence: []});
     pairs.get(id).kinds[link.kind] = link.evidence.length;
-    pairs.get(id).count += link.evidence.length;
+    pairs.get(id).evidence.push(...observations(link.evidence, cli.evidence));
   }
-  equal(sorted(projection.pairs.map(pair => ({from: pair.from, to: pair.to, kinds: pair.kinds, count: pair.evidence.length}))), sorted(pairs.values()), `${label}: diagram pairs`);
+  equal(
+    sorted(projection.pairs.map(pair => ({from: pair.from, to: pair.to, kinds: pair.kinds, evidence: observations(pair.evidence, snapshot.uses)}))),
+    sorted([...pairs.values()].map(pair => ({...pair, evidence: sorted(pair.evidence)}))),
+    `${label}: diagram pair evidence`,
+  );
 }
 
 const reader = 'reader:lib:reader';
