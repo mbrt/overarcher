@@ -1,6 +1,6 @@
 # Explore incoming and outgoing context
 
-This guide describes the revised candidate on `backlog/b02-direct-dependencies`, awaiting feature acceptance. The [review demo](../artifacts/demos/b02/index.html) is generated from the runnable project, with an opening explanation and source evidence embedded. Its README identifies the exact candidate and verification status.
+The user approved this focused-context interaction and appearance on 2026-09-07. The [review demo](../artifacts/demos/b02/index.html) is generated from the runnable project, with an opening explanation and source evidence embedded. Its README identifies the exact candidate and verification status.
 
 Select a component and choose **Focus here**. The diagram shows its contents, with external uses grouped into two nodes:
 
@@ -26,9 +26,10 @@ Kind filters hide boxes while retaining their observations. Wildcard exclusions 
 
 The starting view uses `--level` and `--expand`. `--focus` performs the focus step from that view, preserving its component boundaries. `--context` selects which directional contexts open, and `--context-expand` opens contents within those captured neighboring components.
 
-From the feature checkout while acceptance is pending:
+From the project checkout:
 
 ```sh
+cd /home/mbrt/priv/overarcher
 cargo run --offline -- artifacts/demos/b02/fixture \
   --level dep_demo:lib:dep_demo --focus search --context outgoing --format text
 cargo run --offline -- artifacts/demos/b02/fixture \
@@ -44,4 +45,4 @@ Text, JSON, Mermaid and HTML describe the same selected view and evidence. JSON 
 
 This changes navigation and projection, not Rust extraction. Observation counts remain syntax-analysis evidence, not proof of complete semantic coverage. Context expansion reveals directly connected boundaries; opening a neighbor's Rust contents does not recursively follow its dependencies. Original source identities, locations and evidence remain available.
 
-The [demo README](../artifacts/demos/b02/README.md) contains the exact regeneration command, candidate and verification evidence. Human acceptance is still required for the revised interaction.
+The [demo README](../artifacts/demos/b02/README.md) contains the exact regeneration command, candidate and verification evidence.
