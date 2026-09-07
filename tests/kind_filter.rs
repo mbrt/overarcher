@@ -111,6 +111,16 @@ fn kind_selection_preserves_evidence_and_navigation_across_formats() {
             .any(|r| r["from"] == "@self" && r["to"] == "@outside"),
         "hidden source descendants must remain owned by the focused scope"
     );
+    let deep = fixture.json(&["--level", "crate", "--expand", "Query", "--kinds", "struct"]);
+    assert_eq!(deep["expanded"], serde_json::json!(["crate::client"]));
+    assert!(
+        deep["blocks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|b| b["name"] == "Query"),
+        "deep selection must open ancestors even when the selected type has no displayed children"
+    );
     let fields = fixture.json(&["--level", "client", "--expand", "Query", "--kinds", "field"]);
     assert!(
         fields["blocks"]

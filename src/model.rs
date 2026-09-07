@@ -269,12 +269,11 @@ impl Snapshot {
             if self.children(&id).is_empty() {
                 return Err(format!("{id} has no children to expand"));
             }
-            if children(&id).is_empty() {
-                continue;
-            }
             let mut current = id.as_str();
             while current != scope {
-                expanded.insert(current.to_string());
+                if !children(current).is_empty() {
+                    expanded.insert(current.to_string());
+                }
                 current = self.elements[current].parent.as_deref().unwrap();
             }
         }
