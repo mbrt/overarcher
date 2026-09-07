@@ -20,12 +20,13 @@ node tests/projection_conformance.mjs /tmp/overarcher-build-b03/debug/overarcher
 
 `cargo test` runs the Rust regression suite separately; it does **not** run this
 Node check. The conformance process exits nonzero on the first mismatch and names
-the scenario and field. A successful run ends with `25 conformance scenarios
-passed; no projection drift detected.`
+the scenario and field. A successful run reports `12 dependency conformance scenarios passed` and
+ends with `25 conformance scenarios passed; no projection drift detected`.
+Additional checks cover kind changes, capture restoration, and deep expansion.
 
 The [fixture](../tests/fixtures/projection/Cargo.toml) has three workspace packages,
 cross-package uses, nested modules, fields, methods, repeated identical call
-evidence, Unicode names, and unresolved uses both inside and outside focused
+evidence, Unicode names, an unused import and Cargo dependency, and unresolved uses both inside and outside focused
 scopes. Its deliberately incomplete source is parsed by the prototype, not
 compiled. The script copies it to a unique temporary directory, removes that copy
 on exit, and leaves Cargo metadata artifacts out of the checkout. Cargo metadata
@@ -52,6 +53,10 @@ semantics, duplicate and overlapping patterns, and empty views. Comparisons cove
   counts, and unchanged extraction limitation text and coverage-note count.
 - Compact CLI observation counts and browser diagram pairs aggregated by kind,
   including the complete evidence records used by the arrow inspector.
+
+The twelve dependency scenarios additionally compare capture through the real browser action with CLI `--dependencies` and HTML initial state. They cover package/type boundaries, an already-expanded selected source, nested target boundaries (`Record` and its `read` method), focused `@self`/`@outside` context, hidden members, exclusions, and sources with no resolved dependencies. Text and Mermaid must render all retained blocks, and Mermaid must render each captured root once. JSON metadata records the selected component, captured component IDs, starting scope/expansion, and projected roots separately from original element parents.
+
+After capture, additional checks hide and restore a target, hide the captured type kinds, and verify unchanged captured membership and evidence. A regression also checks that requesting deep expansion still opens visible ancestors when the requested type's member boxes are hidden. The Rust [direct dependency regression](../tests/direct_dependencies.rs) separately exercises a consumer → selected → dependency → transitive chain, unused imports, reciprocal uses, duplicate calls, unresolved evidence, initially collapsed selection, module/type expansion, source exclusions and rejected selectors/options.
 
 Normalization sorts object keys and unordered collections using deterministic
 string comparison. It resolves evidence indexes to complete observation records
@@ -99,5 +104,5 @@ The check exercises the pure model embedded in actual HTML, not DOM rendering,
 click handlers, layout, arrow widths, or the JSON download handler. It compares
 selected unresolved evidence and the internal count; CLI views do not expose the
 identities of hidden internal observations. It does not validate extraction
-accuracy, GlassDB-scale performance, or future selection features. Extend the
+accuracy, GlassDB-scale performance, or arbitrary dependency graphs. Extend the
 fixture and scenario list as those behaviors become agreed requirements.

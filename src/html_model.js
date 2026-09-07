@@ -46,21 +46,36 @@ const OverarcherModel = (() => {
       }
     }
     const scope = (ancestors.get(state.scope) || ['workspace']).find(id => allowed.has(id));
-    const activeChildren = id => (children.get(id) || []).filter(child => allowed.has(child));
+    const dependencies = state.dependencies || null;
+    const members = dependencies ? new Set([...ancestors].filter(([, chain]) => chain.some(id => dependencies.components.includes(id))).map(([id]) => id).filter(id => !removed.has(id))) : null;
+    const navigable = members ? new Set(members) : allowed;
+    const roots = new Set();
+    if (dependencies) {
+      for (const root of dependencies.components) {
+        if (root === '@outside') { roots.add(root); continue; }
+        if (removed.has(root)) continue;
+        for (const id of ancestors.get(root) || []) {
+          navigable.add(id);
+          if (allowed.has(id)) { roots.add(id); break; }
+        }
+      }
+    } else for (const id of children.get(scope) || []) if (allowed.has(id)) roots.add(id);
+    const activeChildren = id => (children.get(id) || []).filter(child => allowed.has(child) && navigable.has(child) && (!dependencies || !roots.has(child)));
     const expanded = new Set();
     for (const id of state.expanded) {
       const chain = ancestors.get(id) || [];
-      if (!allowed.has(id) || !chain.includes(scope) || !activeChildren(id).length) continue;
-      for (const ancestor of chain.slice(0, chain.indexOf(scope))) expanded.add(ancestor);
+      const boundary = dependencies ? chain.findIndex(id => roots.has(id)) : chain.indexOf(scope);
+      if (!allowed.has(id) || !navigable.has(id) || boundary < 0 || !(children.get(id) || []).length) continue;
+      for (const ancestor of chain.slice(0, boundary + (dependencies ? 1 : 0))) if (activeChildren(ancestor).length) expanded.add(ancestor);
     }
-    const visible = new Set(activeChildren(scope));
+    const visible = new Set([...roots].filter(id => !id.startsWith('@')));
     for (const id of expanded) for (const child of activeChildren(id)) visible.add(child);
     const buckets = new Map();
     function bucket(id) {
-      if (id === scope) return '@self';
+      if (!dependencies && id === scope) return '@self';
       if (!buckets.has(id)) {
-        const ancestor = (ancestors.get(id) || []).find(a => visible.has(a) || a === scope);
-        buckets.set(id, ancestor === scope ? '@self' : ancestor || '@outside');
+        const ancestor = (ancestors.get(id) || []).find(a => visible.has(a) || (!dependencies && a === scope));
+        buckets.set(id, !dependencies && ancestor === scope ? '@self' : ancestor || '@outside');
       }
       return buckets.get(id);
     }
@@ -71,8 +86,15 @@ const OverarcherModel = (() => {
         removedObservations++;
         return;
       }
-      const from = bucket(elements[use.member] ? use.member : use.from);
-      const target = use.target_member || use.to, to = target ? bucket(target) : null;
+      const fromId = elements[use.member] ? use.member : use.from;
+      if (dependencies && !members.has(fromId)) return;
+      const from = bucket(fromId);
+      const target = use.target_member || use.to;
+      let to = target ? bucket(target) : null;
+      if (dependencies && target && !members.has(target)) {
+        if (dependencies.components.includes('@outside') && ancestors.get(fromId)?.includes(dependencies.selected) && !ancestors.get(target)?.includes(dependencies.starting_scope)) to = '@outside';
+        else return;
+      }
       if (from === '@outside' && (!to || to === '@outside')) return;
       if (!to) { unresolved.push(evidence); return; }
       if (from === to && from !== '@self' && !expanded.has(from)) { hidden.push(evidence); return; }
@@ -89,7 +111,23 @@ const OverarcherModel = (() => {
       pair.kinds[link.kind] = link.evidence.length;
     }
     const matchedRoots = [...matched].filter(id => !ancestors.get(id).slice(1).some(parent => matched.has(parent))).sort();
-    return {scope, expanded, visible, removed, allowed, matchedRoots, activeChildren, links: [...links.values()], pairs: [...pairs.values()], hidden, unresolved, removedObservations};
+    return {scope, expanded, visible, roots: [...roots].sort(), dependencies, removed, allowed, matchedRoots, activeChildren, links: [...links.values()], pairs: [...pairs.values()], hidden, unresolved, removedObservations};
+  }
+
+  // Capture the displayed boundaries before collapsing anything. Subsequent
+  // projections use these component IDs; they never follow dependencies again.
+  function captureDependencies(model, state, selected) {
+    const view = project(model, state), {snapshot, ancestors} = model;
+    if (!snapshot.elements[selected] || (!view.visible.has(selected) && selected !== view.scope)) throw new Error('Choose a component displayed in the current view.');
+    const components = new Set([selected]);
+    for (const use of snapshot.uses) {
+      if ([use.from, use.to, use.member, use.target_member].some(id => view.removed.has(id))) continue;
+      const from = snapshot.elements[use.member] ? use.member : use.from, to = use.target_member || use.to;
+      if (!to || !ancestors.get(from)?.includes(selected) || ancestors.get(to)?.includes(selected)) continue;
+      const boundary = (ancestors.get(to) || []).find(id => view.visible.has(id) || id === view.scope);
+      components.add(boundary || '@outside');
+    }
+    return {selected, components: [...components].sort(), starting_scope: view.scope, starting_expanded: [...view.expanded].sort()};
   }
 
   function scale(pairs) {
@@ -98,5 +136,5 @@ const OverarcherModel = (() => {
     const median = counts.length ? (counts[Math.floor((counts.length - 1) / 2)] + counts[Math.floor(counts.length / 2)]) / 2 : 0;
     return {min, median, max, width: count => min === max ? 3 : 1.5 + 4.5 * (Math.log(count) - Math.log(min)) / (Math.log(max) - Math.log(min))};
   }
-  return {wildcard, index, project, scale};
+  return {wildcard, index, project, captureDependencies, scale};
 })();

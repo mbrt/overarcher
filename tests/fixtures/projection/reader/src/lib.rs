@@ -1,4 +1,5 @@
 use provider::api::Record;
+use unrelated::isolated; // Availability alone is not an actual use.
 
 pub struct Reader {
     pub record: Record,
@@ -17,6 +18,7 @@ impl Reader {
 
 pub mod nested {
     pub struct Inner {
+        pub local: crate::Reader,
         pub record: provider::api::Record,
     }
 }

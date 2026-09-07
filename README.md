@@ -54,6 +54,15 @@ cargo run -- fixtures/catalog --level catalog:lib:catalog --expand search storag
 cargo run -- ~/priv/glassdb-rs --format html --level glassdb_storage --kinds struct > /tmp/glassdb-structs.html
 ```
 
+Use `--dependencies BLOCK` to keep one displayed component and only its direct outgoing dependency components. The current `--level`/`--expand` view supplies the component boundaries before the selected components collapse. A collapsed `storage` remains a module; a displayed `Store` remains a type. Incoming-only consumers, unrelated components, and transitive-only dependencies are hidden. `--dependency-expand` then opens the retained components without following another hop.
+
+```sh
+cargo run -- fixtures/catalog --level catalog:lib:catalog --dependencies search
+cargo run -- fixtures/catalog --level catalog:lib:catalog --dependencies search --dependency-expand storage --format html > /tmp/search-dependencies.html
+```
+
+Imports and Cargo declarations establish no dependency by themselves. Filters apply before the initial selection; later browser exclusions remain reversible, and hiding kinds retains their uses. Detailed JSON includes the captured component IDs, starting scope/expansion, projection roots and original source evidence. See [direct dependencies](docs/direct-dependencies.md) for examples and context-boundary behavior.
+
 Relationships are aggregated without source details by default. `--details` adds evidence and coverage notes; `--all` explicitly requests the complete hierarchy and uses. Full snapshots and detailed evidence preserve the underlying owning types and members.
 
 Mermaid view diagrams encode use counts as arrow widths. A legend shows the minimum, median, and maximum counts among the displayed relationships, with matching sample arrows. Widths use a logarithmic scale from 1.5 to 6 pixels, recalculated for each view. Equal counts have equal widths; when all counts match, every arrow is 3 pixels wide. Text and JSON retain exact counts.
@@ -72,6 +81,7 @@ cargo run --quiet -- ~/priv/glassdb-rs --format html --exclude 'glassdb-bench-*'
 ```
 
 - Click a component to expand or collapse it. Its siblings stay visible.
+- Choose **Direct dependencies** in the component panel to keep that component and its outgoing dependencies. **Exit dependencies** restores the starting hierarchy view; expansion keeps the same dependencies.
 - Use **Focus here** in the component panel to explore its contents, then the breadcrumbs to return to a parent.
 - Enter wildcard exclusions under **Hide components**, one per line. Filtering updates as you type; clear a filter to restore its elements and uses.
 - Choose **Show element kinds** or **Structs only** to hide boxes while retaining their uses; **All kinds** restores them. Containers stay available, and hidden focused elements move to a visible ancestor.
@@ -80,7 +90,7 @@ cargo run --quiet -- ~/priv/glassdb-rs --format html --exclude 'glassdb-bench-*'
 - Drag the diagram to pan; scroll or use the buttons to zoom. **Fit** frames the whole view.
 - **Export view JSON** downloads the current selection and its evidence for agents or automation.
 
-`--level`, `--expand`, `--exclude`, and `--kinds` set the initial view; **Reset view** restores it. HTML always includes the complete snapshot and evidence, so `--details` is unnecessary and `--all` is rejected. Filters hide data in the view; they do not remove it from the file. The file does not watch source changes or save browser state. Re-run the command to refresh the snapshot.
+`--level`, `--expand`, `--exclude`, `--kinds`, `--dependencies`, and `--dependency-expand` set the initial view; **Reset view** restores it. HTML always includes the complete snapshot and evidence, so `--details` is unnecessary and `--all` is rejected. Filters hide data in the view; they do not remove it from the file. The file does not watch source changes or save browser state. Re-run the command to refresh the snapshot.
 
 This iteration explores whether direct expansion and filtering make real projects easier to navigate. Large expansions can still become crowded; focusing and zooming provide ways to explore them. See the [design and open questions](docs/design.md#interactive-html-exploration).
 

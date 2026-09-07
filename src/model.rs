@@ -7,7 +7,7 @@ pub struct Source {
     pub line: usize,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub struct Element {
     pub id: String,
     pub parent: Option<String>,
@@ -16,7 +16,7 @@ pub struct Element {
     pub source: Option<Source>,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub struct ActualUse {
     pub from: String,
     pub to: Option<String>,
@@ -28,7 +28,7 @@ pub struct ActualUse {
     pub resolution: String,
 }
 
-#[derive(Default, Serialize)]
+#[derive(Clone, Default, Serialize)]
 pub struct Snapshot {
     pub elements: BTreeMap<String, Element>,
     pub uses: Vec<ActualUse>,
@@ -51,10 +51,21 @@ pub struct Link {
     pub evidence: Vec<usize>,
 }
 
+/// Captured before collapsing a dependency view. Expansion never recomputes this set.
+#[derive(Clone, Serialize)]
+pub struct Dependencies {
+    pub selected: String,
+    pub components: BTreeSet<String>,
+    pub starting_scope: String,
+    pub starting_expanded: BTreeSet<String>,
+}
+
 #[derive(Serialize)]
 pub struct Level {
     pub scope: String,
     pub kinds: Option<Vec<String>>,
+    pub dependencies: Option<Dependencies>,
+    pub roots: Vec<String>,
     pub nodes: Vec<String>,
     pub expanded: BTreeSet<String>,
     pub links: Vec<Link>,
@@ -285,6 +296,8 @@ impl Snapshot {
         let mut result = Level {
             scope: scope.into(),
             kinds: kinds.map(<[String]>::to_vec),
+            dependencies: None,
+            roots: children(scope),
             nodes: visible.iter().cloned().collect(),
             expanded,
             links: Vec::new(),
@@ -325,6 +338,199 @@ impl Snapshot {
                     from,
                     to,
                     kind: actual_use.kind.clone(),
+                    evidence: vec![index],
+                });
+            }
+        }
+        Ok(result)
+    }
+
+    pub fn capture_dependencies(
+        &self,
+        level: &Level,
+        selector: &str,
+    ) -> Result<Dependencies, String> {
+        let selected = self.select(selector, "workspace")?;
+        let visible = level.nodes.iter().cloned().collect();
+        if selected != level.scope && !level.nodes.contains(&selected) {
+            return Err(format!(
+                "dependency selection {selected:?} is not displayed; use --level/--expand to show it first"
+            ));
+        }
+        let mut components = BTreeSet::from([selected.clone()]);
+        for usage in &self.uses {
+            let from = usage
+                .member
+                .as_deref()
+                .filter(|id| self.elements.contains_key(*id))
+                .unwrap_or(&usage.from);
+            let Some(to) = usage.target_member.as_deref().or(usage.to.as_deref()) else {
+                continue;
+            };
+            if !self.contains(&selected, from) || self.contains(&selected, to) {
+                continue;
+            }
+            let boundary = self.bucket(to, &level.scope, &visible);
+            components.insert(if boundary == "@self" {
+                level.scope.clone()
+            } else {
+                boundary
+            });
+        }
+        Ok(Dependencies {
+            selected,
+            components,
+            starting_scope: level.scope.clone(),
+            starting_expanded: level.expanded.clone(),
+        })
+    }
+
+    pub fn dependency_level(
+        &self,
+        dependencies: Dependencies,
+        expand: &[String],
+        kinds: Option<&[String]>,
+    ) -> Result<Level, String> {
+        let allowed = self.kind_elements(kinds);
+        let members: BTreeSet<_> = self
+            .elements
+            .keys()
+            .filter(|id| {
+                dependencies
+                    .components
+                    .iter()
+                    .any(|root| self.contains(root, id))
+            })
+            .cloned()
+            .collect();
+        // When a captured leaf kind is hidden, retain its uses in a containing box.
+        // Membership still consists only of the captured subtrees, not its siblings.
+        let mut roots = BTreeSet::new();
+        let mut navigable = members.clone();
+        for root in &dependencies.components {
+            if root == "@outside" {
+                roots.insert(root.clone());
+                continue;
+            }
+            let mut current = self.elements.get(root).map(|element| element.id.as_str());
+            while let Some(id) = current {
+                navigable.insert(id.to_string());
+                if allowed.contains(id) {
+                    roots.insert(id.to_string());
+                    break;
+                }
+                current = self.elements[id].parent.as_deref();
+            }
+        }
+        let children = |id: &str| {
+            self.children(id)
+                .into_iter()
+                .filter(|child| {
+                    allowed.contains(child) && navigable.contains(child) && !roots.contains(child)
+                })
+                .collect::<Vec<_>>()
+        };
+        let mut expanded = BTreeSet::new();
+        for selector in expand {
+            let id = self.select(selector, "workspace")?;
+            if !navigable.contains(&id) || !allowed.contains(&id) {
+                return Err(format!(
+                    "expanded element {id:?} is outside the captured dependency components or hidden by --kinds"
+                ));
+            }
+            if self.children(&id).is_empty() {
+                return Err(format!("{id} has no children to expand"));
+            }
+            let mut current = id.as_str();
+            loop {
+                if !children(current).is_empty() {
+                    expanded.insert(current.to_string());
+                }
+                if roots.contains(current) {
+                    break;
+                }
+                current = self.elements[current]
+                    .parent
+                    .as_deref()
+                    .ok_or("expansion is outside the captured dependency components")?;
+            }
+        }
+        let mut visible: BTreeSet<_> = roots
+            .iter()
+            .filter(|id| !id.starts_with('@'))
+            .cloned()
+            .collect();
+        for id in &expanded {
+            visible.extend(children(id));
+        }
+        let mut result = Level {
+            scope: dependencies.starting_scope.clone(),
+            kinds: kinds.map(<[String]>::to_vec),
+            dependencies: Some(dependencies.clone()),
+            roots: roots.into_iter().collect(),
+            nodes: visible.iter().cloned().collect(),
+            expanded,
+            links: Vec::new(),
+            hidden_uses: Vec::new(),
+            unresolved_uses: Vec::new(),
+        };
+        let bucket = |id: &str| {
+            let mut current = Some(id);
+            while let Some(id) = current {
+                if visible.contains(id) {
+                    return Some(id.to_string());
+                }
+                current = self
+                    .elements
+                    .get(id)
+                    .and_then(|node| node.parent.as_deref());
+            }
+            None
+        };
+        for (index, usage) in self.uses.iter().enumerate() {
+            let from_id = usage
+                .member
+                .as_deref()
+                .filter(|id| self.elements.contains_key(*id))
+                .unwrap_or(&usage.from);
+            if !members.contains(from_id) {
+                continue;
+            }
+            let Some(from) = bucket(from_id) else {
+                continue;
+            };
+            let Some(target) = usage.target_member.as_deref().or(usage.to.as_deref()) else {
+                result.unresolved_uses.push(index);
+                continue;
+            };
+            let to = if members.contains(target) {
+                bucket(target)
+            } else if dependencies.components.contains("@outside")
+                && self.contains(&dependencies.selected, from_id)
+                && !self.contains(&dependencies.starting_scope, target)
+            {
+                Some("@outside".into())
+            } else {
+                None
+            };
+            let Some(to) = to else {
+                continue;
+            };
+            if from == to && !result.expanded.contains(&from) {
+                result.hidden_uses.push(index);
+                continue;
+            }
+            if let Some(link) = result
+                .links
+                .iter_mut()
+                .find(|link| link.from == from && link.to == to && link.kind == usage.kind)
+            {
+                link.evidence.push(index);
+            } else {
+                result.links.push(Link {
+                    from,
+                    to,
+                    kind: usage.kind.clone(),
                     evidence: vec![index],
                 });
             }
