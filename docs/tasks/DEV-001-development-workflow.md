@@ -81,4 +81,4 @@ The user approved this workflow on 2026-09-07 with "workflow approved", acceptin
 
 ## Handoff
 
-Human acceptance is recorded for candidate `1cfcdf0`. The coordinator is combining this branch with main at `5b41c5c`, preserving the accepted HTML implementation and follow-up tickets. The approved workflow rules remain unchanged. Next steps are merge verification, worktree removal, and deletion of the completed unreferenced ticket after committing its closure evidence.
+Human acceptance is recorded for candidate `1cfcdf0`. The workflow was merged into main at `52d0e28`, preserving the accepted HTML implementation and follow-up tickets. The approved workflow rules remain unchanged, tests and checks pass, and final independent integration review found no material issues. Implementation and reviewer ownership of the item worktree are released. Next steps are worktree removal and deletion of the completed unreferenced ticket after committing its closure evidence.
