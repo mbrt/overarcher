@@ -4,6 +4,11 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## To implement
 
+- [ ] **HTML-001 — active (integration):** Interactive HTML prototype accepted by the user on 2026-09-07. Independent review and checks passed; completing merge and cleanup. Prerequisites: none. See the [task brief](docs/tasks/HTML-001-interactive-exploration.md) and [design](docs/design.md#interactive-html-exploration).
+- [ ] Filter displayed elements by kind, e.g. include only structs and exclude functions.
+- [ ] Focus on one component plus only its direct observed dependencies (one hop), hiding unrelated components.
+- [ ] Keep browser and CLI projection semantics aligned as filtering and selection evolve; evaluate shared projection code or conformance fixtures before stabilizing the HTML output.
+- [ ] Improve readability and interaction performance for large expanded diagrams; evaluate layout stability and snapshot size while retaining source evidence.
 - [x] Filter selected elements with `--exclude`, including `*` and `?` patterns such as `glassdb-bench-*`. Descendants and connected uses are excluded across text, JSON, and Mermaid, and the arrow-width legend is recalculated. Checked on GlassDB and targeted filtering cases; see [view filtering](docs/design.md#what-a-level-should-show).
 - [x] Resolve public module glob re-exports to their definitions before matching actual uses. Checked on GlassDB and CLI regression fixtures covering unused imports, chained/cyclic globs, ambiguity, shadowing, and visibility; see [the missing proto dependencies](docs/design.md#missing-dependencies-on-glassdb-proto).
 - [ ] Include only selected packages and their observed dependencies up to a configurable depth: 1 includes direct dependencies, 2 also includes dependencies of those dependencies, and so on. Support multiple starting packages; dependency depth is separate from hierarchy expansion.
@@ -19,6 +24,8 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## Open questions
 
+- [ ] Does expanding components in place remain readable on GlassDB, or should focusing on a component become the primary navigation as diagrams get larger?
+- [ ] Should interactive documentation remain a generated snapshot, or should a local watch mode refresh analysis as source files change?
 - [x] Why does the GlassDB diagram show no incoming dependencies on `glassdb-proto`? Its `pub use generated::*` was ignored during name resolution, leaving consumer references unresolved. Fixed and verified: `glassdb` and `glassdb-storage` now have incoming arrows to it. See [diagnosis and resolution](docs/design.md#missing-dependencies-on-glassdb-proto).
 - [ ] What evidence shows that an actual use requires knowledge of an implementation detail rather than an appropriate interface?
 - [ ] How should interfaces and their explanations be established: inferred from observed uses and conventions, explicitly described by users, or a combination? What role, if any, should language models have?

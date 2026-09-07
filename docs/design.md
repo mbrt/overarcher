@@ -144,6 +144,8 @@ This is partial syntactic resolution, not full Rust name resolution. Private/res
 
 ## Interactive HTML exploration
 
+The user accepted the first version on 2026-09-07: “The first version looks good.” Follow-up requests are element-kind filtering (such as structs without functions) and a view of one component with only its direct observed dependencies. These are recorded separately in TODO.
+
 The next prototype asks whether clicking components and filtering immediately makes the existing hierarchy easier to explore on GlassDB. The runnable CLI now accepts `--format html`, emitting one file with the source snapshot, styling, and browser code embedded. It opens locally without a server, network access, or a separate frontend build. This follows the latest direction in the discussion to explore interactive HTML as a project output.
 
 The interaction state consists of a focus scope, expanded components, and wildcard exclusion patterns. The first view shows the workspace's immediate children. Clicking a component opens or closes its children in place. The component panel offers a focus action, and breadcrumbs return to enclosing scopes. Search locates components inside collapsed parts of the hierarchy. Pan, zoom, and fit help with larger views; arrow clicks show underlying observations and source locations. Exporting the view produces JSON with evidence for automation.
