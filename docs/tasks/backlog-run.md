@@ -128,3 +128,9 @@ B02 implementation assigned to `b02_worker` in `/tmp/overarcher-b02`, branch `ba
 ## Direct-dependency review
 
 B02 implementation `369d197` and its complete demo/guide candidate `379df6e` are under independent adversarial review in `/tmp/overarcher-b02`. Ten Rust tests, the 25 existing plus 12 dependency conformance scenarios and additional state checks, 178 routes and formatting passed. Root's refreshed live demo exercised module/type boundaries, source evidence, no extra hop, CLI parity, kinds, export, exclusions, exit/reset and desktop/narrow layouts. B02 feature acceptance remains pending; the coordination demo branch prepares only artifacts/documentation and factual queue records for main.
+
+## Direct-dependency feature ready for acceptance
+
+Independent review passed complete candidate `379df6e` with no unresolved material findings. Reviewer probing covered 370 captures and 2,960 dynamic projections, plus focused CLI/context/member evidence checks. The implementation and all required automated/browser checks are complete. This coordination change publishes the exact reviewed standalone demo, fixture, opening brief and guides with factual review/status records. Source code remains on `backlog/b02-direct-dependencies` in `/tmp/overarcher-b02` until actual human acceptance. The saved HTML is generated from code `369d197` and is unchanged from the reviewed artifact.
+
+Canonical TODO now links the ready-to-open demo and exact regeneration commands in the integration checkout. User decisions Q10/Q11/Q13 are already recorded; the remaining request is acceptance of the implemented controls and behavior. B05 remains blocked on B02. No new unblocked task or stale worktree registration was found. The temporary publication worktree is removed after merging these artifact-only updates; the feature and other pending decision worktrees remain required.
