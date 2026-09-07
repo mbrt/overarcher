@@ -58,3 +58,23 @@ Q09 reviewed brief `3bbb641` (factual review commit `a8563c1`) in `/tmp/overarch
 ## Ticket cleanup checkpoint
 
 Removed the completed projection-conformance ticket and its dedicated brief after closure records were committed at `37ab453`. Checked the canonical queue and retained/active item briefs: no other ticket refers to that item. The reusable [conformance guide](../projection-conformance.md), executable test, and fixtures remain; no permanent document linked to the deleted brief. Review/correction/merge/cleanup evidence remains in Git history. Measurement and semantic-research tickets stay because pending decisions and implementation tickets still reference them.
+
+## Current review and decision preparation
+
+B09a candidate `03b0aa4` is frozen under reviewer `b06_semantic`; live demo `/tmp/overarcher-b09a-demo/demo.html` remains available, and acceptance will follow technical review. B04c is a bounded behavior-preserving optimization of B04a's measured repeated edge scans: owner `b04_performance`, `/tmp/overarcher-b04c`, branch `backlog/b04c-edge-routing`, base `e09d772`, cache/artifacts `/tmp/overarcher-build-b04c` and `/tmp/overarcher-b04c-artifacts`. It touches routing internals, independent from B01's controls/projection, with exact route/evidence equivalence required and no camera/navigation changes.
+
+Reviewed Q03 (`fe3d146` by `b06_semantic`), Q04 (`3f29451` by `b03_conformance`), and Q07 (`5113331` by `b03_conformance`) briefs were presented with options/consequences and recommendations through asynchronous input. Each awaits an actual answer; their branch worktrees remain needed. No proposed interface authority, finding threshold, or identity strategy is selected.
+
+B09a final review passed `03b0aa4`; the combined result with main passed the 25-scenario conformance check without feature-file changes. The live demo and exact restart guide in `/tmp/overarcher-b09a/docs/tasks/b09a.md` are ready for acceptance. Preserve `/tmp/overarcher-b09a` and `/tmp/overarcher-b09a-demo` while the user's answer is pending.
+
+## Semantic decision requests
+
+Using the reviewed permanent semantic-extraction report as the artifact, root presented Q05's next-experiment boundary, Q06's execution opt-in and incomplete-project behavior (two independent answers), and Q12's default target scope. Read-only reviewer `b03_conformance` corrected overlapping execution options and library-only omission of binary projects before presentation. The questions now distinguish measured LSP evidence from proposed HIR/default-configuration experiments; project/dependency execution, configuration and production replacement are not conflated. Exact pending options are in canonical TODO. No answer is recorded; implementation remains paused. No separate item worktree is needed for these read-only questions until a decision causes document or implementation changes.
+
+## Final routing review and resumption
+
+B04c committed `c3180805d4ac530cab12fdd6170311207efdfa05`; `b03_conformance` independently reviews it. Source geometry and behavior must remain unchanged; the permanent performance report, raw metrics, comparison script and fixture preserve the evidence. After a pass, prepare against current main, verify equivalence, integrate and remove its worktree before closure.
+
+The remaining feature answers are B01 kind filtering (`7e7b666`, guide/demo under `/tmp/overarcher-b01` and `/tmp/overarcher-b01-artifacts`) and B09a literal module paths (`03b0aa4`, guide/demo under `/tmp/overarcher-b09a` and `/tmp/overarcher-b09a-demo`). Approval of either permits its prepared branch to integrate after checking any newer main changes; then clean up and schedule newly ready work. B02 follows B01's shared projection/UI baseline and the already recorded outgoing-only decision.
+
+Q01/Q03/Q04/Q05/Q06/Q07/Q09/Q12 await actual user choices; Q06 needs both execution and incomplete-result answers. Their exact questions and artifacts are linked from canonical TODO. Record each received answer in docs/design.md on its question/item branch, revise affected requirements, and obtain required review/integration/cleanup before treating its prerequisite as done. Q02/Q08 wait on workflow context. Defaults, elapsed time and technical reviews do not settle these choices.
