@@ -17,7 +17,7 @@ Keep implementation items and design questions separate. Give each item a stable
 | `active` | An owner is working; record worktree, branch, base revision, and phase: implementation, adversarial review, or integration. |
 | `waiting-human` | Name whether feedback or acceptance is needed, the exact decision, and the review artifact or demo. |
 | `blocked` | Name prerequisite IDs or an external condition and what will unblock the item. |
-| `done` | Implemented, checked, adversarial findings resolved, integrated and checked; new features also have recorded human acceptance. A design question instead needs a recorded answer and decision link. |
+| `done` | Implemented, checked, adversarial findings resolved, integrated and checked, and its item worktree removed; new features also have recorded human acceptance. A design question instead needs a recorded answer and decision link, plus removal of any item worktree. |
 
 Use checked TODO boxes only for `done`. Update status as it changes, rather than creating a second status list in task notes. The coordinator owns the canonical TODO; workers report status changes and edit only their assigned task documents and implementation files.
 
@@ -67,8 +67,18 @@ Record the human's actual answer and which candidate it covers. Requested change
 
 ## Integration and resumption
 
-The coordinator serializes integration into the designated integration checkout. Inspect its current state immediately before applying an item's changes and preserve unrelated edits. Run checks appropriate to the combined result, not only the isolated branch. Keep branches and worktrees needed for pending review; remove them only once their work is preserved and their review is complete.
+The coordinator serializes integration into the designated integration checkout. Inspect its current state immediately before applying an item's changes and preserve unrelated edits. Run checks appropriate to the combined result, not only the isolated branch. Keep branches and worktrees needed for pending review, then follow the cleanup procedure before closing the item.
 
 Mark an implementation item `done` only after its completion conditions hold. Record resolved design answers in the project's design document and link from the question. Reevaluate dependent items and schedule newly ready work.
 
 Before ending a run, leave TODO statuses accurate and the linked notes sufficient to resume: branch/worktree, candidate and base revisions, verification, review dispositions, artifacts, human decisions, and next action. Summarize pending human requests together. End when no ready or actionable active work remains, or the user-set limit is reached; these instructions govern an active run and do not schedule a later one.
+
+## Worktree cleanup
+
+Remove an item's worktree as part of closing the ticket, after its integration checks and required reviews are complete. Preserve its commits in the integration history or another durable ref, and keep the task notes, review record, and useful demo artifacts outside the worktree. Update demo commands to the integrated checkout where appropriate. Record the removed path as historical information rather than an active workspace. Mark a newly completed item `done` only after removal succeeds; if cleanup cannot finish, record the specific blocker and next action.
+
+At run start/resumption, between work batches, and before ending the run, inspect `git worktree list --porcelain` against the queue and ownership records. Remove leftover worktrees belonging to closed items once their work is preserved. Inspect orphaned entries before deciding whether to recover work or remove them; age alone does not establish that a worktree is disposable. If an already-closed item has a cleanup blocker, track that cleanup explicitly without reopening its accepted feature work.
+
+Before removal, confirm no agent, review, required demo server, or other process still uses the worktree. Preserve any uncommitted changes and needed untracked or ignored artifacts; stop only processes owned by that item after they are no longer needed. Run `git worktree remove <path>` from outside the target worktree. Keep the integration checkout and active or pending-review worktrees. Leave locked or unpreserved worktrees in place with a recorded reason, and do not use forced removal to bypass these checks. Branch deletion is separate from worktree removal; retain refs needed to preserve work.
+
+Inspect stale registrations with `git worktree prune --dry-run` and prune confirmed stale metadata after verifying ownership and preservation. Pruning metadata does not delete a live worktree directory and does not replace `git worktree remove`.

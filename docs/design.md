@@ -148,6 +148,8 @@ Use [develop-backlog](../.agents/skills/develop-backlog/SKILL.md) for the reusab
 
 Each implementation item has a separate branch and worktree so parallel agents can work independently. The coordinator owns queue updates and serializes integration. Separate worktrees still need distinct mutable runtime resources where jobs could interfere.
 
+Closing an item includes removing its worktree after preserving its work, review evidence, and useful artifacts. Sweep for leftover worktrees at run boundaries and between work batches. Active work and pending reviews retain their worktrees; old or orphaned worktrees require inspection before removal. The skill defines the cleanup and recovery procedure.
+
 After implementation and checks, a separate sub-agent conducts adversarial review. Implement or reject each finding with evidence and return the result to the reviewer until material findings are resolved. New features then require human acceptance, supported by a focused show-me artifact and an exercised project demo. Human feedback blocks only dependent work. Record actual acceptance before marking the feature done; routine implementation decisions remain autonomous.
 
 These requirements come from the user's development-workflow discussion. The skill defines the operational statuses and completion conditions; [DEV-001](tasks/DEV-001-development-workflow.md) contains the setup and guided walkthrough.

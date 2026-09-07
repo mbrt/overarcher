@@ -13,6 +13,7 @@ The user requested TODO-driven work, linked Markdown details, explicit readiness
 - Every implementation item uses its own worktree; the coordinator handles tracker updates and serialized integration.
 - A separate reviewer challenges each implementation; every finding has an evidenced disposition and is returned for review.
 - Human review uses focused artifacts and an exercised demo, while independent work continues.
+- Closing an item removes its worktree after preserving its work and review artifacts; periodic sweeps also clean up leftovers while protecting active work and pending reviews.
 
 ## Implementation and verification
 
@@ -37,7 +38,8 @@ flowchart TD
     Human -->|Changes requested| Work
     Human -->|Accepted| Integrate[Integrate and check combined result]
     Feature -->|No additional human review needed| Integrate
-    Integrate --> Done[Done: unblock dependents]
+    Integrate --> Cleanup[Preserve records and remove item worktree]
+    Cleanup --> Done[Done: unblock dependents]
 ```
 
 Walk through these three scenarios against the skill:
@@ -46,6 +48,8 @@ Walk through these three scenarios against the skill:
 2. **A disputed finding:** the implementer fixes it or rejects it with evidence. The reviewer examines that response. Unresolved judgment is shown to the human; the item cannot silently pass.
 3. **Human requests a feature change:** the item returns to active in its existing worktree. Checks and adversarial review cover the revision, then a refreshed guided demo requests acceptance. Dependents remain blocked until completion.
 
+Closure check: after acceptance and integration, preserve the review evidence and useful artifacts, remove the item worktree, and close the ticket. Periodic sweeps remove leftovers from closed tickets, while pending reviews and unpreserved work stay available with their retention reason recorded.
+
 Expected decision: these scenarios preserve autonomy while retaining human control over feature acceptance. Reply `accept DEV-001` or name the rule or scenario to change. This new coordination capability is awaiting the same guided human acceptance it establishes for new features.
 
 ## Review dispositions
@@ -53,8 +57,9 @@ Expected decision: these scenarios preserve autonomy while retaining human contr
 - Candidate `7da4ee2` received independent adversarial review. One material finding: integration could change behavior after human acceptance without renewing that acceptance.
 - **Implement:** acceptance now becomes stale when later edits change accepted behavior or invalidate the demonstrated criteria. Repeat guided human acceptance for those changes; record equivalence and checks for mechanical integration.
 - **Implement (optional review suggestion):** record the canonical TODO path and designated integration checkout/branch to make resumption explicit.
-- The reviewer examined revised candidate `71050e4` and these dispositions: no unresolved material findings or introduced contradictions. The canonical rules match that reviewed candidate; later edits record the handoff only.
+- The reviewer examined revised candidate `71050e4` and these dispositions: no unresolved material findings or introduced contradictions.
+- Follow-up requirement: remove worktrees on ticket closure and periodically clean up leftovers. Implementation adds closure conditions, safe preservation/removal, and a sweep at run boundaries and between batches. Independent review of this addition is pending.
 
 ## Handoff
 
-The instruction changes are being integrated into the canonical checkout, preserving its ongoing HTML implementation. The task remains unchecked until human acceptance is recorded. Its isolated branch/worktree is retained for inspection and any requested changes. Next action: review the three scenarios above and record the human's response.
+The instruction changes are integrated into the canonical checkout, preserving its ongoing HTML implementation. Skill validation, local link checks, and whitespace checks pass there; the integrated rules match the reviewed files. The task remains unchecked until human acceptance is recorded. Its isolated branch/worktree is retained for inspection and any requested changes. Next action: review the three scenarios above and record the human's response.
