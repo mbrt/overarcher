@@ -152,3 +152,9 @@ Q14 answer review passed `b35c530`, integrated at `9c5ffe3`, and matched the rev
 ## Revised context feature under review
 
 B02 source/tests/docs `1fc31af` and complete demo/guide candidate `53fedbb` are under independent adversarial review against main baseline `5cf58f0`. Main was merged into the item branch at `a9e700b`; the prior unaccepted mode is replaced. All 10 Rust tests, 25 baseline plus 13 context conformance scenarios and dynamic-state checks, 178 routing comparisons and formatting passed. Root exercised the live demo in Chrome and verified final embedded model/viewer/snapshot equivalence. The item worktree is frozen for review. This coordination branch first updates factual status, then will publish only the reviewed artifact/fixture/guide/notes; code remains on the feature branch pending actual human acceptance.
+
+## Selective context ready for acceptance
+
+Independent review passed full candidate `53fedbb` with no material findings, including 124 captures / 3,966 projection probes and 72 exclusion states. Required Rust, conformance, routing, formatting and live-browser checks passed; final embedded scripts/snapshot match the tested version. This coordination change publishes only the exact reviewed demo/fixture/guide and factual review/status records. Source code stays on `backlog/b02-direct-dependencies` in `/tmp/overarcher-b02` pending actual human acceptance. The earlier Direct dependencies demo is replaced by the requested separate incoming/outgoing context interaction.
+
+The canonical TODO links the durable demo and guide. Q14 is settled and closed; no direction confirmation is needed again. B05 remains blocked on B02 acceptance/integration. Keep the feature worktree and existing waiting decision worktrees; no newly actionable independent item or stale registration was found. After checking the local artifact-only integration, remove the clean unused temporary `/tmp/overarcher-b02-context-publication` worktree.
