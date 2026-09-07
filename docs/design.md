@@ -142,6 +142,20 @@ CLI regression tests in [tests/glob_reexports.rs](../tests/glob_reexports.rs) ve
 
 This is partial syntactic resolution, not full Rust name resolution. Private/restricted glob imports and enum globs remain unsupported. Named exports and source module paths are resolved before glob propagation, so ones that themselves depend on glob bindings can remain unresolved. Macro-derived methods, including protobuf decoding calls, still need semantic extraction. Missing arrows elsewhere must therefore be interpreted alongside coverage, not as proof that no dependency exists.
 
+## Interactive HTML exploration
+
+The next prototype asks whether clicking components and filtering immediately makes the existing hierarchy easier to explore on GlassDB. The runnable CLI now accepts `--format html`, emitting one file with the source snapshot, styling, and browser code embedded. It opens locally without a server, network access, or a separate frontend build. This follows the latest direction in the discussion to explore interactive HTML as a project output.
+
+The interaction state consists of a focus scope, expanded components, and wildcard exclusion patterns. The first view shows the workspace's immediate children. Clicking a component opens or closes its children in place. The component panel offers a focus action, and breadcrumbs return to enclosing scopes. Search locates components inside collapsed parts of the hierarchy. Pan, zoom, and fit help with larger views; arrow clicks show underlying observations and source locations. Exporting the view produces JSON with evidence for automation.
+
+Filtering remains a selection operation before relationship aggregation. In HTML the full snapshot stays embedded, including initially excluded elements, so removing a filter restores them without re-running extraction. A hidden focus scope moves to its nearest visible ancestor; excluding everything leaves the workspace and filter controls available. The `--level`, `--expand`, and `--exclude` flags set initial browser state, and reset restores that state. The page shows the current scope, expansion, filter removal counts, relationship weights, and unresolved coverage as these change.
+
+The Rust emitter in `src/html.rs` embeds the snapshot safely as JSON. `src/html_model.js` contains the DOM-independent projection, mirroring the Rust model's endpoint ownership, subtree filtering, grouping, and unresolved/internal accounting. `src/html_explorer.js` renders nested SVG components and ranks siblings by dependency direction, grouping cycles in the same band and wrapping large groups into rows. No extra dependency or layout service is required. This duplicates projection rules for the prototype; keeping browser and CLI semantics aligned needs an explicit approach before the format stabilizes.
+
+Browser checks on GlassDB compared the initial view, wildcard exclusions, package/library expansion, focused storage, excluded module subtrees, and search navigation with CLI JSON. Displayed elements, expanded groups, relationship counts by kind, and internal/unresolved coverage matched. Arrow evidence, JSON download, empty views, filter clearing, and a narrower browser layout were also exercised. The first layout made labels too small; arranging dependency ranks vertically and wrapping large cycles made better use of the viewport. Dense relationships and large expansions still require zooming or focus, so readability remains an open design question.
+
+This is an interactive snapshot, not live source analysis. Browser state is temporary, and regeneration remains a CLI operation. The full GlassDB file is about 17 MB because it retains all source evidence. Large diagrams and payloads need further exploration. We have not yet decided whether focusing should lead navigation on larger modules, or whether a local watch mode should refresh the snapshot. Those questions remain in TODO.
+
 ## Next discussion
 
 Track implementation work and unresolved design questions in [TODO.md](../TODO.md). Keep this document as the record of design reasoning and answers as those questions are resolved.

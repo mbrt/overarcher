@@ -41,17 +41,40 @@ In the example, `Query` uses `Store`; `Store` uses `Page`. `Page` is publicly ac
 
 To introduce a real use, add `pub page: Page,` to `Query` in `fixtures/catalog/src/search.rs` and rerun. The graph now records `Query → Page`, backed by the field declaration. Change `run` to `Page::decode(&self.page)` to explore a direct call as well. Remove those changes to return to the original structure.
 
-Text, JSON, and Mermaid default to the same first-level view. `--expand` opens one or more elements in place; siblings remain collapsed. Selecting a deeper element also opens its ancestors. `--level` focuses on one element's immediate children, retaining uses to the surrounding context. Selectors accept exact IDs, package names, or unambiguous names and module paths; ambiguous names produce an error with candidate IDs.
+Text, JSON, Mermaid, and HTML start at the same first-level view. `--expand` opens one or more elements in place; siblings remain collapsed. Selecting a deeper element also opens its ancestors. `--level` focuses on one element's immediate children, retaining uses to the surrounding context. Selectors accept exact IDs, package names, or unambiguous names and module paths; ambiguous names produce an error with candidate IDs.
 
 Use `--exclude PATTERN [PATTERN ...]` to filter out elements, their descendants, and connected uses before grouping relationships. Patterns match whole names, full IDs, or module-path suffixes. `*` matches zero or more characters (including path separators); `?` matches one character. Matching is case-sensitive, and other characters are literal. Quote patterns so the shell passes them through. The option can be repeated, and any matching pattern excludes an element.
 
-Exclusions apply to focused and expanded views and to `--all`, across every output format. The workspace root remains available even when all its contents are excluded. Unmatched patterns leave the output selection unchanged; focusing on or expanding an excluded element reports an error. JSON records the filters, matched roots, and removal counts. Coverage notes still describe the complete extraction; unresolved targets cannot be excluded by target identity until they are resolved.
+Exclusions apply to focused and expanded views and to `--all`. The workspace root remains available even when all its contents are excluded. Unmatched patterns leave the output selection unchanged; focusing on or expanding an excluded element reports an error in text, JSON, and Mermaid. JSON records the filters, matched roots, and removal counts. HTML embeds the full snapshot and treats exclusions as reversible initial filters; hiding its focused component moves the view to the nearest visible parent. Coverage notes still describe the complete extraction; unresolved targets cannot be excluded by target identity until they are resolved.
 
 Relationships are aggregated without source details by default. `--details` adds evidence and coverage notes; `--all` explicitly requests the complete hierarchy and uses. Full snapshots and detailed evidence preserve the underlying owning types and members.
 
 Mermaid view diagrams encode use counts as arrow widths. A legend shows the minimum, median, and maximum counts among the displayed relationships, with matching sample arrows. Widths use a logarithmic scale from 1.5 to 6 pixels, recalculated for each view. Equal counts have equal widths; when all counts match, every arrow is 3 pixels wide. Text and JSON retain exact counts.
 
 The arrow-width scale and legend are recalculated after exclusions, using only the remaining relationships.
+
+## Interactive HTML prototype
+
+Generate one file and open it in your browser. It works offline, with no server, browser extension, or JavaScript build step:
+
+```sh
+cargo run --quiet -- ~/priv/glassdb-rs --format html > /tmp/glassdb.html
+
+# Start with benchmark packages hidden and the storage library expanded.
+cargo run --quiet -- ~/priv/glassdb-rs --format html --exclude 'glassdb-bench-*' --expand glassdb_storage > /tmp/glassdb.html
+```
+
+- Click a component to expand or collapse it. Its siblings stay visible.
+- Use **Focus here** in the component panel to explore its contents, then the breadcrumbs to return to a parent.
+- Enter wildcard exclusions under **Hide components**, one per line. Filtering updates as you type; clear a filter to restore its elements and uses.
+- Use **Find a component** to locate a module or type directly, including inside collapsed components.
+- Click an arrow to inspect counts, use kinds, and source locations. Widths and the min/median/max legend update with the current view.
+- Drag the diagram to pan; scroll or use the buttons to zoom. **Fit** frames the whole view.
+- **Export view JSON** downloads the current selection and its evidence for agents or automation.
+
+`--level`, `--expand`, and `--exclude` set the initial view; **Reset view** restores it. HTML always includes the complete snapshot and evidence, so `--details` is unnecessary and `--all` is rejected. Filters hide data in the view; they do not remove it from the file. The file does not watch source changes or save browser state. Re-run the command to refresh the snapshot.
+
+This iteration explores whether direct expansion and filtering make real projects easier to navigate. Large expansions can still become crowded; focusing and zooming provide ways to explore them. See the [design and open questions](docs/design.md#interactive-html-exploration).
 
 ## Explore GlassDB
 

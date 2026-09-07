@@ -1,4 +1,5 @@
 mod extract;
+mod html;
 mod model;
 
 use model::{Exclusions, Level, Snapshot};
@@ -29,7 +30,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         match arg.as_str() {
             "--help" | "-h" => {
                 println!(
-                    "overarcher [PROJECT | FILE.rs] [OPTIONS]\n\nDefault: the workspace's first level, with aggregate actual uses.\n\n  --expand BLOCK...           Open one or more blocks, keeping siblings collapsed\n  --exclude PATTERN...       Exclude matching blocks, descendants, and connected uses\n  --level BLOCK               Focus on a block's immediate children\n  --format text|json|mermaid  Select output (default: text)\n  --details                  Include source evidence and full coverage notes\n  --all                      Dump all remaining elements and observations\n\nBlocks accept exact IDs, package names, or unambiguous names/module paths.\nDeep expansion opens its ancestors too. --expand and --exclude can be repeated.\nExclusions match names, IDs, or module paths; * spans any characters and ? one.\nQuote wildcard patterns to keep your shell from expanding them.\n\nExamples:\n  cargo run -- ~/priv/glassdb-rs\n  cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*'\n  cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans\n  cargo run -- ~/priv/glassdb-rs --level glassdb_storage\n\nPrototype: syntax-based observations, not compiler resolution or a purity verdict."
+                    "overarcher [PROJECT | FILE.rs] [OPTIONS]\n\nDefault: the workspace's first level, with aggregate actual uses.\n\n  --expand BLOCK...               Open blocks, keeping siblings collapsed\n  --exclude PATTERN...            Exclude blocks, descendants, and connected uses\n  --level BLOCK                   Focus on a block's immediate children\n  --format text|json|mermaid|html  Select output (default: text)\n  --details                      Include source evidence and coverage notes\n  --all                          Dump all remaining elements and observations\n\nBlocks accept exact IDs, package names, or unambiguous names/module paths.\nDeep expansion opens its ancestors too. --expand and --exclude can be repeated.\nExclusions match names, IDs, or module paths; * spans any characters and ? one.\nQuote wildcard patterns to keep your shell from expanding them.\nHTML embeds the complete snapshot; filters set its initial, reversible view.\nOpen the generated file locally to expand, filter, and inspect evidence.\n\nExamples:\n  cargo run -- ~/priv/glassdb-rs\n  cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*'\n  cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans\n  cargo run -- ~/priv/glassdb-rs --level glassdb_storage\n  cargo run -- ~/priv/glassdb-rs --format html > /tmp/glassdb.html\n\nPrototype: syntax-based observations, not compiler resolution or a purity verdict."
                 );
                 return Ok(());
             }
@@ -48,7 +49,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     return Err(format!("{arg} needs one or more names, IDs, or patterns").into());
                 }
             }
-            "--format" => format = args.next().ok_or("--format needs text, json, or mermaid")?,
+            "--format" => {
+                format = args
+                    .next()
+                    .ok_or("--format needs text, json, mermaid, or html")?
+            }
             "--details" => details = true,
             "--all" => all = true,
             _ if !arg.starts_with('-') && !input_set => {
@@ -58,8 +63,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             _ => return Err(format!("unexpected argument {arg:?}; use --help").into()),
         }
     }
-    if !["text", "json", "mermaid"].contains(&format.as_str()) {
-        return Err("format must be text, json, or mermaid".into());
+    if !["text", "json", "mermaid", "html"].contains(&format.as_str()) {
+        return Err("format must be text, json, mermaid, or html".into());
+    }
+    if all && format == "html" {
+        return Err("HTML already embeds the full snapshot for exploration; omit --all".into());
     }
     if all && (scope.is_some() || !expand.is_empty()) {
         return Err("--all cannot be combined with --level or --expand".into());
@@ -70,6 +78,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         .map(|s| snapshot.select(s, "workspace"))
         .transpose()?
         .unwrap_or_else(|| "workspace".into());
+    if format == "html" {
+        let level = snapshot.level(&scope, &expand)?;
+        html::print(&snapshot, &level, &exclude, &input.display().to_string())?;
+        return Ok(());
+    }
     let exclusions = if exclude.is_empty() {
         None
     } else {
