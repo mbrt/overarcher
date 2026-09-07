@@ -1,32 +1,37 @@
 # TODO
 
-Implementation work and open questions from the ongoing design discussion. See [docs/design.md](docs/design.md) for goals, rationale, and decisions.
+Implementation work and open questions from the ongoing design discussion. See [docs/design.md](docs/design.md) for goals, rationale, and decisions. Status and ownership follow [develop-backlog](.agents/skills/develop-backlog/SKILL.md). Current integration checkout, worktrees, and next actions are in the [run notes](docs/tasks/backlog-run.md).
 
 ## To implement
 
-- [ ] Filter displayed elements by kind, e.g. include only structs and exclude functions.
-- [ ] Focus on one component plus only its direct observed dependencies (one hop), hiding unrelated components.
-- [ ] Keep browser and CLI projection semantics aligned as filtering and selection evolve; evaluate shared projection code or conformance fixtures before stabilizing the HTML output.
-- [ ] Improve readability and interaction performance for large expanded diagrams; evaluate layout stability and snapshot size while retaining source evidence.
-- [ ] Include only selected packages and their observed dependencies up to a configurable depth: 1 includes direct dependencies, 2 also includes dependencies of those dependencies, and so on. Support multiple starting packages; dependency depth is separate from hierarchy expansion.
-- [ ] Evaluate semantic Rust extraction on GlassDB, including method receivers, field accesses, trait implementations, and generic references that the current syntax-based prototype cannot resolve reliably.
-- [ ] Extend import resolution beyond known public module globs: private/restricted globs, enum globs, and named exports or glob source modules that depend on other glob imports. Evaluate this with the semantic extraction work.
-- [ ] Select and record the analysis configuration: Cargo targets, features, conditional compilation, and inclusion of tests and benchmarks.
-- [ ] Improve coverage of macros, generated code, `#[path]` modules, and incomplete projects, retaining source evidence and explicit reasons for unresolved or skipped analysis.
-- [ ] Define and document a versioned JSON contract for snapshots and selected views, including source revision, configuration, coverage, and element identity.
-- [ ] Compare snapshots to report added and removed actual uses, interface changes, and encapsulation findings with source evidence. Depends on the identity and purity decisions below.
-- [ ] Explain element roles and interfaces at each level, keeping source facts distinct from authored or inferred explanations. Depends on the interface model below.
-- [ ] Identify refactoring targets and explain encapsulation findings from observed uses. Depends on agreeing how purity can be assessed.
-- [ ] Regenerate documentation from recorded snapshots while preserving authored explanations and flagging disagreements with the source.
+- [ ] **B01 — Element-kind filtering** — `active (adversarial review)`, owner `coordinator`. Filter displayed elements by kind, e.g. structs without functions. Preserve observations from hidden kinds, as approved by the user. Prerequisites: human Q10 answer recorded below. Worktree `/tmp/overarcher-b01`, branch `backlog/b01-kind-filter`, base `822d40d`. [Decision brief](docs/tasks/selection-decisions.md).
+- [ ] **B02 — Direct dependency focus** — `blocked (B01)`. Show one component and only its direct observed dependencies, hiding unrelated components. User approved selected component plus outgoing dependencies, initially collapsed and expandable. Prerequisites: B01 (shared projection/UI baseline); Q11 human answer recorded below. Unblocks after B01 integration. [Decision brief](docs/tasks/selection-decisions.md).
+- [ ] **B03 — Projection conformance** — `active (cleanup)`, owner `b03_conformance`. Evaluate conformance fixtures for existing browser/CLI rules, preserving intentional interaction differences; deliver a reproducible check and coverage notes. Prerequisites: none. Worktree `/tmp/overarcher-b03`, branch `backlog/b03-projection-conformance`, base `822d40d`. [Review and checks](docs/tasks/b03.md). Reviewed candidate `79c0457`; integration checks passed before cleanup.
+- [ ] **B04a — Measure expanded HTML views** — `active (adversarial review)`, owner `b04_performance`. Measure GlassDB payload, interaction costs, layout stability/readability while retaining source evidence; record reproducible evidence for B04b and Q01. Prerequisites: none. Worktree `/tmp/overarcher-b04`, branch `backlog/b04-layout-evaluation`, base `822d40d`. [Assignment](docs/tasks/backlog-run.md#b04a).
+- [ ] **B04b — Improve large expanded diagrams** — `blocked (B04a, Q01)`. Improve readability and performance using measured bottlenecks and an agreed navigation direction. B04a supplies evidence; Q01 settles consequential UX choices. Mechanically equivalent optimizations may be split out if evidence supports them.
+- [ ] **B05 — Package dependency depth** — `blocked (B02)`. Include selected packages and observed dependencies through configurable depth; support multiple roots. Depth 1 means direct dependencies, depth 2 adds their dependencies; hierarchy expansion remains separate. Implement after the one-hop semantics in B02 are accepted and integrated.
+- [ ] **B06 — Evaluate semantic Rust extraction** — `active (cleanup)`, owner `b06_semantic`. Evaluate GlassDB method receivers, field accesses, trait implementations, and generic references; compare coverage/maintenance costs without selecting architecture. Prerequisites: none. Worktree `/tmp/overarcher-b06`, branch `backlog/b06-semantic-evaluation`, base `822d40d`. [Research/review](docs/tasks/b06.md). Reviewed candidate `332ffdd`; ready for integrated cleanup.
+- [ ] **B07 — Broader import resolution** — `blocked (B06, Q05)`. Extend beyond known public module globs to private/restricted globs, enum globs, and named exports/glob sources that depend on other globs. Evaluate with B06; implementation follows Q05's extraction decision.
+- [ ] **B08 — Analysis configuration** — `blocked (Q12)`. Select and record Cargo targets, features, conditional compilation, and inclusion of tests/benchmarks. Unblocks with an agreed configuration policy; B06 gathers relevant evidence.
+- [ ] **B09a — Explicit module paths** — `active (implementation)`, owner `coordinator`, worktree `/tmp/overarcher-b09a`, branch `backlog/b09a-module-paths`, base `6ee17d5`. Add syntax-extractor coverage for literal `#[path]` module locations, retaining actual source paths and explicit limitations. Prerequisites: none. Existing ordinary-module extraction and the broad coverage request authorize this bounded extension; conditional/ambiguous attributes remain a Q12 concern.
+- [ ] **B09b — Macros, generated code, incomplete projects** — `blocked (B06, Q06, Q12)`. Improve coverage with source evidence and explicit unresolved/skipped reasons. Unblocks after semantic/build-execution/configuration choices; literal module paths are separated as B09a.
+- [ ] **B10 — Versioned JSON contract** — `blocked (Q07, Q12)`. Define snapshots and selected views, including source revision, configuration, coverage, and element identity. Settle identity/configuration before stabilizing the provisional contract.
+- [ ] **B11 — Snapshot comparison** — `blocked (B10, Q03, Q07)`. Report added/removed actual uses, interface changes, and encapsulation findings with source evidence.
+- [ ] **B12 — Element roles and interfaces** — `blocked (Q04)`. Explain roles and interfaces at each level, distinguishing source facts from authored/inferred explanations.
+- [ ] **B13 — Refactoring and encapsulation findings** — `blocked (Q03, Q04)`. Identify refactoring targets from observed uses after agreeing how purity and intended interfaces can be assessed.
+- [ ] **B14 — Regenerate documentation** — `blocked (B10, B12)`. Regenerate from recorded snapshots, preserve authored explanations, and flag source disagreements. Requires the snapshot contract and explanation model.
 
 ## Open questions
 
-- [ ] Does expanding components in place remain readable on GlassDB, or should focusing on a component become the primary navigation as diagrams get larger?
-- [ ] Should interactive documentation remain a generated snapshot, or should a local watch mode refresh analysis as source files change?
-- [ ] What evidence shows that an actual use requires knowledge of an implementation detail rather than an appropriate interface?
-- [ ] How should interfaces and their explanations be established: inferred from observed uses and conventions, explicitly described by users, or a combination? What role, if any, should language models have?
-- [ ] Which semantic extraction approach should replace or complement `syn`? Evaluate rust-analyzer integration against coverage and maintenance costs.
-- [ ] How should build scripts and procedural macros be handled, and what useful analysis should remain available when a project cannot build?
-- [ ] How should element identities survive moves, renames, and configuration changes so snapshot comparisons remain meaningful?
-- [ ] Should architectural groupings be possible across the Rust containment hierarchy?
-- [ ] Which workflow should lead the next substantial iteration: browsing documentation, finding refactoring targets, or evaluating a change?
+- [ ] **Q01 — Large-diagram navigation** — `blocked (B04a)`. Does expanding in place remain readable on GlassDB, or should focusing become primary navigation? Prepare a focused comparison from measurements.
+- [ ] **Q02 — Snapshot or watch mode** — `blocked (Q09)`. Keep generated snapshots or refresh analysis locally as files change? Decide in context of the next leading workflow.
+- [ ] **Q03 — Purity evidence** — `ready`. What evidence distinguishes implementation-detail knowledge from appropriate interface use? Prepare source-backed examples before requesting a decision.
+- [ ] **Q04 — Interface and explanation model** — `ready`. Infer from uses/conventions, let users author interfaces, or combine both? Establish any language-model role separately; prepare a comparison.
+- [ ] **Q05 — Semantic extraction approach** — `blocked (B06)`. Which approach should replace or complement `syn`? Evaluate rust-analyzer coverage and maintenance before choosing.
+- [ ] **Q06 — Build execution and incomplete projects** — `blocked (B06)`. How should build scripts/procedural macros be handled, and what remains useful when a project cannot build?
+- [ ] **Q07 — Element identity** — `ready`. How should identities survive moves, renames, and configuration changes? Prepare comparison examples before stabilizing snapshot comparison.
+- [ ] **Q08 — Architectural groupings** — `blocked (Q09)`. Permit groupings across Rust containment? Decide based on the leading workflow; current agreed structure remains Rust containment.
+- [ ] **Q09 — Leading workflow** — `ready`. Which workflow should lead the next substantial iteration: browsing documentation, finding refactoring targets, or evaluating a change? Prepare a focused comparison while requested exploration work proceeds.
+- [x] **Q10 — Kind-filter observations** — `done`. Answer reviewed, integrated at `6ee17d5`; coordination worktree removed. Human answer: “keep their uses when functions are hidden.” [Decision](docs/design.md#selection-filter-decisions-2026-09-07). Hide function boxes but keep observations aggregated through ancestors, or remove hidden kinds and their uses? Recommended: retain observations because the request concerns displayed elements. [Pending comparison](docs/tasks/selection-decisions.md#q10).
+- [x] **Q11 — One-hop direction** — `done`. Answer reviewed, integrated at `6ee17d5`; coordination worktree removed. Human answer: “yes, selected + outgoing.” [Decision](docs/design.md#selection-filter-decisions-2026-09-07). Show selected component plus outgoing dependencies, or also incoming consumers? Recommended: outgoing only, initially collapsed and expandable. [Pending comparison](docs/tasks/selection-decisions.md#q11).
+- [ ] **Q12 — Configuration policy** — `blocked (B06)`. Which targets/features/cfg and test/benchmark policy should snapshots represent? Separate a coherent selected configuration from the current collection of alternatives; use B06's evidence.
