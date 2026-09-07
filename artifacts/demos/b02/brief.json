@@ -1,0 +1,12 @@
+{
+  "title": "Show one component and its direct dependencies",
+  "changed": "A new dependency action keeps the component boundaries you are already browsing. This example starts at the module level.",
+  "before": "Focus here opens a component's contents and groups external relationships as surrounding context.",
+  "after": "The new action keeps search and its direct dependency storage collapsed. Incoming consumer, unrelated and transitive-only telemetry disappear.",
+  "steps": [
+    "Select search, then choose Direct dependencies: only search and storage remain, initially collapsed.",
+    "Click search → storage: its evidence still includes Query's Store field and method call with source locations.",
+    "Expand storage: Store appears, while telemetry stays hidden. Choose Exit dependencies to restore the starting diagram."
+  ],
+  "feedback": "Accept this dependency-view behavior and its controls, or identify what should change."
+}
