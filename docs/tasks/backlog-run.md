@@ -122,3 +122,29 @@ Independent review of the Q13 artifact, queue gating and kind-filter closure rec
 ## Dependency-boundary decision completed
 
 The user answered Q13: “keep current component boundaries”. Independent review passed `abb54cd`, the answer integrated at `bbc1530` and matched the reviewed design record. After cleanup-readiness record `5c64528`, the clean unused `/tmp/overarcher-q13` worktree was removed. Q13 is complete and remains referenced by B02; its answer preserves Q10/Q11. B02 is now ready to implement the recorded current-boundary direct-outgoing selection. Q03/Q04/Q07/Q09 worktrees remain required; no stale registration was found.
+
+B02 implementation assigned to `b02_worker` in `/tmp/overarcher-b02`, branch `backlog/b02-direct-dependencies`, base `9efe409a8d5c1a24f99cfa8b40e87768da98c42c`. Isolated build cache `/tmp/overarcher-build-b02`; coordinator owns canonical TODO and demo documentation, worker owns implementation/tests/README and its task notes. No feature acceptance is implied by the settled design decisions.
+
+## Direct-dependency review
+
+B02 implementation `369d197` and its complete demo/guide candidate `379df6e` are under independent adversarial review in `/tmp/overarcher-b02`. Ten Rust tests, the 25 existing plus 12 dependency conformance scenarios and additional state checks, 178 routes and formatting passed. Root's refreshed live demo exercised module/type boundaries, source evidence, no extra hop, CLI parity, kinds, export, exclusions, exit/reset and desktop/narrow layouts. B02 feature acceptance remains pending; the coordination demo branch prepares only artifacts/documentation and factual queue records for main.
+
+## Direct-dependency feature ready for acceptance
+
+Independent review passed complete candidate `379df6e` with no unresolved material findings. Reviewer probing covered 370 captures and 2,960 dynamic projections, plus focused CLI/context/member evidence checks. The implementation and all required automated/browser checks are complete. This coordination change publishes the exact reviewed standalone demo, fixture, opening brief and guides with factual review/status records. Source code remains on `backlog/b02-direct-dependencies` in `/tmp/overarcher-b02` until actual human acceptance. The saved HTML is generated from code `369d197` and is unchanged from the reviewed artifact.
+
+Canonical TODO now links the ready-to-open demo and exact regeneration commands in the integration checkout. User decisions Q10/Q11/Q13 are already recorded; the remaining request is acceptance of the implemented controls and behavior. B05 remains blocked on B02. No new unblocked task or stale worktree registration was found. The temporary publication worktree is removed after merging these artifact-only updates; the feature and other pending decision worktrees remain required.
+
+## Dependency navigation feedback
+
+The user requested better placement for **Exit dependencies**, then suggested replacing the separate action with **Focus here → expand Surrounding context**. Q14 now asks whether expanding context reveals both incoming and outgoing neighbors (the existing focus context) or only outgoing dependencies (the earlier B02 choice). The [proposed flow](q14.md) uses the actual demo fixture: focusing search shows Query and context; revealing that context shows consumer/storage or storage alone, with telemetry still absent. This is a diagram of proposed behavior, not a live implementation.
+
+The unpresented placement experiment was checkpointed at `f3820f6` and removed from the final change after the user's steering. Its browser check was not completed; no verification or acceptance is claimed for it. The coordinator owns `/tmp/overarcher-q14`, branch `backlog/q14-dependency-navigation`, base `494cb91`. Only the revised decision brief and factual queue records will be published after review; no production choice is implemented. Keep this question worktree for the answer and `/tmp/overarcher-b02` for feature revision. Other waiting decision worktrees remain required.
+
+Independent review passed proposal candidate `4c44c17` with no material findings. The publication checkout `/tmp/overarcher-q14-publication`, branch `backlog/coordination-q14-brief`, copies only the exact reviewed four-file result and these factual review records. After local integration and copy/link checks, remove that clean unused temporary publication worktree. Q14 remains waiting for the actual direction answer; its worktree and B02's feature worktree remain required.
+
+## Selective directional context chosen
+
+The user accepted Focus here plus expandable context, then refined it to separate incoming/outgoing nodes for selective expansion. Q14 is no longer waiting for a direction answer. The coordinator records the [decision](../design.md#selective-focused-context-2026-09-07) in `/tmp/overarcher-q14`; the review base is integration `4819cac`. B02 waits for decision review/integration/cleanup before revision. Its previous candidate and demo are unaccepted history. The worker is performing read-only implementation assessment in `/tmp/overarcher-b02`; no source writes have occurred. Other waiting decision worktrees remain required.
+
+Q14 answer review passed `b35c530`, integrated at `9c5ffe3`, and matched the reviewed files. Its clean unused worktree `/tmp/overarcher-q14` was removed. This closure change marks Q14 done and resumes B02 with `b02_worker` in `/tmp/overarcher-b02` on the current integration baseline. Root owns the refreshed artifacts/demo guide and tracker; worker owns source/tests and implementation notes. The existing item branch preserves the superseded unaccepted implementation. Keep Q14 notes while B02 references them. Temporary closure worktree is removed after this factual update integrates.
