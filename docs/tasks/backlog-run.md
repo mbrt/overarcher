@@ -1,0 +1,34 @@
+# Backlog run: 2026-09-07
+
+Canonical queue: `/home/mbrt/priv/overarcher/TODO.md`. Integration checkout: `/home/mbrt/priv/overarcher`, branch `main`. Initial baseline: `822d40d88d42c7832cdf75d8c0971e1a0cbe63e8`. Coordinator owns queue edits. The checkout began clean with no item worktrees or stale registrations.
+
+Queue normalization/decision preparation: coordinator branch `backlog/coordination-20260907`, worktree `/tmp/overarcher-coordination-20260907`, same baseline. This branch holds the existing backlog's stable IDs, readiness, and run records. Independent review is required before integration. Normalization does not select implementation architecture or accept features.
+
+## B03
+
+Worker `b03_conformance`; `/tmp/overarcher-b03`; `backlog/b03-projection-conformance`; base `822d40d`; build cache `/tmp/overarcher-build-b03`.
+
+Outcome: compare existing Rust and pure JavaScript projections for collapsed/deeply expanded/focused/filtered states, with evidence and coverage, deterministic normalization, and intentional differences documented. Own conformance tests/scripts, reusable check documentation, and `docs/tasks/b03.md`. Do not change production semantics or select a shared-code architecture without reporting the decision. No dependencies.
+
+## B04a
+
+Worker `b04_performance`; `/tmp/overarcher-b04`; `backlog/b04-layout-evaluation`; base `822d40d`; build cache `/tmp/overarcher-build-b04`; artifacts `/tmp/overarcher-b04-artifacts`; reserved port `8764` if needed.
+
+Outcome: reproducible GlassDB payload, projection/render measurements, and readability/layout evidence covering overview, package/library expansion, and dense module expansion. Own `docs/research/html-performance.md`, `docs/tasks/b04a.md`, and a focused measurement script. Keep production behavior unchanged; prepare evidence for Q01 rather than choosing navigation. No dependencies.
+
+## B06
+
+Worker `b06_semantic`; `/tmp/overarcher-b06`; `backlog/b06-semantic-evaluation`; base `822d40d`; build cache `/tmp/overarcher-build-b06` if needed.
+
+Outcome: primary-source research and actual GlassDB examples for receivers, fields, traits, generics, and B07 import cases; identify coverage/maintenance/build/configuration tradeoffs. Own `docs/research/semantic-extraction.md`, `docs/tasks/b06.md`, and isolated evidence scripts. Do not execute project build scripts/procedural macros or choose architecture. Separate measured results from source inspection. No dependencies.
+
+## Pending selection feedback
+
+The user answered Q10: “keep their uses when functions are hidden,” and Q11: “yes, selected + outgoing.” See [selection comparisons](selection-decisions.md) and the design decision. B01 implementation is assigned to the coordinator in `/tmp/overarcher-b01`, branch `backlog/b01-kind-filter`, base `822d40d`; use `/tmp/overarcher-build-b01`. B02 follows to avoid overlapping projection/UI edits. Final feature acceptance is still required.
+
+## Scheduling and cleanup
+
+Free capacity for adversarial review as evaluations finish. B09a can follow in a separate worktree. Ready design questions need comparisons before asking for decisions. Accepted answers belong in the design document on a separate item branch, reviewed before integration.
+
+Keep active/review/demo worktrees. At batch boundaries inspect ownership, processes, dirty/ignored artifacts, preserved revisions, and stale metadata. Remove only completed, preserved worktrees. Closure records and eligible ticket deletion use a temporary coordination worktree. Initial cleanup found nothing to remove.
+
