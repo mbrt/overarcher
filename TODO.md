@@ -4,7 +4,7 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## To implement
 
-- [ ] **DEV-001 — waiting-human (acceptance):** Establish the autonomous backlog workflow. Implementation and amendments are committed and independently reviewed. Accept the [walkthrough and cleanup checks](docs/tasks/DEV-001-development-workflow.md#guided-review) to trigger merging, or identify a rule to change. Prerequisites: none. Worktree, branch, revisions, and verification are in the [task brief](docs/tasks/DEV-001-development-workflow.md).
+- [ ] **DEV-001 — active (integration):** Autonomous backlog workflow approved by the user on 2026-09-07. Merging the reviewed branch, then removing its worktree and completed ticket. Prerequisites: none. See the [task brief](docs/tasks/DEV-001-development-workflow.md).
 - [ ] Include only selected packages and their observed dependencies up to a configurable depth: 1 includes direct dependencies, 2 also includes dependencies of those dependencies, and so on. Support multiple starting packages; dependency depth is separate from hierarchy expansion.
 - [ ] Evaluate semantic Rust extraction on GlassDB, including method receivers, field accesses, trait implementations, and generic references that the current syntax-based prototype cannot resolve reliably.
 - [ ] Extend import resolution beyond known public module globs: private/restricted globs, enum globs, and named exports or glob source modules that depend on other glob imports. Evaluate this with the semantic extraction work.

@@ -61,7 +61,7 @@ Closure check: commit the candidate and review fixes on the item's branch. After
 
 Ticket cleanup check: if ticket B mentions completed ticket A, keep A. Once B is completed and unreferenced, delete B and recheck A. Delete A once nothing else mentions it. Preserve their lasting decisions in project documentation and their closure evidence in Git history. A ticket awaiting human review never qualifies for this cleanup. This walkthrough itself is temporary and will be deleted with DEV-001 when the ticket is completed and unreferenced.
 
-Expected decision: these scenarios preserve autonomy while retaining human control over feature acceptance. Reply `accept DEV-001` or name the rule or scenario to change. This new coordination capability is awaiting the same guided human acceptance it establishes for new features.
+The user approved this workflow on 2026-09-07 with "workflow approved", accepting candidate `1cfcdf0` and the behavior described above. Integration and cleanup proceed without another approval prompt.
 
 ## Review dispositions
 
@@ -79,4 +79,4 @@ Expected decision: these scenarios preserve autonomy while retaining human contr
 
 ## Handoff
 
-The instruction changes have working-directory copies in the canonical checkout, preserving its ongoing HTML implementation. The item is committed on `codex/develop-backlog` and has not been merged into `main`; copying files previously made the instructions available but does not satisfy the merge requirement. The task remains unchecked until human acceptance, merge verification, and worktree cleanup are complete. Its isolated branch/worktree is retained for inspection and requested changes. Next action: review the four scenarios and closure check above; acceptance authorizes merging without a further prompt.
+Human acceptance is recorded for candidate `1cfcdf0`. The coordinator is combining this branch with main at `5b41c5c`, preserving the accepted HTML implementation and follow-up tickets. The approved workflow rules remain unchanged. Next steps are merge verification, worktree removal, and deletion of the completed unreferenced ticket after committing its closure evidence.

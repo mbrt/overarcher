@@ -158,7 +158,7 @@ Tickets and their dedicated briefs are temporary development aids. Delete comple
 
 After implementation and checks, a separate sub-agent conducts adversarial review. Implement or reject each finding with evidence and return the result to the reviewer until material findings are resolved. New features then require human acceptance, supported by a focused show-me artifact and an exercised project demo. Human feedback blocks only dependent work. Record actual acceptance before marking the feature done; routine implementation decisions remain autonomous.
 
-These requirements come from the user's development-workflow discussion. The skill defines the operational statuses, completion conditions, and cleanup procedures.
+The user approved this workflow on 2026-09-07. The skill defines the operational statuses, completion conditions, and cleanup procedures.
 
 ## Next discussion
 
