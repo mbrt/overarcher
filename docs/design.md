@@ -179,3 +179,11 @@ The user approved this workflow on 2026-09-07. The skill defines the operational
 ## Next discussion
 
 Track implementation work and unresolved design questions in [TODO.md](../TODO.md). Keep this document as the record of design reasoning and answers as those questions are resolved.
+
+## Selection filter decisions (2026-09-07)
+
+The user chose “keep their uses when functions are hidden” for element-kind filtering. This is a display selection: hidden function and member boxes retain their source observations, aggregated through the nearest displayed ancestor. Containing hierarchy remains available for navigation. This differs from wildcard subtree exclusions, which deliberately remove elements and their connected observations.
+
+For one-hop focus, the user confirmed “yes, selected + outgoing”: initially show the selected component and its outgoing observed dependency components collapsed, with expansion available. Hide incoming-only consumers, unrelated components, and transitive-only dependencies. Imports and declarations alone do not establish an observed dependency. Dependency selection is separate from hierarchy expansion.
+
+These answers authorize implementation of the two requested filters. Final human acceptance of each implemented feature remains pending.
