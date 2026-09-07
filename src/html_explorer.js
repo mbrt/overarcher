@@ -107,29 +107,43 @@ function layout() {
   return {positions, width: root.width + 80, height: root.height + 80};
 }
 
-function edgePath(from, to) {
-  const sy = from.y + (from.inside ? 26 : from.height / 2), ty = to.y + (to.inside ? 26 : to.height / 2);
+function edgePath(from, to, pair, route) {
+  const outgoing = view.pairs.filter(p => p.from === pair.from);
+  const incoming = view.pairs.filter(p => p.to === pair.to);
+  const sourceSlot = (outgoing.indexOf(pair) + 1) / (outgoing.length + 1);
+  const targetSlot = (incoming.indexOf(pair) + 1) / (incoming.length + 1);
+  const reciprocal = view.pairs.some(p => p.from === pair.to && p.to === pair.from);
+  const separation = reciprocal ? (pair.from < pair.to ? 8 : -8) : 0;
+  const sy = from.y + (from.inside ? 26 : 16 + (from.height - 32) * sourceSlot) + separation;
+  const ty = to.y + (to.inside ? 26 : 16 + (to.height - 32) * targetSlot) + separation;
   if (from.id === to.id) {
     const x = from.x + from.width, y = sy;
     return `M ${x - 24} ${from.y} C ${x + 55} ${from.y - 38}, ${x + 55} ${y}, ${x + 3} ${y}`;
   }
   if (!from.inside && !to.inside && to.y > from.y + from.height) {
-    const sx = from.x + from.width / 2, tx = to.x + to.width / 2;
+    const sx = from.x + 16 + (from.width - 32) * sourceSlot + separation;
+    const tx = to.x + 16 + (to.width - 32) * targetSlot + separation;
     const sy = from.y + from.height, ty = to.y - 4, bend = Math.max(36, (ty - sy) / 2);
-    return `M ${sx} ${sy} C ${sx} ${sy + bend}, ${tx} ${ty - bend}, ${tx} ${ty}`;
+    // Long dependencies bow away from intervening nodes and shorter aligned arrows.
+    const offset = Math.abs(tx - sx) < from.width && ty - sy > 120 ? 80 + (route % 7) * 19 : 0;
+    return `M ${sx} ${sy} C ${sx + offset} ${sy + bend}, ${tx + offset} ${ty - bend}, ${tx} ${ty}`;
   }
   if (!from.inside && !to.inside && from.y > to.y + to.height) {
-    const sx = from.x + from.width / 2, tx = to.x + to.width / 2;
+    const sx = from.x + 16 + (from.width - 32) * sourceSlot + separation;
+    const tx = to.x + 16 + (to.width - 32) * targetSlot + separation;
     const sy = from.y, ty = to.y + to.height + 4, bend = Math.max(36, (sy - ty) / 2);
-    return `M ${sx} ${sy} C ${sx} ${sy - bend}, ${tx} ${ty + bend}, ${tx} ${ty}`;
+    const offset = Math.abs(tx - sx) < from.width && sy - ty > 120 ? -80 - (route % 7) * 19 : 0;
+    return `M ${sx} ${sy} C ${sx + offset} ${sy - bend}, ${tx + offset} ${ty + bend}, ${tx} ${ty}`;
   }
   if (to.x > from.x + from.width) {
     const sx = from.x + from.width, tx = to.x - 4, bend = Math.max(40, (tx - sx) / 2);
-    return `M ${sx} ${sy} C ${sx + bend} ${sy}, ${tx - bend} ${ty}, ${tx} ${ty}`;
+    const offset = tx - sx > 100 ? 75 + (route % 5) * 17 : 18 + (route % 3) * 9;
+    return `M ${sx} ${sy} C ${sx + bend} ${sy + offset}, ${tx - bend} ${ty + offset}, ${tx} ${ty}`;
   }
   if (from.x > to.x + to.width) {
     const sx = from.x, tx = to.x + to.width + 4, bend = Math.max(40, (sx - tx) / 2);
-    return `M ${sx} ${sy} C ${sx - bend} ${sy}, ${tx + bend} ${ty}, ${tx} ${ty}`;
+    const offset = sx - tx > 100 ? -75 - (route % 5) * 17 : -18 - (route % 3) * 9;
+    return `M ${sx} ${sy} C ${sx - bend} ${sy + offset}, ${tx + bend} ${ty + offset}, ${tx} ${ty}`;
   }
   const sx = from.x + from.width, tx = to.x + to.width + 4, bend = Math.max(sx, tx) + 60;
   return `M ${sx} ${sy} C ${bend} ${sy}, ${bend} ${ty}, ${tx} ${ty}`;
@@ -144,11 +158,11 @@ function draw() {
   for (const box of arranged.positions.values()) if (box.inside) {
     graph.append(svg('rect', {x: box.x, y: box.y, width: box.width, height: box.height, rx: 10, fill: box.depth % 2 ? '#edf3ef' : '#f5f8f6', stroke: '#b7c9c0'}));
   }
-  for (const pair of view.pairs) {
+  for (const [route, pair] of view.pairs.entries()) {
     const from = arranged.positions.get(pair.from), to = arranged.positions.get(pair.to);
     if (!from || !to) continue;
     const group = svg('g', {class: 'relationship', 'data-edge': pair.key, 'aria-label': `${name(pair.from)} uses ${name(pair.to)}, ${pair.evidence.length} observations`});
-    const d = edgePath(from, to);
+    const d = edgePath(from, to, pair, route);
     group.append(svg('path', {d, class: 'edge', 'stroke-width': scale.width(pair.evidence.length), 'marker-end': 'url(#arrow)'}), svg('path', {d, class: 'edge-hit'}));
     group.append(svg('title', {}, `${name(pair.from)} → ${name(pair.to)} · ${pair.evidence.length} uses`));
     accessibleClick(group, () => { selection = {edge: pair.key}; inspect(); highlight(); }); graph.append(group);
@@ -183,6 +197,8 @@ function draw() {
     line.append(svg('path', {d: 'M 1 8 L 35 8', stroke: '#668b80', 'stroke-width': scale.width(value), 'marker-end': 'url(#arrow)'}));
     sample.append(line, element('span', `${label} ${value} ${value === 1 ? 'use' : 'uses'}`)); $('legend').append(sample);
   }
+  const extent = graph.getBBox();
+  bounds = {x: extent.x - 40, y: extent.y - 40, width: Math.max(400, extent.width + 80), height: Math.max(230, extent.height + 80)};
   fit(); highlight();
 }
 
@@ -248,6 +264,9 @@ function search() {
   results.append(element('small', matches.length ? `${matches.length} matches${matches.length > 15 ? ' · showing first 15' : ''}` : 'No visible matches. Try clearing filters.'));
 }
 function render(message = '') {
+  const focused = document.activeElement;
+  const focusedId = focused?.dataset.node;
+  const restoreNavigation = focused?.closest('#breadcrumbs, #inspector');
   view = OverarcherModel.project(model, state);
   if (view.scope !== state.scope) message = 'The focused component was hidden; showing its nearest visible parent.';
   state.scope = view.scope; state.expanded = new Set(view.expanded);
@@ -266,13 +285,19 @@ function render(message = '') {
   $('coverage').append(element('p', 'Partial syntax analysis. Counts include scanned targets and conditional alternatives; they do not establish purity.', 'muted'));
   $('status').textContent = message || 'Snapshot loaded. Filters and expansion affect this view; regenerate the file to refresh source analysis.';
   draw(); inspect(); search();
+  if (focusedId) {
+    const candidates = model.ancestors.get(focusedId) || [focusedId];
+    const nodes = [...$('graph').querySelectorAll('[data-node]')];
+    const target = candidates.map(id => nodes.find(node => node.dataset.node === id)).find(Boolean);
+    (target || $('breadcrumbs').lastElementChild)?.focus({preventScroll: true});
+  } else if (restoreNavigation) $('breadcrumbs').lastElementChild?.focus({preventScroll: true});
 }
 
 function applyCamera() { $('graph').setAttribute('viewBox', `${camera.x} ${camera.y} ${camera.width} ${camera.height}`); }
 function fit() {
   const ratio = $('graph').clientWidth / $('graph').clientHeight;
   const width = Math.max(bounds.width, bounds.height * ratio), height = width / ratio;
-  camera = {x: (bounds.width - width) / 2, y: (bounds.height - height) / 2, width, height}; applyCamera();
+  camera = {x: bounds.x + (bounds.width - width) / 2, y: bounds.y + (bounds.height - height) / 2, width, height}; applyCamera();
 }
 function zoom(factor, x = .5, y = .5) {
   const width = Math.max(120, Math.min(100000, camera.width * factor)), ratio = width / camera.width;
