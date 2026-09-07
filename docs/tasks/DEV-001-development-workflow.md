@@ -17,9 +17,10 @@ The user requested TODO-driven work, linked Markdown details, explicit readiness
 ## Implementation and verification
 
 - Worktree: `/tmp/overarcher-develop-backlog`; branch: `codex/develop-backlog`; base: `45fb5f2`.
+- Canonical queue: `/home/mbrt/priv/overarcher/TODO.md`; integration checkout: `/home/mbrt/priv/overarcher`, branch `main`. Apply only this item's changes while preserving the ongoing HTML implementation.
 - Instructions: [develop-backlog](../../.agents/skills/develop-backlog/SKILL.md).
 - Project decision: [development workflow](../design.md#development-workflow).
-- Validation and adversarial review results will be recorded here before handoff.
+- Skill validation passes, the five workflow files' local Markdown links resolve, and `git diff --check` passes. The walkthrough below was checked against the rules, including resumption and behavior changes during integration. No product code changes or product tests are part of this item.
 
 ## Guided review
 
@@ -45,8 +46,11 @@ Walk through these three scenarios against the skill:
 2. **A disputed finding:** the implementer fixes it or rejects it with evidence. The reviewer examines that response. Unresolved judgment is shown to the human; the item cannot silently pass.
 3. **Human requests a feature change:** the item returns to active in its existing worktree. Checks and adversarial review cover the revision, then a refreshed guided demo requests acceptance. Dependents remain blocked until completion.
 
-Expected decision: these scenarios preserve autonomy while retaining human control over feature acceptance. Reply `accept DEV-001` or name the rule or scenario to change. This optional workflow review is requested for this item; new product features require human acceptance by policy.
+Expected decision: these scenarios preserve autonomy while retaining human control over feature acceptance. Reply `accept DEV-001` or name the rule or scenario to change. This new coordination capability is awaiting the same guided human acceptance it establishes for new features.
 
 ## Review dispositions
 
-Pending independent adversarial review.
+- Candidate `7da4ee2` received independent adversarial review. One material finding: integration could change behavior after human acceptance without renewing that acceptance.
+- **Implement:** acceptance now becomes stale when later edits change accepted behavior or invalidate the demonstrated criteria. Repeat guided human acceptance for those changes; record equivalence and checks for mechanical integration.
+- **Implement (optional review suggestion):** record the canonical TODO path and designated integration checkout/branch to make resumption explicit.
+- Revised candidate and dispositions will be returned to the reviewer before handoff.

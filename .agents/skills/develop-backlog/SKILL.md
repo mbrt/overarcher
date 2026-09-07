@@ -25,7 +25,7 @@ A research task or runnable experiment can be ready while the eventual implement
 
 ## Worktree ownership and scheduling
 
-1. Inspect TODO, linked requirements, applicable project instructions, working-tree changes, and existing worktree ownership. Resume active work where possible. If a recorded owner is absent, inspect its branch and changes before reassigning it.
+1. Inspect TODO, linked requirements, applicable project instructions, working-tree changes, and existing worktree ownership. Record the canonical TODO location and designated integration checkout/branch in the run's linked notes so resumption from an item worktree is unambiguous. Resume active work where possible. If a recorded owner is absent, inspect its branch and changes before reassigning it.
 2. Create a separate Git worktree and branch for every item that changes files, including coordinator-implemented items. Record its path and base revision. Start from the recorded integration baseline containing its completed prerequisites. Leave unrelated uncommitted work in place; if a task needs it, record the dependency and coordinate with its owner.
 3. Delegate independent ready items to sub-agents up to available capacity. Each assignment names the item, worktree, outcome, acceptance criteria, dependencies, owned files, and required evidence. Run commands with an explicit worktree directory. Use distinct ports, output paths, and mutable build caches where concurrent jobs could collide. A worktree alone does not isolate these resources.
 4. Refill capacity as agents finish. Reserve or free capacity for reviews rather than leaving all completed implementations waiting behind more implementation. Schedule overlapping interface changes with explicit dependencies even when their files are isolated.
@@ -63,7 +63,7 @@ Keep a durable review guide linked from the TODO item. Include:
 
 Run the demo yourself before presenting it. Label live results and mockups accurately. Keep commands, artifacts, and any required server available while review is pending; record restart instructions for session boundaries. Ask through the conversation's user-input mechanism, and continue independent work. Silence and elapsed time do not count as acceptance.
 
-Record the human's actual answer and which candidate it covers. Requested changes return the item to `active`; implement, check, and run adversarial review on the revision before requesting acceptance again. Human acceptance is separate from permission to publish or deploy.
+Record the human's actual answer and which candidate it covers. Requested changes return the item to `active`; implement, check, and run adversarial review on the revision before requesting acceptance again. If later changes, including integration or conflict resolution, change accepted behavior or invalidate the demonstrated acceptance criteria, refresh the artifact/demo and obtain human acceptance again before `done`. Mechanically equivalent integration may retain acceptance when its equivalence and checks are recorded; a new commit hash alone does not require another human review. Human acceptance is separate from permission to publish or deploy.
 
 ## Integration and resumption
 
