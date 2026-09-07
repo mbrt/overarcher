@@ -17,7 +17,7 @@ Keep implementation items and design questions separate. Give each item a stable
 | `active` | An owner is working; record worktree, branch, base revision, and phase: implementation, adversarial review, integration, or cleanup. |
 | `waiting-human` | Name whether feedback or acceptance is needed, the exact decision, and the review artifact or demo. |
 | `blocked` | Name prerequisite IDs or an external condition and what will unblock the item. |
-| `done` | Implemented, checked, adversarial findings resolved, integrated and checked, and its item worktree removed; new features also have recorded human acceptance. A design question instead needs a recorded answer and decision link, plus removal of any item worktree. |
+| `done` | Implemented and committed on its item branch, required reviews passed, merged into the designated integration branch and checked, and its item worktree removed; new features also have recorded human acceptance. A design question instead needs a recorded answer and decision link, with any file changes committed, reviewed, merged, and its item worktree removed. |
 
 Use checked TODO boxes only for `done`. Update status as it changes, rather than creating a second status list in task notes. The coordinator owns the canonical TODO; workers report status changes and edit only their assigned task documents and implementation files.
 
@@ -31,6 +31,8 @@ A research task or runnable experiment can be ready while the eventual implement
 4. Refill capacity as agents finish. Reserve or free capacity for reviews rather than leaving all completed implementations waiting behind more implementation. Schedule overlapping interface changes with explicit dependencies even when their files are isolated.
 
 Workers implement and perform appropriate checks inside their own worktree. They report the changes, verification, remaining concerns, and candidate revision to the coordinator. They do not integrate another item's branch or start their own backlog scheduler.
+
+Commit work autonomously on the item's separate branch at meaningful checkpoints, before review handoffs, and before ending a run with changes. Stage only changes belonging to that item, including its task notes and review fixes. Commit incomplete work as clearly described work in progress so it is recoverable; a commit does not imply completion. Each review handoff identifies a committed candidate. The coordinator commits its owned tracker and decision updates on the appropriate item branch, preserving other contributors' edits. Local commits require no additional human confirmation.
 
 ## Adversarial review loop
 
@@ -67,7 +69,11 @@ Record the human's actual answer and which candidate it covers. Requested change
 
 ## Integration and resumption
 
-The coordinator serializes integration into the designated integration checkout. Inspect its current state immediately before applying an item's changes and preserve unrelated edits. Run checks appropriate to the combined result, not only the isolated branch. Keep branches and worktrees needed for pending review, then follow the cleanup procedure before closing the item.
+Successful review means the applicable checks pass, the adversarial reviewer has no unresolved material findings, and all required human acceptance is recorded. For new features, that includes the human's acceptance of the demonstrated behavior. Successful review authorizes the coordinator to merge the item branch into the designated integration branch autonomously, with no separate merge-approval prompt. Passing technical review alone leaves a feature awaiting human acceptance.
+
+Before merging, prepare and check the combined result against the current destination in the item's worktree. Resolve conflicts there, commit the resolutions, and repeat technical review and human acceptance where required by the changed behavior. The coordinator serializes merges, verifies that the destination and reviewed candidate have not changed, and follows the repository's merge convention. Record the reviewed candidate and resulting integration revision, and verify the merged result. Copying files into a checkout or leaving an approved branch unmerged does not complete integration.
+
+Inspect the integration checkout immediately before merging and preserve unrelated edits. If those edits prevent a safe merge, coordinate with their owner and record the integration blocker while other work continues; keep the approved branch and review evidence available. Commit or discard only work owned by this item, rather than including unrelated changes in its merge. This authorization covers local commits and merges; external publication follows the user's existing authorization. After a successful merge and checks, follow the cleanup procedure before closing the item.
 
 Mark an implementation item `done` only after its completion conditions hold. Record resolved design answers in the project's design document and link from the question. Reevaluate dependent items and schedule newly ready work.
 

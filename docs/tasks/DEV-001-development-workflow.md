@@ -11,6 +11,7 @@ The user requested TODO-driven work, linked Markdown details, explicit readiness
 - Project instructions route backlog coordination to the discoverable skill and preserve the runnable-project prototype convention.
 - Statuses distinguish technical work, human feedback/acceptance, dependencies, and completion; feature completion requires actual human acceptance.
 - Every implementation item uses its own worktree; the coordinator handles tracker updates and serialized integration.
+- Work is committed autonomously on item branches. Successful review triggers the merge without another approval prompt; features first require adversarial review and human acceptance. Completion requires a recorded integration revision.
 - A separate reviewer challenges each implementation; every finding has an evidenced disposition and is returned for review.
 - Human review uses focused artifacts and an exercised demo, while independent work continues.
 - Closing an item removes its worktree after preserving its work and review artifacts; periodic sweeps also clean up leftovers while protecting active work and pending reviews.
@@ -18,7 +19,7 @@ The user requested TODO-driven work, linked Markdown details, explicit readiness
 ## Implementation and verification
 
 - Worktree: `/tmp/overarcher-develop-backlog`; branch: `codex/develop-backlog`; base: `45fb5f2`.
-- Canonical queue: `/home/mbrt/priv/overarcher/TODO.md`; integration checkout: `/home/mbrt/priv/overarcher`, branch `main`. Apply only this item's changes while preserving the ongoing HTML implementation.
+- Canonical queue: `/home/mbrt/priv/overarcher/TODO.md`; integration checkout: `/home/mbrt/priv/overarcher`, branch `main`. Merge this item's branch after required acceptance, preserving the ongoing HTML implementation. The existing working-directory copies are available for inspection and do not count as a Git merge.
 - Instructions: [develop-backlog](../../.agents/skills/develop-backlog/SKILL.md).
 - Project decision: [development workflow](../design.md#development-workflow).
 - Skill validation passes, the five workflow files' local Markdown links resolve, and `git diff --check` passes. The walkthrough below was checked against the rules, including resumption and behavior changes during integration. No product code changes or product tests are part of this item.
@@ -29,14 +30,14 @@ This is an instruction workflow, so the focused demo is the following walkthroug
 
 ```mermaid
 flowchart TD
-    Ready[Ready item] --> Work[Implement and check in its own worktree]
+    Ready[Ready item] --> Work[Implement, check, and commit on its own branch]
     Work --> Review[Separate adversarial reviewer]
     Review -->|Findings| Respond[Implement or reject with evidence]
     Respond --> Review
     Review -->|Material findings resolved| Feature{New feature?}
     Feature -->|Yes| Human[Waiting for human: guided artifact and demo]
     Human -->|Changes requested| Work
-    Human -->|Accepted| Integrate[Integrate and check combined result]
+    Human -->|Accepted| Integrate[Check combined result and merge automatically]
     Feature -->|No additional human review needed| Integrate
     Integrate --> Cleanup[Preserve records and remove item worktree]
     Cleanup --> Done[Done: unblock dependents]
@@ -48,7 +49,7 @@ Walk through these three scenarios against the skill:
 2. **A disputed finding:** the implementer fixes it or rejects it with evidence. The reviewer examines that response. Unresolved judgment is shown to the human; the item cannot silently pass.
 3. **Human requests a feature change:** the item returns to active in its existing worktree. Checks and adversarial review cover the revision, then a refreshed guided demo requests acceptance. Dependents remain blocked until completion.
 
-Closure check: after acceptance and integration, preserve the review evidence and useful artifacts, remove the item worktree, and close the ticket. Periodic sweeps remove leftovers from closed tickets, while pending reviews and unpreserved work stay available with their retention reason recorded.
+Closure check: commit the candidate and review fixes on the item's branch. After all required reviews pass, verify the combined result and merge automatically, record the integration revision, preserve the review evidence and useful artifacts, remove the item worktree, and close the ticket. Periodic sweeps remove leftovers from closed tickets, while pending reviews and unpreserved work stay available with their retention reason recorded.
 
 Expected decision: these scenarios preserve autonomy while retaining human control over feature acceptance. Reply `accept DEV-001` or name the rule or scenario to change. This new coordination capability is awaiting the same guided human acceptance it establishes for new features.
 
@@ -59,8 +60,10 @@ Expected decision: these scenarios preserve autonomy while retaining human contr
 - **Implement (optional review suggestion):** record the canonical TODO path and designated integration checkout/branch to make resumption explicit.
 - The reviewer examined revised candidate `71050e4` and these dispositions: no unresolved material findings or introduced contradictions.
 - Follow-up requirement: remove worktrees on ticket closure and periodically clean up leftovers. Implementation adds closure conditions, safe preservation/removal, and a sweep at run boundaries and between batches.
-- Candidate `255d0b2` received independent review. **Implement:** the protection for active worktrees conflicted with removing a worktree before `done`. Add an explicit `active (cleanup)` phase after integration, review, preservation, and worker release; removal is permitted in that phase after confirming no process still needs the worktree. The revised candidate is awaiting re-review.
+- Candidate `255d0b2` received independent review. **Implement:** the protection for active worktrees conflicted with removing a worktree before `done`. Add an explicit `active (cleanup)` phase after integration, review, preservation, and worker release; removal is permitted in that phase after confirming no process still needs the worktree. The reviewer verified candidate `81ba3e6`: resolved, with no remaining material findings.
+- Cleanup inventory at the cleanup amendment: the main checkout and this pending-review item worktree were retained. A separate HTML item worktree now also exists and belongs to its own active ticket. Retain this item worktree until acceptance, merge, and closure.
+- Follow-up requirement: commit work autonomously on separate branches and merge after successful review. The amendment defines successful review, automatic commits and merges, verification of the combined result, and preservation of unrelated changes. Independent review of this amendment is pending.
 
 ## Handoff
 
-The instruction changes are integrated into the canonical checkout, preserving its ongoing HTML implementation. Skill validation, local link checks, and whitespace checks pass there; the integrated rules match the reviewed files. The task remains unchecked until human acceptance is recorded. Its isolated branch/worktree is retained for inspection and any requested changes. Next action: review the three scenarios above and record the human's response.
+The instruction changes have working-directory copies in the canonical checkout, preserving its ongoing HTML implementation. The item is committed on `codex/develop-backlog` and has not been merged into `main`; copying files previously made the instructions available but does not satisfy the merge requirement. The task remains unchecked until human acceptance, merge verification, and worktree cleanup are complete. Its isolated branch/worktree is retained for inspection and requested changes. Next action: review the three scenarios and closure check above; acceptance authorizes merging without a further prompt.
