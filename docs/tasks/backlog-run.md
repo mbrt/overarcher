@@ -4,12 +4,6 @@ Canonical queue: `/home/mbrt/priv/overarcher/TODO.md`. Integration checkout: `/h
 
 Queue normalization/decision preparation: coordinator branch `backlog/coordination-20260907`, worktree `/tmp/overarcher-coordination-20260907`, same baseline. This branch holds the existing backlog's stable IDs, readiness, and run records. Independent review is required before integration. Normalization does not select implementation architecture or accept features.
 
-## B03
-
-Worker `b03_conformance`; `/tmp/overarcher-b03`; `backlog/b03-projection-conformance`; base `822d40d`; build cache `/tmp/overarcher-build-b03`.
-
-Outcome: compare existing Rust and pure JavaScript projections for collapsed/deeply expanded/focused/filtered states, with evidence and coverage, deterministic normalization, and intentional differences documented. Own conformance tests/scripts, reusable check documentation, and `docs/tasks/b03.md`. Do not change production semantics or select a shared-code architecture without reporting the decision. No dependencies.
-
 ## B04a
 
 Worker `b04_performance`; `/tmp/overarcher-b04`; `backlog/b04-layout-evaluation`; base `822d40d`; build cache `/tmp/overarcher-build-b04`; artifacts `/tmp/overarcher-b04-artifacts`; reserved port `8764` if needed.
@@ -47,4 +41,68 @@ Final coordination review: `b03_conformance` passed candidate `451432b508dec58b3
 
 The reviewed coordination/decision records integrated by fast-forward at `6ee17d53230b6360cda3c5672765f81b96078e67`; checked complete diff and verified clean main. The original coordination worktree `/tmp/overarcher-coordination-20260907` was clean, had no using processes, and was removed. Its path above is historical. Q10 and Q11 completion now includes reviewed human answers, integration, and cleanup; retain them while B01/B02 reference them. Final status records use branch `backlog/coordination-status-20260907` in `/tmp/overarcher-coordination-status`.
 
-B01 candidate `d2c38dd` is under reviewer `b06_semantic`; B03 candidate `79c0457` awaits reviewer `b04_performance` verification of corrected pair-evidence checks; B04a candidate `9a7b0a4` is under reviewer `b03_conformance`; B06 candidate `332ffdd` is under reviewer `b04_performance`. Each item worktree remains required. B09a started independently at `/tmp/overarcher-b09a`, branch `backlog/b09a-module-paths`, base `6ee17d5`, build cache `/tmp/overarcher-build-b09a`.
+B01 candidate `d2c38dd` is under reviewer `b06_semantic`; B04a candidate `9a7b0a4` is under reviewer `b03_conformance`; B06 candidate `332ffdd` is under reviewer `b04_performance`. Each item worktree remains required. B09a started independently at `/tmp/overarcher-b09a`, branch `backlog/b09a-module-paths`, base `6ee17d5`, build cache `/tmp/overarcher-build-b09a`.
+
+## Completed evidence batch
+
+Projection conformance integrated `72a0ddb`; B06 integrated `cf8c773`, B04a integrated `a94da47`. Each combined result was checked, had no substantive integration changes to reviewed files, and its clean worktree was removed after checking process use and durable main ancestry. Earlier ownership/path records for those worktrees are historical. Reusable reports, scripts, test fixtures, raw metrics, and screenshots remain in main.
+
+B01 technical review passed `7e7b666`; the concrete catalog/GlassDB acceptance request is pending, and `/tmp/overarcher-b01` and `/tmp/overarcher-b01-artifacts` remain required. B09a implementation transferred to `b04_performance` in its original assigned worktree. Q09 brief `3bbb641` passed independent review; Q03 brief preparation started in `/tmp/overarcher-q03`, branch `backlog/q03-purity-evidence`, base `a94da47`, owner `b03_conformance`.
+
+## Pending navigation and workflow decisions
+
+Q01's reviewed B04a report is the decision artifact: choose focus primary for large components with explicit expansion retained, or expansion primary with layout/camera stability work. Root recommends the focus prototype, with thresholds still to specify before implementation. The question was presented through asynchronous input; no answer yet.
+
+Q09 reviewed brief `3bbb641` (factual review commit `a8563c1`) in `/tmp/overarcher-q09` compares browsing, refactoring targets, and change evaluation. Root asked which should lead after requested exploration work; recommendation browsing. No answer yet; retain that worktree. Q04 and Q07 briefs are being prepared in `/tmp/overarcher-q04` and `/tmp/overarcher-q07`, respective branches `backlog/q04-interface-comparison` and `backlog/q07-identity-comparison`, base `37ab453`.
+
+## Ticket cleanup checkpoint
+
+Removed the completed projection-conformance ticket and its dedicated brief after closure records were committed at `37ab453`. Checked the canonical queue and retained/active item briefs: no other ticket refers to that item. The reusable [conformance guide](../projection-conformance.md), executable test, and fixtures remain; no permanent document linked to the deleted brief. Review/correction/merge/cleanup evidence remains in Git history. Measurement and semantic-research tickets stay because pending decisions and implementation tickets still reference them.
+
+## Current review and decision preparation
+
+B09a candidate `03b0aa4` passed review by `b06_semantic`; live demo `/tmp/overarcher-b09a-demo/demo.html` remains available for acceptance. The subsequently completed edge-routing optimization is described in the permanent performance report; it preserved routes, evidence, layout and camera behavior.
+
+Reviewed Q03 (`fe3d146` by `b06_semantic`), Q04 (`3f29451` by `b03_conformance`), and Q07 (`5113331` by `b03_conformance`) briefs were presented with options/consequences and recommendations through asynchronous input. Each awaits an actual answer; their branch worktrees remain needed. No proposed interface authority, finding threshold, or identity strategy is selected.
+
+B09a final review passed `03b0aa4`; the combined result with main passed the 25-scenario conformance check without feature-file changes. The live demo and exact restart guide in `/tmp/overarcher-b09a/docs/tasks/b09a.md` are ready for acceptance. Preserve `/tmp/overarcher-b09a` and `/tmp/overarcher-b09a-demo` while the user's answer is pending.
+
+## Semantic decision requests
+
+Using the reviewed permanent semantic-extraction report as the artifact, root presented Q05's next-experiment boundary, Q06's execution opt-in and incomplete-project behavior (two independent answers), and Q12's default target scope. Read-only reviewer `b03_conformance` corrected overlapping execution options and library-only omission of binary projects before presentation. The questions now distinguish measured LSP evidence from proposed HIR/default-configuration experiments; project/dependency execution, configuration and production replacement are not conflated. Exact pending options are in canonical TODO. No answer is recorded; implementation remains paused. No separate item worktree is needed for these read-only questions until a decision causes document or implementation changes.
+
+## Final routing review and resumption
+
+Routing candidate `c3180805d4ac530cab12fdd6170311207efdfa05` passed independent review, integrated, and completed cleanup as recorded below. The permanent performance report, raw metrics, comparison script and fixture preserve its reusable evidence.
+
+The remaining feature answers are B01 kind filtering (`7e7b666`, guide/demo under `/tmp/overarcher-b01` and `/tmp/overarcher-b01-artifacts`) and B09a literal module paths (`03b0aa4`, guide/demo under `/tmp/overarcher-b09a` and `/tmp/overarcher-b09a-demo`). Approval of either permits its prepared branch to integrate after checking any newer main changes; then clean up and schedule newly ready work. B02 follows B01's shared projection/UI baseline and the already recorded outgoing-only decision.
+
+Q01/Q03/Q04/Q05/Q06/Q07/Q09/Q12 await actual user choices; Q06 needs both execution and incomplete-result answers. Their exact questions and artifacts are linked from canonical TODO. Record each received answer in docs/design.md on its question/item branch, revise affected requirements, and obtain required review/integration/cleanup before treating its prerequisite as done. Q02/Q08 wait on workflow context. Defaults, elapsed time and technical reviews do not settle these choices.
+
+## Routing completion
+
+Independent review passed `c318080`; routing implementation integrated `630787f` with mechanically unchanged reviewed files, and integration-check route equality passed. Cleanup records integrated `c6e11ba`; clean worktree `/tmp/overarcher-b04c` was removed after checking durable ancestry, processes and artifacts. The permanent [routing report](../research/edge-routing.md), raw timings and regression/comparison tools remain.
+
+## End-of-run cleanup checkpoint
+
+Deleted the completed, unreferenced routing ticket and dedicated brief after closure evidence was committed at `af137f2`. Checked canonical retained tickets and the current B01, B09a, Q03, Q04, Q07 and Q09 briefs in their active worktrees; none referenced the routing ticket. No permanent document linked its deleted brief. Code, tests, benchmark/comparison scripts, durable report/raw evidence remain. Rechecked remaining ticket references: measurement and semantic-research tickets remain referenced, as do the completed selection decisions.
+
+No ready implementation or actionable active work remains without a human answer. All delegated agents have completed their assignments. Preserve B01/B09a acceptance worktrees and demos, plus Q03/Q04/Q07/Q09 decision-brief worktrees; no servers are required. Canonical TODO lists every pending request and dependency. The final coordination worktree is temporary and will be removed after these records are merged; retained item paths remain available for resumption.
+
+## Prototype explanation correction
+
+The user requested visible change/feedback introductions because the two feature demos looked similar. The annotated catalog and GlassDB pages for kind filtering and the explicit-module-path page are now preserved under [committed demos](../../artifacts/demos/). Canonical TODO links each ready-to-open page and its candidate/feedback/regeneration README from the integration checkout. Earlier `/tmp` demo paths above are historical intermediate output; pending review no longer relies on those copies. Feature implementation worktrees remain required for B01/B09a acceptance and later integration. Both features still await acceptance.
+
+The user's concurrent AGENTS update supplies the introduction, durable-artifact and cleanup rules. The user committed that guidance at `7eefd32`; this correction preserves it and documents its application in [prototype demos](../prototype-demos.md).
+
+The prototype explanation correction passed independent review at `98fa9e45`, integrated at `5e81974`, and its cleanup-readiness record integrated at `c8091f1`. Integrated pages/helper/convention match the reviewed files; durable links resolve. The clean, unused `/tmp/overarcher-b15` worktree was removed after preserving its work in main. B01/B09a guide-only review passes are recorded on their retained feature branches; neither feature is accepted yet.
+
+Ticket cleanup removed the completed correction's queue entry and dedicated notes after committing closure evidence. No retained ticket or permanent document referenced them. The reusable annotation helper and demo convention remain; committed artifacts belong to pending kind-filter/module-path reviews and are retained. Reviewed all remaining worktree registrations against the queue: B01/B09a acceptance and Q03/Q04/Q07/Q09 decision worktrees remain required, with no stale registration to prune. This temporary coordination worktree will be removed after merging its factual records.
+
+## Approved module paths completed
+
+The user approved `/tmp/overarcher-b09a-demo/demo.html`, byte-identical to the committed [module-path demonstration](../../artifacts/demos/b09a/index.html). That accepts reviewed implementation `03b0aa4`. Combined candidate `879c6925` passed independent integration review; eight Rust tests, 25 conformance scenarios, 178 route comparisons and formatting passed. Fresh combined-demo payload and all five browser review states matched the approved page, including SVG, source evidence and limitations. The only merge conflict was the B09a TODO guide link; main's queue/durable links were preserved.
+
+The feature integrated at `b625bc2`, was checked in main, and its clean unused item worktree `/tmp/overarcher-b09a` was removed after cleanup-readiness record `882b75b`. B09a is complete; its retained task and README record actual acceptance and regeneration from main. Preserve the ticket while B09b refers to it and the demo while the B01 artifact guide links it. Earlier B09a acceptance-pending and item-worktree references above are historical.
+
+Cleanup rechecked the remaining registrations: B01 acceptance and Q03/Q04/Q07/Q09 decision worktrees remain required. B04a/B06 and selection-decision tickets remain referenced. No stale registration or newly ready implementation was found. B01's feature acceptance and the outstanding design choices remain pending; B09a approval does not settle them. Closure coordination worktree `/tmp/overarcher-b09a-closure` will be removed after merging these factual records.

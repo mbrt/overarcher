@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overarcher · Explore</title>
+<style>
+:root { font: 14px/1.5 system-ui, sans-serif; color: #20343b; background: #f4f6f5; --accent: #137d73; --border: #d7e0dc; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { padding: 18px 24px 12px; background: white; border-bottom: 1px solid var(--border); }
+.brand { display: flex; align-items: center; gap: 12px; }
+h1 { font-size: 21px; margin: 0; letter-spacing: -.5px; }
+.badge { font-size: 11px; border-radius: 4px; padding: 2px 7px; background: #e5f2ee; color: #21685b; }
+p { margin: 8px 0; }
+.muted, small { color: #61736e; }
+#project { font-size: 12px; overflow-wrap: anywhere; }
+.toolbar { display: flex; align-items: center; gap: 8px; padding: 12px 24px; flex-wrap: wrap; }
+#breadcrumbs { display: flex; align-items: center; gap: 5px; flex: 1; flex-wrap: wrap; }
+button, input, textarea { font: inherit; }
+button { cursor: pointer; color: inherit; background: white; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
+button:hover { background: #eaf3ef; border-color: #7bada0; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus, textarea:focus, [role=button]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button.primary { color: white; background: var(--accent); border-color: var(--accent); }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 14px; padding: 0 24px 18px; }
+.canvas { min-width: 0; background: white; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+.canvas-head { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+#graph { width: 100%; height: calc(100vh - 385px); min-height: 420px; display: block; touch-action: none; cursor: grab; }
+.node { cursor: pointer; }
+.node rect { fill: #f7faf8; stroke: #a8bdb4; stroke-width: 1.3; }
+.node.group rect { fill: #f3f7f5; stroke: #b7c9c0; }
+.node text { fill: #213f38; font: 13px system-ui, sans-serif; pointer-events: none; }
+.node .kind { fill: #62796e; font-size: 10px; letter-spacing: .6px; }
+.node .name { font-size: 16px; font-weight: 600; }
+.node:hover > rect, .node.selected > rect { stroke: var(--accent); stroke-width: 2.5; }
+.edge { fill: none; stroke: #668b80; opacity: .65; pointer-events: none; }
+.edge-hit { fill: none; stroke: transparent; stroke-width: 10; cursor: pointer; }
+.relationship:hover .edge, .relationship.selected .edge { stroke: #075f54; opacity: 1; }
+.graph-footer { padding: 10px 16px; border-top: 1px solid var(--border); font-size: 12px; }
+#legend { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.legend-item svg { width: 42px; height: 16px; }
+aside { max-height: calc(100vh - 190px); overflow: auto; }
+.panel { background: white; border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+h2 { margin: 0 0 9px; font-size: 14px; }
+h3 { margin: 12px 0 6px; font-size: 13px; }
+label { display: block; font-weight: 600; margin-bottom: 6px; }
+textarea, input { border: 1px solid #baccc2; border-radius: 6px; width: 100%; padding: 8px; background: #fcfdfc; }
+textarea { min-height: 64px; resize: vertical; }
+.actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+.path { font: 11px/1.6 ui-monospace, monospace; overflow-wrap: anywhere; color: #61736e; }
+.evidence { padding: 10px 0; border-bottom: 1px solid #e4ebe7; overflow-wrap: anywhere; font-size: 12px; }
+.result { display: block; text-align: left; width: 100%; margin-top: 6px; }
+.result small { display: block; overflow-wrap: anywhere; }
+details { margin-top: 10px; }
+summary { cursor: pointer; }
+#status { font-size: 12px; padding: 0 24px 16px; }
+@media (max-width: 850px) { main { grid-template-columns: 1fr; padding: 0 12px 12px; } aside { max-height: none; } header, .toolbar { padding-left: 14px; padding-right: 14px; } #graph { height: 60vh; } }
+</style>
+</head>
+<body>
+<!-- OVERARCHER_REVIEW_START -->
+<style>
+#prototype-review { background: #e5f2ee; border-bottom: 2px solid #137d73; padding: 18px 24px; color: #20343b; }
+#prototype-review .review-content { max-width: 1100px; margin: 0 auto; }
+#prototype-review h2 { font-size: 20px; margin: 0 0 8px; }
+#prototype-review p { margin: 6px 0; }
+#prototype-review ol { margin: 4px 0 8px; padding-left: 22px; }
+#prototype-review li { margin: 3px 0; }
+#prototype-review a { color: #075f54; }
+#prototype-review .review-feedback { border-top: 1px solid #a8bdb4; padding-top: 8px; }
+@media (max-width: 850px) { #prototype-review { padding: 14px; } }
+</style>
+<section id="prototype-review" aria-labelledby="prototype-review-title">
+  <div class="review-content">
+    <h2 id="prototype-review-title">See a relationship recovered from an explicit module path</h2>
+    <p><strong>What changed:</strong> The extractor now follows literal #[path] module locations. The renderer looks the same; the change is which definitions and relationships it can show.</p>
+    <p><strong>Before:</strong> The schema module&#x27;s contents were skipped, leaving Request&#x27;s use of Record unresolved and its arrow absent. <strong>Now:</strong> Record is included from wire/records.rs under its logical schema module, restoring Request → Record.</p>
+    <p><strong>Try this:</strong></p>
+    <ol><li>Click Request → Record: the inspector shows the field use at entry.rs:4.</li><li>Click Record: its definition is wire/records.rs:1 and its identity remains crate::schema::Record.</li><li>Open Limitations: conditional has no guessed contents because its path depends on unevaluated cfg_attr.</li></ol>
+    <p class="review-feedback"><strong>Feedback wanted:</strong> Accept the recovered definitions, relationships and explicit limitations, or identify what should change. Reply in the conversation.</p>
+    <p><a href="#graph">Go to the live diagram ↓</a></p>
+  </div>
+</section>
+<!-- OVERARCHER_REVIEW_END -->
+<header>
+  <div class="brand"><h1>Overarcher</h1><span class="badge">Exploration prototype</span></div>
+  <p>Explore a project one level at a time. Click components to open them, filter the view, and follow the uses between them.</p>
+  <div id="project" class="muted"></div>
+</header>
+<div class="toolbar">
+  <nav id="breadcrumbs" aria-label="Current scope"></nav>
+  <button id="collapse">Collapse all</button><button id="reset">Reset view</button>
+  <button id="export">Export view JSON</button>
+</div>
+<main>
+  <section class="canvas" aria-label="Dependency diagram">
+    <div class="canvas-head"><span id="view-summary" aria-live="polite"></span><span><button id="zoom-out" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="zoom-in" aria-label="Zoom in">+</button></span></div>
+    <svg id="graph" aria-label="Interactive project structure"></svg>
+    <div class="graph-footer"><div id="legend"></div><p class="muted">Arrow direction: user → dependency. Width: observed uses, logarithmic, scaled to this view.</p><span class="muted">Click a component to expand or collapse · click an arrow for evidence · drag to pan · scroll to zoom</span></div>
+  </section>
+  <aside>
+    <section class="panel">
+      <label for="filters">Hide components</label>
+      <textarea id="filters" placeholder="glassdb-bench-*" spellcheck="false"></textarea>
+      <small>One pattern per line. * matches any text; ? matches one character. Descendants and connected uses are hidden too.</small>
+      <div class="actions"><button id="clear-filters">Clear filters</button></div>
+      <div id="filter-summary" class="muted" aria-live="polite"></div>
+      <label for="search" style="margin-top:14px">Find a component</label>
+      <input id="search" type="search" placeholder="Module, type, or package" autocomplete="off">
+      <div id="search-results"></div>
+    </section>
+    <section id="inspector" class="panel"></section>
+    <section class="panel"><h2>Analysis coverage</h2><div id="coverage"></div><details><summary>Limitations</summary><div id="limitations"></div></details></section>
+  </aside>
+</main>
+<div id="status" class="muted" aria-live="polite"></div>
+<script id="snapshot" type="application/json">{"initial":{"expanded":["crate::api","crate::schema"],"patterns":[],"scope":"crate"},"project":"/tmp/overarcher-b09a-demo/entry.rs","snapshot":{"elements":{"crate":{"id":"crate","kind":"crate","name":"crate","parent":"workspace","source":null},"crate::api":{"id":"crate::api","kind":"module","name":"api","parent":"crate","source":{"file":"entry.rs","line":3}},"crate::api::Request":{"id":"crate::api::Request","kind":"struct","name":"Request","parent":"crate::api","source":{"file":"entry.rs","line":4}},"crate::api::Request::record":{"id":"crate::api::Request::record","kind":"field","name":"record","parent":"crate::api::Request","source":{"file":"entry.rs","line":4}},"crate::conditional":{"id":"crate::conditional","kind":"module","name":"conditional","parent":"crate","source":{"file":"entry.rs","line":7}},"crate::schema":{"id":"crate::schema","kind":"module","name":"schema","parent":"crate","source":{"file":"entry.rs","line":2}},"crate::schema::Record":{"id":"crate::schema::Record","kind":"struct","name":"Record","parent":"crate::schema","source":{"file":"wire/records.rs","line":1}},"crate::schema::Record::page":{"id":"crate::schema::Record::page","kind":"field","name":"page","parent":"crate::schema::Record","source":{"file":"wire/records.rs","line":1}},"crate::schema::child":{"id":"crate::schema::child","kind":"module","name":"child","parent":"crate::schema","source":{"file":"wire/records.rs","line":2}},"crate::schema::child::Page":{"id":"crate::schema::child::Page","kind":"struct","name":"Page","parent":"crate::schema::child","source":{"file":"wire/child.rs","line":1}},"workspace":{"id":"workspace","kind":"workspace","name":"workspace","parent":null,"source":null}},"limitations":["Fields and methods are presented under their types; actual uses are aggregated by owning type, with member/source evidence. Free functions retain their own identity.","Module crate::conditional at entry.rs:7: conditional #[path] in #[cfg_attr] is not evaluated; skipped this inclusion.","No type inference, macro expansion, cfg evaluation, external dependency analysis, or runtime call graph. Generic/trait resolution and local shadowing are unsupported.","Observes declared type paths, explicit path calls, construction, method-call and field-access syntax. Imports and visibility alone create no uses.","Public module glob re-exports use known public bindings; private/restricted glob imports and enum globs remain unresolved.","Syntax-only prototype: local name matches are candidates, not compiler-resolved facts. No purity verdict.","Workspace path dependencies and simple re-exports support syntactic matching only; Cargo declarations alone create no actual-use relationships. All discovered targets and cfg alternatives are scanned."],"uses":[{"from":"crate::api::Request","kind":"field_type","member":"crate::api::Request::record","resolution":"syntactic_candidate","source":{"file":"entry.rs","line":4},"spelling":"crate::schema::Record","target_member":null,"to":"crate::schema::Record"},{"from":"crate::schema::Record","kind":"field_type","member":"crate::schema::Record::page","resolution":"syntactic_candidate","source":{"file":"wire/records.rs","line":1},"spelling":"child::Page","target_member":null,"to":"crate::schema::child::Page"}]}}</script>
+<script>// Prototype browser projection. Keep these rules aligned with Snapshot in model.rs.
+// Pure functions: no DOM, storage, or layout state.
+const OverarcherModel = (() => {
+  function wildcard(pattern, value) {
+    const chars = [...value], matched = Array(chars.length + 1).fill(false);
+    matched[0] = true;
+    for (const token of pattern) {
+      if (token === '*') {
+        for (let i = 1; i < matched.length; i++) matched[i] ||= matched[i - 1];
+      } else {
+        for (let i = chars.length; i > 0; i--) {
+          matched[i] = matched[i - 1] && (token === '?' || token === chars[i - 1]);
+        }
+        matched[0] = false;
+      }
+    }
+    return matched[chars.length];
+  }
+
+  function index(snapshot) {
+    const children = new Map(), ancestors = new Map();
+    for (const element of Object.values(snapshot.elements)) {
+      if (!children.has(element.parent)) children.set(element.parent, []);
+      children.get(element.parent).push(element.id);
+      const chain = [];
+      for (let id = element.id; id; id = snapshot.elements[id]?.parent) chain.push(id);
+      ancestors.set(element.id, chain);
+    }
+    return {snapshot, children, ancestors};
+  }
+
+  function project(model, state) {
+    const {snapshot, children, ancestors} = model, elements = snapshot.elements;
+    const matched = new Set();
+    for (const element of Object.values(elements)) {
+      const parts = element.id.split('::');
+      const names = [element.name, element.id, ...parts.slice(1).map((_, i) => parts.slice(i + 1).join('::'))];
+      if (element.id !== 'workspace' && state.patterns.some(p => names.some(n => wildcard(p, n)))) matched.add(element.id);
+    }
+    const removed = new Set([...ancestors].filter(([, chain]) => chain.some(id => matched.has(id))).map(([id]) => id));
+    const scope = (ancestors.get(state.scope) || ['workspace']).find(id => !removed.has(id));
+    const activeChildren = id => (children.get(id) || []).filter(child => !removed.has(child));
+    const expanded = new Set();
+    for (const id of state.expanded) {
+      const chain = ancestors.get(id) || [];
+      if (removed.has(id) || !chain.includes(scope) || !activeChildren(id).length) continue;
+      for (const ancestor of chain.slice(0, chain.indexOf(scope))) expanded.add(ancestor);
+    }
+    const visible = new Set(activeChildren(scope));
+    for (const id of expanded) for (const child of activeChildren(id)) visible.add(child);
+    const buckets = new Map();
+    function bucket(id) {
+      if (id === scope) return '@self';
+      if (!buckets.has(id)) buckets.set(id, (ancestors.get(id) || []).find(a => visible.has(a)) || '@outside');
+      return buckets.get(id);
+    }
+    const links = new Map(), hidden = [], unresolved = [];
+    let removedObservations = 0;
+    snapshot.uses.forEach((use, evidence) => {
+      if ([use.from, use.to, use.member, use.target_member].some(id => removed.has(id))) {
+        removedObservations++;
+        return;
+      }
+      const from = bucket(elements[use.member] ? use.member : use.from);
+      const target = use.target_member || use.to, to = target ? bucket(target) : null;
+      if (from === '@outside' && (!to || to === '@outside')) return;
+      if (!to) { unresolved.push(evidence); return; }
+      if (from === to && from !== '@self' && !expanded.has(from)) { hidden.push(evidence); return; }
+      const key = JSON.stringify([from, to, use.kind]);
+      if (!links.has(key)) links.set(key, {from, to, kind: use.kind, evidence: []});
+      links.get(key).evidence.push(evidence);
+    });
+    const pairs = new Map();
+    for (const link of links.values()) {
+      const key = JSON.stringify([link.from, link.to]);
+      if (!pairs.has(key)) pairs.set(key, {key, from: link.from, to: link.to, evidence: [], kinds: {}});
+      const pair = pairs.get(key);
+      pair.evidence.push(...link.evidence);
+      pair.kinds[link.kind] = link.evidence.length;
+    }
+    const matchedRoots = [...matched].filter(id => !ancestors.get(id).slice(1).some(parent => matched.has(parent))).sort();
+    return {scope, expanded, visible, removed, matchedRoots, activeChildren, links: [...links.values()], pairs: [...pairs.values()], hidden, unresolved, removedObservations};
+  }
+
+  function scale(pairs) {
+    const counts = pairs.map(p => p.evidence.length).sort((a, b) => a - b);
+    const min = counts[0] || 0, max = counts.at(-1) || 0;
+    const median = counts.length ? (counts[Math.floor((counts.length - 1) / 2)] + counts[Math.floor(counts.length / 2)]) / 2 : 0;
+    return {min, median, max, width: count => min === max ? 3 : 1.5 + 4.5 * (Math.log(count) - Math.log(min)) / (Math.log(max) - Math.log(min))};
+  }
+  return {wildcard, index, project, scale};
+})();
+</script>
+<script>// Interactive snapshot prototype; source extraction stays in Rust.
+const payload = JSON.parse(document.getElementById('snapshot').textContent);
+const model = OverarcherModel.index(payload.snapshot), elements = payload.snapshot.elements;
+const initialState = () => ({scope: payload.initial.scope, expanded: new Set(payload.initial.expanded), patterns: [...payload.initial.patterns]});
+let state = initialState(), view, selection = null, camera, bounds;
+const $ = id => document.getElementById(id);
+const name = id => id === '@outside' ? 'Surrounding context' : id === '@self' ? 'This component' : elements[id]?.name || id;
+const count = n => n.toLocaleString();
+
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function button(text, action, className) {
+  const node = element('button', text, className);
+  node.onclick = action;
+  return node;
+}
+function svg(tag, attributes = {}, text) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function accessibleClick(node, action) {
+  node.setAttribute('role', 'button');
+  node.setAttribute('tabindex', '0');
+  node.onclick = event => { if (!dragged) { event.stopPropagation(); action(); } };
+  node.onkeydown = event => {
+    if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); action(); }
+  };
+}
+
+// Rank sibling components by uses; strongly connected components share a band.
+function ranks(ids, edges) {
+  const adjacency = new Map(ids.map(id => [id, new Set()]));
+  for (const [from, to] of edges) if (from !== to && adjacency.has(from) && adjacency.has(to)) adjacency.get(from).add(to);
+  let next = 0;
+  const indices = new Map(), low = new Map(), stack = [], active = new Set(), groups = [], groupOf = new Map();
+  function visit(id) {
+    indices.set(id, next); low.set(id, next++); stack.push(id); active.add(id);
+    for (const to of adjacency.get(id)) {
+      if (!indices.has(to)) { visit(to); low.set(id, Math.min(low.get(id), low.get(to))); }
+      else if (active.has(to)) low.set(id, Math.min(low.get(id), indices.get(to)));
+    }
+    if (indices.get(id) === low.get(id)) {
+      const group = [];
+      let child;
+      do { child = stack.pop(); active.delete(child); groupOf.set(child, groups.length); group.push(child); } while (child !== id);
+      groups.push(group);
+    }
+  }
+  for (const id of ids) if (!indices.has(id)) visit(id);
+  const nextGroups = groups.map(() => new Set()), incoming = groups.map(() => 0), rank = groups.map(() => 0);
+  for (const [from, targets] of adjacency) for (const to of targets) {
+    const a = groupOf.get(from), b = groupOf.get(to);
+    if (a !== b && !nextGroups[a].has(b)) { nextGroups[a].add(b); incoming[b]++; }
+  }
+  const queue = incoming.flatMap((n, i) => n === 0 ? [i] : []);
+  for (let i = 0; i < queue.length; i++) for (const to of nextGroups[queue[i]]) {
+    rank[to] = Math.max(rank[to], rank[queue[i]] + 1);
+    if (--incoming[to] === 0) queue.push(to);
+  }
+  return new Map(ids.map(id => [id, rank[groupOf.get(id)]]));
+}
+
+function layout() {
+  const positions = new Map();
+  function siblings(ids) {
+    const idSet = new Set(ids), boxes = new Map();
+    function ancestor(id) { return idSet.has(id) ? id : (model.ancestors.get(id) || []).find(a => idSet.has(a)); }
+    const edges = view.pairs.map(p => [ancestor(p.from), ancestor(p.to)]);
+    const rank = ranks(ids, edges), columns = new Map();
+    for (const id of ids) {
+      const inside = view.expanded.has(id) ? siblings(view.activeChildren(id)) : null;
+      const box = {id, width: inside ? Math.max(250, inside.width + 36) : Math.max(230, Math.min(370, name(id).length * 7.5 + 48)), height: inside ? inside.height + 76 : 74, inside};
+      boxes.set(id, box);
+      if (!columns.has(rank.get(id))) columns.set(rank.get(id), []);
+      columns.get(rank.get(id)).push(box);
+    }
+    let y = 0, width = 0;
+    for (const [, band] of [...columns].sort((a, b) => a[0] - b[0])) {
+      // Wrap large cycles instead of shrinking a single long column to fit the screen.
+      const perRow = Math.min(4, Math.max(1, Math.ceil(Math.sqrt(band.length * 1.4))));
+      for (let start = 0; start < band.length; start += perRow) {
+        const row = band.slice(start, start + perRow);
+        let x = 0;
+        for (const box of row) { box.x = x; box.y = y; x += box.width + 48; }
+        width = Math.max(width, x - 48);
+        y += Math.max(...row.map(b => b.height)) + 72;
+      }
+    }
+    return {boxes, width, height: Math.max(0, y - 72)};
+  }
+  const ids = view.activeChildren(view.scope);
+  for (const special of ['@self', '@outside']) if (view.pairs.some(p => p.from === special || p.to === special)) ids.push(special);
+  const root = siblings(ids);
+  function place(group, x, y, depth) {
+    for (const box of group.boxes.values()) {
+      positions.set(box.id, {...box, x: x + box.x, y: y + box.y, depth});
+      if (box.inside) place(box.inside, x + box.x + 18, y + box.y + 58, depth + 1);
+    }
+  }
+  place(root, 40, 40, 0);
+  return {positions, width: root.width + 80, height: root.height + 80};
+}
+
+function edgePath(from, to, pair, route) {
+  const outgoing = view.pairs.filter(p => p.from === pair.from);
+  const incoming = view.pairs.filter(p => p.to === pair.to);
+  const sourceSlot = (outgoing.indexOf(pair) + 1) / (outgoing.length + 1);
+  const targetSlot = (incoming.indexOf(pair) + 1) / (incoming.length + 1);
+  const reciprocal = view.pairs.some(p => p.from === pair.to && p.to === pair.from);
+  const separation = reciprocal ? (pair.from < pair.to ? 8 : -8) : 0;
+  const sy = from.y + (from.inside ? 26 : 16 + (from.height - 32) * sourceSlot) + separation;
+  const ty = to.y + (to.inside ? 26 : 16 + (to.height - 32) * targetSlot) + separation;
+  if (from.id === to.id) {
+    const x = from.x + from.width, y = sy;
+    return `M ${x - 24} ${from.y} C ${x + 55} ${from.y - 38}, ${x + 55} ${y}, ${x + 3} ${y}`;
+  }
+  if (!from.inside && !to.inside && to.y > from.y + from.height) {
+    const sx = from.x + 16 + (from.width - 32) * sourceSlot + separation;
+    const tx = to.x + 16 + (to.width - 32) * targetSlot + separation;
+    const sy = from.y + from.height, ty = to.y - 4, bend = Math.max(36, (ty - sy) / 2);
+    // Long dependencies bow away from intervening nodes and shorter aligned arrows.
+    const offset = Math.abs(tx - sx) < from.width && ty - sy > 120 ? 80 + (route % 7) * 19 : 0;
+    return `M ${sx} ${sy} C ${sx + offset} ${sy + bend}, ${tx + offset} ${ty - bend}, ${tx} ${ty}`;
+  }
+  if (!from.inside && !to.inside && from.y > to.y + to.height) {
+    const sx = from.x + 16 + (from.width - 32) * sourceSlot + separation;
+    const tx = to.x + 16 + (to.width - 32) * targetSlot + separation;
+    const sy = from.y, ty = to.y + to.height + 4, bend = Math.max(36, (sy - ty) / 2);
+    const offset = Math.abs(tx - sx) < from.width && sy - ty > 120 ? -80 - (route % 7) * 19 : 0;
+    return `M ${sx} ${sy} C ${sx + offset} ${sy - bend}, ${tx + offset} ${ty + bend}, ${tx} ${ty}`;
+  }
+  if (to.x > from.x + from.width) {
+    const sx = from.x + from.width, tx = to.x - 4, bend = Math.max(40, (tx - sx) / 2);
+    const offset = tx - sx > 100 ? 75 + (route % 5) * 17 : 18 + (route % 3) * 9;
+    return `M ${sx} ${sy} C ${sx + bend} ${sy + offset}, ${tx - bend} ${ty + offset}, ${tx} ${ty}`;
+  }
+  if (from.x > to.x + to.width) {
+    const sx = from.x, tx = to.x + to.width + 4, bend = Math.max(40, (sx - tx) / 2);
+    const offset = sx - tx > 100 ? -75 - (route % 5) * 17 : -18 - (route % 3) * 9;
+    return `M ${sx} ${sy} C ${sx - bend} ${sy + offset}, ${tx + bend} ${ty + offset}, ${tx} ${ty}`;
+  }
+  const sx = from.x + from.width, tx = to.x + to.width + 4, bend = Math.max(sx, tx) + 60;
+  return `M ${sx} ${sy} C ${bend} ${sy}, ${bend} ${ty}, ${tx} ${ty}`;
+}
+
+function draw() {
+  const graph = $('graph'); graph.replaceChildren();
+  const defs = svg('defs'), marker = svg('marker', {id: 'arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto', markerUnits: 'userSpaceOnUse'});
+  marker.append(svg('path', {d: 'M 0 0 L 10 5 L 0 10 z', fill: '#477d6e'})); defs.append(marker); graph.append(defs);
+  const arranged = layout(), scale = OverarcherModel.scale(view.pairs);
+  bounds = {x: 0, y: 0, width: Math.max(400, arranged.width + 60), height: Math.max(230, arranged.height)};
+  for (const box of arranged.positions.values()) if (box.inside) {
+    graph.append(svg('rect', {x: box.x, y: box.y, width: box.width, height: box.height, rx: 10, fill: box.depth % 2 ? '#edf3ef' : '#f5f8f6', stroke: '#b7c9c0'}));
+  }
+  for (const [route, pair] of view.pairs.entries()) {
+    const from = arranged.positions.get(pair.from), to = arranged.positions.get(pair.to);
+    if (!from || !to) continue;
+    const group = svg('g', {class: 'relationship', 'data-edge': pair.key, 'aria-label': `${name(pair.from)} uses ${name(pair.to)}, ${pair.evidence.length} observations`});
+    const d = edgePath(from, to, pair, route);
+    group.append(svg('path', {d, class: 'edge', 'stroke-width': scale.width(pair.evidence.length), 'marker-end': 'url(#arrow)'}), svg('path', {d, class: 'edge-hit'}));
+    group.append(svg('title', {}, `${name(pair.from)} → ${name(pair.to)} · ${pair.evidence.length} uses`));
+    accessibleClick(group, () => { selection = {edge: pair.key}; inspect(); highlight(); }); graph.append(group);
+  }
+  for (const box of arranged.positions.values()) {
+    const expandable = view.activeChildren(box.id).length > 0;
+    const label = `${name(box.id)}${expandable ? (box.inside ? ', collapse' : ', expand') : ', inspect'}`;
+    const group = svg('g', {class: `node${box.inside ? ' group' : ''}`, 'data-node': box.id, 'aria-label': label, transform: `translate(${box.x},${box.y})`});
+    if (expandable) group.setAttribute('aria-expanded', Boolean(box.inside));
+    group.append(svg('rect', {width: box.width, height: box.inside ? 46 : box.height, rx: 7}));
+    group.append(svg('text', {x: 13, y: 18, class: 'kind'}, (elements[box.id]?.kind || 'context').replaceAll('_', ' ').toUpperCase()));
+    const maxChars = Math.floor((box.width - 50) / 8.5), title = name(box.id);
+    group.append(svg('text', {x: 13, y: 37, class: 'name'}, title.length > maxChars ? title.slice(0, maxChars - 1) + '…' : title));
+    if (expandable) group.append(svg('text', {x: box.width - 24, y: 31}, box.inside ? '−' : '+'));
+    if (!box.inside) group.append(svg('text', {x: 13, y: 59, class: 'kind'}, expandable ? `${view.activeChildren(box.id).length} components · click to open` : 'Click to inspect'));
+    group.append(svg('title', {}, elements[box.id]?.id || title));
+    accessibleClick(group, () => {
+      selection = {node: box.id};
+      if (expandable) {
+        if (view.expanded.has(box.id)) for (const id of [...state.expanded]) {
+          if (model.ancestors.get(id)?.includes(box.id)) state.expanded.delete(id);
+        } else state.expanded.add(box.id);
+        render(`${name(box.id)} ${box.inside ? 'collapsed' : 'expanded'}.`);
+      } else { inspect(); highlight(); }
+    }); graph.append(group);
+  }
+  if (!arranged.positions.size) graph.append(svg('text', {x: 30, y: 90, fill: '#61736e'}, 'No components in this view. Clear filters or choose a parent scope.'));
+  $('legend').replaceChildren();
+  if (!view.pairs.length) $('legend').append(element('span', 'No matched uses cross the displayed components.', 'muted'));
+  else for (const [label, value] of [['Minimum', scale.min], ['Median', scale.median], ['Maximum', scale.max]]) {
+    const sample = element('span', undefined, 'legend-item'), line = svg('svg', {viewBox: '0 0 42 16', 'aria-hidden': 'true'});
+    line.append(svg('path', {d: 'M 1 8 L 35 8', stroke: '#668b80', 'stroke-width': scale.width(value), 'marker-end': 'url(#arrow)'}));
+    sample.append(line, element('span', `${label} ${value} ${value === 1 ? 'use' : 'uses'}`)); $('legend').append(sample);
+  }
+  const extent = graph.getBBox();
+  bounds = {x: extent.x - 40, y: extent.y - 40, width: Math.max(400, extent.width + 80), height: Math.max(230, extent.height + 80)};
+  fit(); highlight();
+}
+
+function highlight() {
+  for (const node of $('graph').querySelectorAll('.node')) node.classList.toggle('selected', node.dataset.node === selection?.node);
+  for (const edge of $('graph').querySelectorAll('.relationship')) edge.classList.toggle('selected', edge.dataset.edge === selection?.edge);
+}
+function focus(id) {
+  state.scope = id; selection = null; render(`Focused on ${name(id)}.`);
+}
+function evidenceList(container, ids) {
+  const limit = 50;
+  for (const id of ids.slice(0, limit)) {
+    const use = payload.snapshot.uses[id], row = element('div', undefined, 'evidence');
+    row.append(element('strong', use.kind.replaceAll('_', ' ')), element('div', use.spelling), element('div', `${use.source.file}:${use.source.line}`, 'path'), element('div', `${use.member || use.from} → ${use.target_member || use.to || 'unresolved'}`, 'path'));
+    container.append(row);
+  }
+  if (ids.length > limit) container.append(element('p', `Showing the first ${limit} of ${count(ids.length)} observations. Export view JSON for all evidence.`, 'muted'));
+}
+function inspect() {
+  const panel = $('inspector'); panel.replaceChildren();
+  const pair = view.pairs.find(p => p.key === selection?.edge);
+  if (pair) {
+    panel.append(element('h2', `${name(pair.from)} → ${name(pair.to)}`), element('p', `${count(pair.evidence.length)} observed uses`));
+    for (const [kind, n] of Object.entries(pair.kinds)) panel.append(element('div', `${kind.replaceAll('_', ' ')}: ${count(n)}`, 'muted'));
+    evidenceList(panel, pair.evidence);
+  } else if (selection?.unresolved) {
+    panel.append(element('h2', 'Unresolved observations'));
+    evidenceList(panel, view.unresolved);
+  } else if (selection?.node?.startsWith('@')) {
+    const id = selection.node;
+    panel.append(element('h2', name(id)), element('p', id === '@outside' ? 'Uses crossing the focused component’s boundary.' : 'Uses owned directly by the focused component.'));
+    for (const link of view.pairs.filter(p => p.from === id || p.to === id)) {
+      panel.append(button(`${name(link.from)} → ${name(link.to)} · ${count(link.evidence.length)}`, () => { selection = {edge: link.key}; inspect(); highlight(); }, 'result'));
+    }
+  } else if (selection?.node && elements[selection.node] && !view.removed.has(selection.node)) {
+    const node = elements[selection.node];
+    panel.append(element('h2', node.name), element('div', node.kind.replaceAll('_', ' '), 'muted'), element('p', node.id, 'path'));
+    if (node.source) panel.append(element('p', `${node.source.file}:${node.source.line}`, 'path'));
+    const actions = element('div', undefined, 'actions');
+    actions.append(button('Focus here', () => focus(node.id), 'primary'), button('Hide', () => {
+      state.patterns.push(node.id); $('filters').value = state.patterns.join('\n'); selection = null; render(`${node.name} hidden.`);
+    })); panel.append(actions);
+    panel.append(element('p', `${view.activeChildren(node.id).length} immediate components.`, 'muted'));
+    const related = view.pairs.filter(p => p.from === node.id || p.to === node.id);
+    for (const link of related) panel.append(button(`${name(link.from)} → ${name(link.to)} · ${count(link.evidence.length)}`, () => { selection = {edge: link.key}; inspect(); highlight(); }, 'result'));
+  } else {
+    panel.append(element('h2', 'Explore the structure'), element('p', 'Click a component to expand it. Use “Focus here” to give its contents the full diagram.'), element('p', 'Click an arrow to see which types and source locations contribute to it.', 'muted'));
+  }
+}
+
+function search() {
+  const query = $('search').value.trim().toLowerCase(), results = $('search-results'); results.replaceChildren();
+  if (!query) return;
+  const matches = Object.values(elements).filter(n => !view.removed.has(n.id) && n.id.toLowerCase().includes(query));
+  for (const node of matches.slice(0, 15)) {
+    const result = button(node.name, () => {
+      state.scope = node.parent || 'workspace'; selection = {node: node.id};
+      $('search').value = ''; render(`Located ${node.name}.`);
+    }, 'result');
+    result.append(element('small', node.id)); results.append(result);
+  }
+  results.append(element('small', matches.length ? `${matches.length} matches${matches.length > 15 ? ' · showing first 15' : ''}` : 'No visible matches. Try clearing filters.'));
+}
+function render(message = '') {
+  const focused = document.activeElement;
+  const focusedId = focused?.dataset.node;
+  const restoreNavigation = focused?.closest('#breadcrumbs, #inspector');
+  view = OverarcherModel.project(model, state);
+  if (view.scope !== state.scope) message = 'The focused component was hidden; showing its nearest visible parent.';
+  state.scope = view.scope; state.expanded = new Set(view.expanded);
+  $('breadcrumbs').replaceChildren();
+  const chain = [...(model.ancestors.get(view.scope) || [])].reverse();
+  for (const id of chain) {
+    if ($('breadcrumbs').childNodes.length) $('breadcrumbs').append(element('span', ' / ', 'muted'));
+    const crumb = button(id === 'workspace' ? 'Workspace' : name(id), () => focus(id));
+    if (id === view.scope) crumb.setAttribute('aria-current', 'location');
+    $('breadcrumbs').append(crumb);
+  }
+  $('view-summary').textContent = `${view.visible.size} components · ${view.pairs.length} relationships · ${view.expanded.size} expanded`;
+  $('filter-summary').textContent = `${count(view.removed.size)} elements and ${count(view.removedObservations)} observations hidden.`;
+  $('coverage').replaceChildren(element('p', `${count(view.hidden.length)} observations inside collapsed components.`));
+  $('coverage').append(button(`${count(view.unresolved.length)} unresolved observations`, () => { selection = {unresolved: true}; inspect(); highlight(); }));
+  $('coverage').append(element('p', 'Partial syntax analysis. Counts include scanned targets and conditional alternatives; they do not establish purity.', 'muted'));
+  $('status').textContent = message || 'Snapshot loaded. Filters and expansion affect this view; regenerate the file to refresh source analysis.';
+  draw(); inspect(); search();
+  if (focusedId) {
+    const candidates = model.ancestors.get(focusedId) || [focusedId];
+    const nodes = [...$('graph').querySelectorAll('[data-node]')];
+    const target = candidates.map(id => nodes.find(node => node.dataset.node === id)).find(Boolean);
+    (target || $('breadcrumbs').lastElementChild)?.focus({preventScroll: true});
+  } else if (restoreNavigation) $('breadcrumbs').lastElementChild?.focus({preventScroll: true});
+}
+
+function applyCamera() { $('graph').setAttribute('viewBox', `${camera.x} ${camera.y} ${camera.width} ${camera.height}`); }
+function fit() {
+  const ratio = $('graph').clientWidth / $('graph').clientHeight;
+  const width = Math.max(bounds.width, bounds.height * ratio), height = width / ratio;
+  camera = {x: bounds.x + (bounds.width - width) / 2, y: bounds.y + (bounds.height - height) / 2, width, height}; applyCamera();
+}
+function zoom(factor, x = .5, y = .5) {
+  const width = Math.max(120, Math.min(100000, camera.width * factor)), ratio = width / camera.width;
+  camera.x += camera.width * x * (1 - ratio); camera.y += camera.height * y * (1 - ratio);
+  camera.width = width; camera.height *= ratio; applyCamera();
+}
+let drag = null, dragged = false;
+$('graph').addEventListener('wheel', event => {
+  event.preventDefault(); const rect = $('graph').getBoundingClientRect();
+  zoom(Math.exp(event.deltaY * .001), (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+}, {passive: false});
+$('graph').onpointerdown = event => {
+  if (event.button !== 0) return;
+  dragged = false; drag = {x: event.clientX, y: event.clientY, camera: {...camera}};
+};
+$('graph').onpointermove = event => {
+  if (!drag) return;
+  const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 4) { dragged = true; $('graph').setPointerCapture(event.pointerId); }
+  if (dragged) {
+    camera.x = drag.camera.x - dx * camera.width / $('graph').clientWidth;
+    camera.y = drag.camera.y - dy * camera.height / $('graph').clientHeight;
+    applyCamera();
+  }
+};
+window.addEventListener('pointerup', () => { drag = null; });
+window.addEventListener('pointercancel', () => { drag = null; });
+$('fit').onclick = fit; $('zoom-in').onclick = () => zoom(.8); $('zoom-out').onclick = () => zoom(1.25);
+$('collapse').onclick = () => { state.expanded.clear(); render('All components collapsed.'); };
+$('reset').onclick = () => { state = initialState(); selection = null; $('filters').value = state.patterns.join('\n'); $('search').value = ''; render('Initial view restored.'); };
+let filterTimer;
+$('filters').oninput = () => {
+  clearTimeout(filterTimer);
+  filterTimer = setTimeout(() => { state.patterns = $('filters').value.split('\n').map(p => p.trim()).filter(Boolean); render('Filters updated.'); }, 180);
+};
+$('clear-filters').onclick = () => { clearTimeout(filterTimer); state.patterns = []; $('filters').value = ''; render('All filters cleared.'); };
+$('search').oninput = search;
+$('export').onclick = () => {
+  const evidence = [...new Set([...view.links.flatMap(l => l.evidence), ...view.unresolved])].sort((a, b) => a - b);
+  const output = {
+    schema: 'overarcher-prototype-1', analysis: 'syntax-only', scope: elements[view.scope],
+    expanded: [...view.expanded].sort(), blocks: [...view.visible].sort().map(id => elements[id]), relationships: view.links,
+    evidence: Object.fromEntries(evidence.map(id => [id, payload.snapshot.uses[id]])),
+    exclusions: {patterns: state.patterns, matched_roots: view.matchedRoots, removed_elements: view.removed.size, removed_observations: view.removedObservations},
+    coverage: {internal_observations: view.hidden.length, unresolved_observations: view.unresolved.length, notes: payload.snapshot.limitations.length, complete: false},
+    limitations: payload.snapshot.limitations,
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(output, null, 2)], {type: 'application/json'}));
+  const link = element('a'); link.href = url; link.download = 'overarcher-view.json'; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+$('project').textContent = payload.project;
+document.title = `${payload.project.split('/').filter(Boolean).at(-1) || 'Project'} · Overarcher`;
+$('filters').value = state.patterns.join('\n');
+for (const note of payload.snapshot.limitations) $('limitations').append(element('p', note, 'path'));
+window.addEventListener('resize', fit);
+render();
+</script>
+</body>
+</html>
