@@ -79,12 +79,12 @@ summary { cursor: pointer; }
 </style>
 <section id="prototype-review" aria-labelledby="prototype-review-title">
   <div class="review-content">
-    <h2 id="prototype-review-title">Show one component and its direct dependencies</h2>
-    <p><strong>What changed:</strong> A new dependency action keeps the component boundaries you are already browsing. This example starts at the module level.</p>
-    <p><strong>Before:</strong> Focus here opens a component&#x27;s contents and groups external relationships as surrounding context. <strong>Now:</strong> The new action keeps search and its direct dependency storage collapsed. Incoming consumer, unrelated and transitive-only telemetry disappear.</p>
+    <h2 id="prototype-review-title">Expand incoming and outgoing context independently</h2>
+    <p><strong>What changed:</strong> Focus here now separates Incoming context from Outgoing context. Open the side you want to explore, one level at a time.</p>
+    <p><strong>Before:</strong> Surrounding context grouped both directions together; the earlier demo offered a separate Direct dependencies mode. <strong>Now:</strong> Focus and expansion share one navigation flow. Incoming and outgoing context each have their own expand/collapse control.</p>
     <p><strong>Try this:</strong></p>
-    <ol><li>Select search, then choose Direct dependencies: only search and storage remain, initially collapsed.</li><li>Click search → storage: its evidence still includes Query&#x27;s Store field and method call with source locations.</li><li>Expand storage: Store appears, while telemetry stays hidden. Choose Exit dependencies to restore the starting diagram.</li></ol>
-    <p class="review-feedback"><strong>Feedback wanted:</strong> Accept this dependency-view behavior and its controls, or identify what should change. Reply in the conversation.</p>
+    <ol><li>Select search, then choose Focus here. Expect Query between collapsed Incoming context and Outgoing context nodes.</li><li>Open Outgoing context: storage appears while incoming uses stay grouped. Expand storage to see Store; telemetry stays hidden.</li><li>Open Incoming context too: consumer appears and storage is shared rather than duplicated. Collapse one context to regroup that direction&#x27;s arrows; a component still exposed by the other stays visible.</li></ol>
+    <p class="review-feedback"><strong>Feedback wanted:</strong> Accept these focus and context controls, or describe what should change about selective expansion, collapse, or shared neighbors. Reply in the conversation.</p>
     <p><a href="#graph">Go to the live diagram ↓</a></p>
   </div>
 </section>
@@ -102,7 +102,6 @@ summary { cursor: pointer; }
 <main>
   <section class="canvas" aria-label="Dependency diagram">
     <div class="canvas-head"><span id="view-summary" aria-live="polite"></span><span><button id="zoom-out" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="zoom-in" aria-label="Zoom in">+</button></span></div>
-    <div id="dependency-summary" class="actions" hidden><span id="dependency-label"></span><button id="exit-dependencies">Exit dependencies</button></div>
     <svg id="graph" aria-label="Interactive project structure"></svg>
     <div class="graph-footer"><div id="legend"></div><p class="muted">Arrow direction: user → dependency. Width: observed uses, logarithmic, scaled to this view.</p><span class="muted">Click a component to expand or collapse · click an arrow for evidence · drag to pan · scroll to zoom</span></div>
   </section>
@@ -126,7 +125,7 @@ summary { cursor: pointer; }
   </aside>
 </main>
 <div id="status" class="muted" aria-live="polite"></div>
-<script id="snapshot" type="application/json">{"initial":{"dependencies":null,"expanded":[],"kinds":null,"patterns":[],"scope":"dep_demo:lib:dep_demo"},"project":"artifacts/demos/b02/fixture","snapshot":{"elements":{"dep_demo:lib:dep_demo":{"id":"dep_demo:lib:dep_demo","kind":"crate","name":"dep_demo","parent":"package:dep_demo","source":null},"dep_demo:lib:dep_demo::consumer":{"id":"dep_demo:lib:dep_demo::consumer","kind":"module","name":"consumer","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":1}},"dep_demo:lib:dep_demo::consumer::Consumer":{"id":"dep_demo:lib:dep_demo::consumer::Consumer","kind":"struct","name":"Consumer","parent":"dep_demo:lib:dep_demo::consumer","source":{"file":"src/consumer.rs","line":1}},"dep_demo:lib:dep_demo::consumer::Consumer::query":{"id":"dep_demo:lib:dep_demo::consumer::Consumer::query","kind":"field","name":"query","parent":"dep_demo:lib:dep_demo::consumer::Consumer","source":{"file":"src/consumer.rs","line":2}},"dep_demo:lib:dep_demo::search":{"id":"dep_demo:lib:dep_demo::search","kind":"module","name":"search","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":2}},"dep_demo:lib:dep_demo::search::Query":{"id":"dep_demo:lib:dep_demo::search::Query","kind":"struct","name":"Query","parent":"dep_demo:lib:dep_demo::search","source":{"file":"src/search.rs","line":5}},"dep_demo:lib:dep_demo::search::Query::run":{"id":"dep_demo:lib:dep_demo::search::Query::run","kind":"method","name":"run","parent":"dep_demo:lib:dep_demo::search::Query","source":{"file":"src/search.rs","line":10}},"dep_demo:lib:dep_demo::search::Query::store":{"id":"dep_demo:lib:dep_demo::search::Query::store","kind":"field","name":"store","parent":"dep_demo:lib:dep_demo::search::Query","source":{"file":"src/search.rs","line":6}},"dep_demo:lib:dep_demo::storage":{"id":"dep_demo:lib:dep_demo::storage","kind":"module","name":"storage","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":3}},"dep_demo:lib:dep_demo::storage::Store":{"id":"dep_demo:lib:dep_demo::storage::Store","kind":"struct","name":"Store","parent":"dep_demo:lib:dep_demo::storage","source":{"file":"src/storage.rs","line":1}},"dep_demo:lib:dep_demo::storage::Store::fetch":{"id":"dep_demo:lib:dep_demo::storage::Store::fetch","kind":"method","name":"fetch","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":6}},"dep_demo:lib:dep_demo::storage::Store::log":{"id":"dep_demo:lib:dep_demo::storage::Store::log","kind":"field","name":"log","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":2}},"dep_demo:lib:dep_demo::telemetry":{"id":"dep_demo:lib:dep_demo::telemetry","kind":"module","name":"telemetry","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":4}},"dep_demo:lib:dep_demo::telemetry::Log":{"id":"dep_demo:lib:dep_demo::telemetry::Log","kind":"struct","name":"Log","parent":"dep_demo:lib:dep_demo::telemetry","source":{"file":"src/telemetry.rs","line":1}},"dep_demo:lib:dep_demo::unrelated":{"id":"dep_demo:lib:dep_demo::unrelated","kind":"module","name":"unrelated","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":5}},"dep_demo:lib:dep_demo::unrelated::Unused":{"id":"dep_demo:lib:dep_demo::unrelated::Unused","kind":"struct","name":"Unused","parent":"dep_demo:lib:dep_demo::unrelated","source":{"file":"src/unrelated.rs","line":1}},"package:dep_demo":{"id":"package:dep_demo","kind":"package","name":"dep_demo","parent":"workspace","source":null},"workspace":{"id":"workspace","kind":"workspace","name":"workspace","parent":null,"source":null}},"limitations":["Fields and methods are presented under their types; actual uses are aggregated by owning type, with member/source evidence. Free functions retain their own identity.","No type inference, macro expansion, cfg evaluation, external dependency analysis, or runtime call graph. Generic/trait resolution and local shadowing are unsupported.","Observes declared type paths, explicit path calls, construction, method-call and field-access syntax. Imports and visibility alone create no uses.","Public module glob re-exports use known public bindings; private/restricted glob imports and enum globs remain unresolved.","Syntax-only prototype: local name matches are candidates, not compiler-resolved facts. No purity verdict.","Workspace path dependencies and simple re-exports support syntactic matching only; Cargo declarations alone create no actual-use relationships. All discovered targets and cfg alternatives are scanned."],"uses":[{"from":"dep_demo:lib:dep_demo::consumer::Consumer","kind":"field_type","member":"dep_demo:lib:dep_demo::consumer::Consumer::query","resolution":"syntactic_candidate","source":{"file":"src/consumer.rs","line":2},"spelling":"crate::search::Query","target_member":null,"to":"dep_demo:lib:dep_demo::search::Query"},{"from":"dep_demo:lib:dep_demo::search::Query","kind":"field_type","member":"dep_demo:lib:dep_demo::search::Query::store","resolution":"syntactic_candidate","source":{"file":"src/search.rs","line":6},"spelling":"Store","target_member":null,"to":"dep_demo:lib:dep_demo::storage::Store"},{"from":"dep_demo:lib:dep_demo::search::Query","kind":"call","member":"dep_demo:lib:dep_demo::search::Query::run","resolution":"syntactic_candidate","source":{"file":"src/search.rs","line":11},"spelling":"Store::fetch","target_member":"dep_demo:lib:dep_demo::storage::Store::fetch","to":"dep_demo:lib:dep_demo::storage::Store"},{"from":"dep_demo:lib:dep_demo::storage::Store","kind":"field_type","member":"dep_demo:lib:dep_demo::storage::Store::log","resolution":"syntactic_candidate","source":{"file":"src/storage.rs","line":2},"spelling":"crate::telemetry::Log","target_member":null,"to":"dep_demo:lib:dep_demo::telemetry::Log"}]}}</script>
+<script id="snapshot" type="application/json">{"initial":{"context":{"boundary_nodes":["dep_demo:lib:dep_demo","dep_demo:lib:dep_demo::consumer","dep_demo:lib:dep_demo::search","dep_demo:lib:dep_demo::storage","dep_demo:lib:dep_demo::telemetry","dep_demo:lib:dep_demo::unrelated"],"incoming":[],"open":[],"outgoing":[],"scope":"dep_demo:lib:dep_demo"},"expanded":[],"kinds":null,"patterns":[],"scope":"dep_demo:lib:dep_demo"},"project":"artifacts/demos/b02/fixture","snapshot":{"elements":{"dep_demo:lib:dep_demo":{"id":"dep_demo:lib:dep_demo","kind":"crate","name":"dep_demo","parent":"package:dep_demo","source":null},"dep_demo:lib:dep_demo::consumer":{"id":"dep_demo:lib:dep_demo::consumer","kind":"module","name":"consumer","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":1}},"dep_demo:lib:dep_demo::consumer::Consumer":{"id":"dep_demo:lib:dep_demo::consumer::Consumer","kind":"struct","name":"Consumer","parent":"dep_demo:lib:dep_demo::consumer","source":{"file":"src/consumer.rs","line":1}},"dep_demo:lib:dep_demo::consumer::Consumer::query":{"id":"dep_demo:lib:dep_demo::consumer::Consumer::query","kind":"field","name":"query","parent":"dep_demo:lib:dep_demo::consumer::Consumer","source":{"file":"src/consumer.rs","line":2}},"dep_demo:lib:dep_demo::search":{"id":"dep_demo:lib:dep_demo::search","kind":"module","name":"search","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":2}},"dep_demo:lib:dep_demo::search::Query":{"id":"dep_demo:lib:dep_demo::search::Query","kind":"struct","name":"Query","parent":"dep_demo:lib:dep_demo::search","source":{"file":"src/search.rs","line":5}},"dep_demo:lib:dep_demo::search::Query::run":{"id":"dep_demo:lib:dep_demo::search::Query::run","kind":"method","name":"run","parent":"dep_demo:lib:dep_demo::search::Query","source":{"file":"src/search.rs","line":10}},"dep_demo:lib:dep_demo::search::Query::store":{"id":"dep_demo:lib:dep_demo::search::Query::store","kind":"field","name":"store","parent":"dep_demo:lib:dep_demo::search::Query","source":{"file":"src/search.rs","line":6}},"dep_demo:lib:dep_demo::storage":{"id":"dep_demo:lib:dep_demo::storage","kind":"module","name":"storage","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":3}},"dep_demo:lib:dep_demo::storage::Store":{"id":"dep_demo:lib:dep_demo::storage::Store","kind":"struct","name":"Store","parent":"dep_demo:lib:dep_demo::storage","source":{"file":"src/storage.rs","line":1}},"dep_demo:lib:dep_demo::storage::Store::fetch":{"id":"dep_demo:lib:dep_demo::storage::Store::fetch","kind":"method","name":"fetch","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":6}},"dep_demo:lib:dep_demo::storage::Store::log":{"id":"dep_demo:lib:dep_demo::storage::Store::log","kind":"field","name":"log","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":2}},"dep_demo:lib:dep_demo::storage::Store::notify":{"id":"dep_demo:lib:dep_demo::storage::Store::notify","kind":"method","name":"notify","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":8}},"dep_demo:lib:dep_demo::telemetry":{"id":"dep_demo:lib:dep_demo::telemetry","kind":"module","name":"telemetry","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":4}},"dep_demo:lib:dep_demo::telemetry::Log":{"id":"dep_demo:lib:dep_demo::telemetry::Log","kind":"struct","name":"Log","parent":"dep_demo:lib:dep_demo::telemetry","source":{"file":"src/telemetry.rs","line":1}},"dep_demo:lib:dep_demo::unrelated":{"id":"dep_demo:lib:dep_demo::unrelated","kind":"module","name":"unrelated","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":5}},"dep_demo:lib:dep_demo::unrelated::Unused":{"id":"dep_demo:lib:dep_demo::unrelated::Unused","kind":"struct","name":"Unused","parent":"dep_demo:lib:dep_demo::unrelated","source":{"file":"src/unrelated.rs","line":1}},"package:dep_demo":{"id":"package:dep_demo","kind":"package","name":"dep_demo","parent":"workspace","source":null},"workspace":{"id":"workspace","kind":"workspace","name":"workspace","parent":null,"source":null}},"limitations":["Fields and methods are presented under their types; actual uses are aggregated by owning type, with member/source evidence. Free functions retain their own identity.","No type inference, macro expansion, cfg evaluation, external dependency analysis, or runtime call graph. Generic/trait resolution and local shadowing are unsupported.","Observes declared type paths, explicit path calls, construction, method-call and field-access syntax. Imports and visibility alone create no uses.","Public module glob re-exports use known public bindings; private/restricted glob imports and enum globs remain unresolved.","Syntax-only prototype: local name matches are candidates, not compiler-resolved facts. No purity verdict.","Workspace path dependencies and simple re-exports support syntactic matching only; Cargo declarations alone create no actual-use relationships. All discovered targets and cfg alternatives are scanned."],"uses":[{"from":"dep_demo:lib:dep_demo::consumer::Consumer","kind":"field_type","member":"dep_demo:lib:dep_demo::consumer::Consumer::query","resolution":"syntactic_candidate","source":{"file":"src/consumer.rs","line":2},"spelling":"crate::search::Query","target_member":null,"to":"dep_demo:lib:dep_demo::search::Query"},{"from":"dep_demo:lib:dep_demo::search::Query","kind":"field_type","member":"dep_demo:lib:dep_demo::search::Query::store","resolution":"syntactic_candidate","source":{"file":"src/search.rs","line":6},"spelling":"Store","target_member":null,"to":"dep_demo:lib:dep_demo::storage::Store"},{"from":"dep_demo:lib:dep_demo::search::Query","kind":"call","member":"dep_demo:lib:dep_demo::search::Query::run","resolution":"syntactic_candidate","source":{"file":"src/search.rs","line":11},"spelling":"Store::fetch","target_member":"dep_demo:lib:dep_demo::storage::Store::fetch","to":"dep_demo:lib:dep_demo::storage::Store"},{"from":"dep_demo:lib:dep_demo::storage::Store","kind":"field_type","member":"dep_demo:lib:dep_demo::storage::Store::log","resolution":"syntactic_candidate","source":{"file":"src/storage.rs","line":2},"spelling":"crate::telemetry::Log","target_member":null,"to":"dep_demo:lib:dep_demo::telemetry::Log"},{"from":"dep_demo:lib:dep_demo::storage::Store","kind":"signature","member":"dep_demo:lib:dep_demo::storage::Store::notify","resolution":"syntactic_candidate","source":{"file":"src/storage.rs","line":8},"spelling":"crate::search::Query","target_member":null,"to":"dep_demo:lib:dep_demo::search::Query"}]}}</script>
 <script>// Prototype browser projection. Keep these rules aligned with Snapshot in model.rs.
 // Pure functions: no DOM, storage, or layout state.
 const OverarcherModel = (() => {
@@ -158,8 +157,33 @@ const OverarcherModel = (() => {
     return {snapshot, children, ancestors};
   }
 
+  function capture(model, scope, starting) {
+    const {snapshot, ancestors} = model;
+    const inside = (parent, id) => ancestors.get(id)?.includes(parent) || false;
+    const boundaryNodes = new Set((starting.context?.boundary_nodes || []).filter(id => !inside(starting.scope, id) && ![...starting.visible].some(root => inside(root, id))));
+    for (const id of starting.visible) boundaryNodes.add(id);
+    boundaryNodes.add(starting.scope); boundaryNodes.delete('workspace');
+    function boundary(endpoint) {
+      const chain = ancestors.get(endpoint) || [];
+      const displayed = chain.find(id => boundaryNodes.has(id));
+      if (displayed) return displayed;
+      return chain.find(id => inside(snapshot.elements[id]?.parent, scope)) || endpoint;
+    }
+    const incoming = new Set(), outgoing = new Set();
+    for (const use of snapshot.uses) {
+      const from = snapshot.elements[use.member] ? use.member : use.from, to = use.target_member || use.to;
+      if (!to) continue;
+      const fromInside = inside(scope, from), toInside = inside(scope, to);
+      if (fromInside === toInside) continue;
+      (fromInside ? outgoing : incoming).add(boundary(fromInside ? to : from));
+    }
+    for (const id of [...incoming, ...outgoing]) boundaryNodes.add(id);
+    return {scope, boundary_nodes: [...boundaryNodes].sort(), incoming: [...incoming].sort(), outgoing: [...outgoing].sort(), open: []};
+  }
+
   function project(model, state) {
     const {snapshot, children, ancestors} = model, elements = snapshot.elements;
+    const inside = (scope, id) => ancestors.get(id)?.includes(scope) || false;
     const matched = new Set();
     for (const element of Object.values(elements)) {
       const parts = element.id.split('::');
@@ -167,65 +191,61 @@ const OverarcherModel = (() => {
       if (element.id !== 'workspace' && state.patterns.some(p => names.some(n => wildcard(p, n)))) matched.add(element.id);
     }
     const removed = new Set([...ancestors].filter(([, chain]) => chain.some(id => matched.has(id))).map(([id]) => id));
-    const allowed = new Set();
+    const rawAllowed = new Set(), allowed = new Set();
     for (const element of Object.values(elements)) {
-      if (removed.has(element.id)) continue;
       if (state.kinds == null || ['workspace', 'package', 'crate', 'module'].includes(element.kind) || state.kinds.includes(element.kind)) {
-        for (const id of ancestors.get(element.id)) allowed.add(id);
+        for (const id of ancestors.get(element.id)) {
+          rawAllowed.add(id);
+          if (!removed.has(element.id)) allowed.add(id);
+        }
       }
     }
     const scope = (ancestors.get(state.scope) || ['workspace']).find(id => allowed.has(id));
-    const dependencies = state.dependencies || null;
-    const members = dependencies ? new Set([...ancestors].filter(([, chain]) => chain.some(id => dependencies.components.includes(id))).map(([id]) => id).filter(id => !removed.has(id))) : null;
-    const navigable = members ? new Set(members) : allowed;
-    const roots = new Set();
-    if (dependencies) {
-      for (const root of dependencies.components) {
-        if (root === '@outside') { roots.add(root); continue; }
-        if (removed.has(root)) continue;
-        for (const id of ancestors.get(root) || []) {
-          navigable.add(id);
-          if (allowed.has(id)) { roots.add(id); break; }
-        }
+    const initialVisible = new Set((children.get(scope) || []).filter(id => rawAllowed.has(id)));
+    for (const id of state.expanded) {
+      const chain = ancestors.get(id) || [];
+      if (!rawAllowed.has(id) || !chain.includes(scope)) continue;
+      for (const ancestor of chain.slice(0, chain.indexOf(scope))) for (const child of children.get(ancestor) || []) if (rawAllowed.has(child)) initialVisible.add(child);
+    }
+    const context = state.context?.scope === scope ? state.context : capture(model, scope, {scope, visible: initialVisible, context: state.context});
+    const external = new Set(context.open.flatMap(side => context[side]));
+    const members = new Set([...ancestors].filter(([id, chain]) => !removed.has(id) && (chain.includes(scope) || chain.some(id => external.has(id)))).map(([id]) => id));
+    const navigable = new Set(members), externalRoots = new Set();
+    for (const root of external) {
+      if (removed.has(root)) continue;
+      for (const id of ancestors.get(root) || []) {
+        if (id === scope) break;
+        navigable.add(id);
+        if (allowed.has(id)) { externalRoots.add(id); break; }
       }
-    } else for (const id of children.get(scope) || []) if (allowed.has(id)) roots.add(id);
-    const activeChildren = id => (children.get(id) || []).filter(child => allowed.has(child) && navigable.has(child) && (!dependencies || !roots.has(child)));
+    }
+    const activeChildren = id => (children.get(id) || []).filter(child => child !== scope && allowed.has(child) && navigable.has(child) && !externalRoots.has(child));
     const expanded = new Set();
     for (const id of state.expanded) {
       const chain = ancestors.get(id) || [];
-      const boundary = dependencies ? chain.findIndex(id => roots.has(id)) : chain.indexOf(scope);
+      const own = chain.indexOf(scope), boundary = own >= 0 ? own : chain.findIndex(id => externalRoots.has(id));
       if (!allowed.has(id) || !navigable.has(id) || boundary < 0 || !(children.get(id) || []).length) continue;
-      for (const ancestor of chain.slice(0, boundary + (dependencies ? 1 : 0))) if (activeChildren(ancestor).length) expanded.add(ancestor);
+      for (const ancestor of chain.slice(0, boundary + (own < 0 ? 1 : 0))) if (activeChildren(ancestor).length) expanded.add(ancestor);
     }
-    const visible = new Set([...roots].filter(id => !id.startsWith('@')));
+    const roots = new Set([...activeChildren(scope), ...externalRoots]), visible = new Set(roots);
     for (const id of expanded) for (const child of activeChildren(id)) visible.add(child);
-    const buckets = new Map();
-    function bucket(id) {
-      if (!dependencies && id === scope) return '@self';
-      if (!buckets.has(id)) {
-        const ancestor = (ancestors.get(id) || []).find(a => visible.has(a) || (!dependencies && a === scope));
-        buckets.set(id, !dependencies && ancestor === scope ? '@self' : ancestor || '@outside');
-      }
-      return buckets.get(id);
-    }
+    const bucket = id => {
+      const ancestor = (ancestors.get(id) || []).find(id => id === scope || visible.has(id));
+      return ancestor === scope ? '@self' : ancestor;
+    };
+    const outsideBucket = id => (ancestors.get(id) || []).find(id => id !== scope && visible.has(id));
     const links = new Map(), hidden = [], unresolved = [];
     let removedObservations = 0;
     snapshot.uses.forEach((use, evidence) => {
-      if ([use.from, use.to, use.member, use.target_member].some(id => removed.has(id))) {
-        removedObservations++;
-        return;
-      }
-      const fromId = elements[use.member] ? use.member : use.from;
-      if (dependencies && !members.has(fromId)) return;
-      const from = bucket(fromId);
-      const target = use.target_member || use.to;
-      let to = target ? bucket(target) : null;
-      if (dependencies && target && !members.has(target)) {
-        if (dependencies.components.includes('@outside') && ancestors.get(fromId)?.includes(dependencies.selected) && !ancestors.get(target)?.includes(dependencies.starting_scope)) to = '@outside';
-        else return;
-      }
-      if (from === '@outside' && (!to || to === '@outside')) return;
-      if (!to) { unresolved.push(evidence); return; }
+      if ([use.from, use.to, use.member, use.target_member].some(id => removed.has(id))) { removedObservations++; return; }
+      const source = elements[use.member] ? use.member : use.from, target = use.target_member || use.to;
+      const fromInside = inside(scope, source), toInside = target && inside(scope, target);
+      if (!fromInside && !toInside && !members.has(source)) return;
+      const from = fromInside ? bucket(source) : toInside && !context.open.includes('incoming') ? '@incoming' : outsideBucket(source) || (toInside ? '@incoming' : null);
+      if (!from) return;
+      if (!target) { unresolved.push(evidence); return; }
+      const to = toInside ? bucket(target) : fromInside && !context.open.includes('outgoing') ? '@outgoing' : outsideBucket(target) || (fromInside ? '@outgoing' : null);
+      if (!to || (!fromInside && !toInside && !members.has(target))) return;
       if (from === to && from !== '@self' && !expanded.has(from)) { hidden.push(evidence); return; }
       const key = JSON.stringify([from, to, use.kind]);
       if (!links.has(key)) links.set(key, {from, to, kind: use.kind, evidence: []});
@@ -236,27 +256,18 @@ const OverarcherModel = (() => {
       const key = JSON.stringify([link.from, link.to]);
       if (!pairs.has(key)) pairs.set(key, {key, from: link.from, to: link.to, evidence: [], kinds: {}});
       const pair = pairs.get(key);
-      pair.evidence.push(...link.evidence);
-      pair.kinds[link.kind] = link.evidence.length;
+      pair.evidence.push(...link.evidence); pair.kinds[link.kind] = link.evidence.length;
     }
+    for (const side of ['incoming', 'outgoing']) if (context[side].some(id => elements[id] && !removed.has(id))) roots.add(`@${side}`);
+    if ([...links.values()].some(link => link.from === '@self' || link.to === '@self')) roots.add('@self');
     const matchedRoots = [...matched].filter(id => !ancestors.get(id).slice(1).some(parent => matched.has(parent))).sort();
-    return {scope, expanded, visible, roots: [...roots].sort(), dependencies, removed, allowed, matchedRoots, activeChildren, links: [...links.values()], pairs: [...pairs.values()], hidden, unresolved, removedObservations};
+    return {scope, context, roots: [...roots].sort(), expanded, visible, removed, allowed, matchedRoots, activeChildren, links: [...links.values()], pairs: [...pairs.values()], hidden, unresolved, removedObservations};
   }
 
-  // Capture the displayed boundaries before collapsing anything. Subsequent
-  // projections use these component IDs; they never follow dependencies again.
-  function captureDependencies(model, state, selected) {
-    const view = project(model, state), {snapshot, ancestors} = model;
-    if (!snapshot.elements[selected] || (!view.visible.has(selected) && selected !== view.scope)) throw new Error('Choose a component displayed in the current view.');
-    const components = new Set([selected]);
-    for (const use of snapshot.uses) {
-      if ([use.from, use.to, use.member, use.target_member].some(id => view.removed.has(id))) continue;
-      const from = snapshot.elements[use.member] ? use.member : use.from, to = use.target_member || use.to;
-      if (!to || !ancestors.get(from)?.includes(selected) || ancestors.get(to)?.includes(selected)) continue;
-      const boundary = (ancestors.get(to) || []).find(id => view.visible.has(id) || id === view.scope);
-      components.add(boundary || '@outside');
-    }
-    return {selected, components: [...components].sort(), starting_scope: view.scope, starting_expanded: [...view.expanded].sort()};
+  function captureContext(model, state, scope) {
+    // Filters remain reversible: preserve dormant external boundaries from the
+    // full snapshot, while project removes their boxes and observations.
+    return capture(model, scope, project(model, {...state, patterns: []}));
   }
 
   function scale(pairs) {
@@ -265,16 +276,16 @@ const OverarcherModel = (() => {
     const median = counts.length ? (counts[Math.floor((counts.length - 1) / 2)] + counts[Math.floor(counts.length / 2)]) / 2 : 0;
     return {min, median, max, width: count => min === max ? 3 : 1.5 + 4.5 * (Math.log(count) - Math.log(min)) / (Math.log(max) - Math.log(min))};
   }
-  return {wildcard, index, project, captureDependencies, scale};
+  return {wildcard, index, project, captureContext, scale};
 })();
 </script>
 <script>// Interactive snapshot prototype; source extraction stays in Rust.
 const payload = JSON.parse(document.getElementById('snapshot').textContent);
 const model = OverarcherModel.index(payload.snapshot), elements = payload.snapshot.elements;
-const initialState = () => ({scope: payload.initial.scope, expanded: new Set(payload.initial.expanded), patterns: [...payload.initial.patterns], kinds: payload.initial.kinds == null ? null : [...payload.initial.kinds], dependencies: payload.initial.dependencies ? structuredClone(payload.initial.dependencies) : null});
+const initialState = () => ({scope: payload.initial.scope, expanded: new Set(payload.initial.expanded), patterns: [...payload.initial.patterns], kinds: payload.initial.kinds == null ? null : [...payload.initial.kinds], context: payload.initial.context ? structuredClone(payload.initial.context) : null});
 let state = initialState(), view, selection = null, camera, bounds;
 const $ = id => document.getElementById(id);
-const name = id => id === '@outside' ? 'Surrounding context' : id === '@self' ? 'This component' : elements[id]?.name || id;
+const name = id => id === '@incoming' ? 'Incoming context' : id === '@outgoing' ? 'Outgoing context' : id === '@self' ? 'This component' : elements[id]?.name || id;
 const count = n => n.toLocaleString();
 
 function element(tag, text, className) {
@@ -365,7 +376,6 @@ function layout() {
     return {boxes, width, height: Math.max(0, y - 72)};
   }
   const ids = [...view.roots];
-  for (const special of ['@self', '@outside']) if (!ids.includes(special) && view.pairs.some(p => p.from === special || p.to === special)) ids.push(special);
   const root = siblings(ids);
   function place(group, x, y, depth) {
     for (const box of group.boxes.values()) {
@@ -455,23 +465,28 @@ function draw() {
     accessibleClick(group, () => { selection = {edge: pair.key}; inspect(); highlight(); }); graph.append(group);
   }
   for (const box of arranged.positions.values()) {
-    const expandable = view.activeChildren(box.id).length > 0;
-    const label = `${name(box.id)}${expandable ? (box.inside ? ', collapse' : ', expand') : ', inspect'}`;
+    const contextSide = box.id === '@incoming' ? 'incoming' : box.id === '@outgoing' ? 'outgoing' : null;
+    const expandable = Boolean(contextSide) || view.activeChildren(box.id).length > 0;
+    const opened = contextSide ? state.context.open.includes(contextSide) : box.inside;
+    const label = `${name(box.id)}${expandable ? (opened ? ', collapse' : ', expand') : ', inspect'}`;
     const group = svg('g', {class: `node${box.inside ? ' group' : ''}`, 'data-node': box.id, 'aria-label': label, transform: `translate(${box.x},${box.y})`});
-    if (expandable) group.setAttribute('aria-expanded', Boolean(box.inside));
+    if (expandable) group.setAttribute('aria-expanded', Boolean(opened));
     group.append(svg('rect', {width: box.width, height: box.inside ? 46 : box.height, rx: 7}));
     group.append(svg('text', {x: 13, y: 18, class: 'kind'}, (elements[box.id]?.kind || 'context').replaceAll('_', ' ').toUpperCase()));
     const maxChars = Math.floor((box.width - 50) / 8.5), title = name(box.id);
     group.append(svg('text', {x: 13, y: 37, class: 'name'}, title.length > maxChars ? title.slice(0, maxChars - 1) + '…' : title));
-    if (expandable) group.append(svg('text', {x: box.width - 24, y: 31}, box.inside ? '−' : '+'));
-    if (!box.inside) group.append(svg('text', {x: 13, y: 59, class: 'kind'}, expandable ? `${view.activeChildren(box.id).length} components · click to open` : 'Click to inspect'));
+    if (expandable) group.append(svg('text', {x: box.width - 24, y: 31}, opened ? '−' : '+'));
+    if (!box.inside) group.append(svg('text', {x: 13, y: 59, class: 'kind'}, contextSide ? (opened ? 'Click to collapse context' : 'Click to reveal direct neighbors') : expandable ? `${view.activeChildren(box.id).length} components · click to open` : 'Click to inspect'));
     group.append(svg('title', {}, elements[box.id]?.id || title));
     accessibleClick(group, () => {
       selection = {node: box.id};
-      if (expandable) {
+      if (contextSide) {
+        state.context.open = opened ? state.context.open.filter(side => side !== contextSide) : [...state.context.open, contextSide].sort();
+        render(`${name(box.id)} ${opened ? 'collapsed' : 'expanded'}.`);
+      } else if (expandable) {
         if (view.expanded.has(box.id)) for (const id of [...state.expanded]) {
           const chain = model.ancestors.get(id) || [], at = chain.indexOf(box.id);
-          if (at >= 0 && (!state.dependencies || !chain.slice(0, at).some(id => view.roots.includes(id)))) state.expanded.delete(id);
+          if (at >= 0 && !chain.slice(0, at).some(id => view.roots.includes(id))) state.expanded.delete(id);
         } else state.expanded.add(box.id);
         render(`${name(box.id)} ${box.inside ? 'collapsed' : 'expanded'}.`);
       } else { inspect(); highlight(); }
@@ -495,7 +510,7 @@ function highlight() {
   for (const edge of $('graph').querySelectorAll('.relationship')) edge.classList.toggle('selected', edge.dataset.edge === selection?.edge);
 }
 function focus(id) {
-  state.dependencies = null; state.scope = id; selection = null; render(`Focused on ${name(id)}.`);
+  state.context = OverarcherModel.captureContext(model, state, id); state.scope = id; selection = null; render(`Focused on ${name(id)}.`);
 }
 function evidenceList(container, ids) {
   const limit = 50;
@@ -518,7 +533,7 @@ function inspect() {
     evidenceList(panel, view.unresolved);
   } else if (selection?.node?.startsWith('@')) {
     const id = selection.node;
-    panel.append(element('h2', name(id)), element('p', id === '@outside' ? 'Uses crossing the focused component’s boundary.' : 'Uses owned directly by the focused component.'));
+    panel.append(element('h2', name(id)), element('p', id === '@incoming' ? 'External components that use this focused component. Click this context node to reveal or regroup them.' : id === '@outgoing' ? 'External components used by this focused component. Click this context node to reveal or regroup them.' : 'Uses owned directly by the focused component.'));
     for (const link of view.pairs.filter(p => p.from === id || p.to === id)) {
       panel.append(button(`${name(link.from)} → ${name(link.to)} · ${count(link.evidence.length)}`, () => { selection = {edge: link.key}; inspect(); highlight(); }, 'result'));
     }
@@ -528,10 +543,6 @@ function inspect() {
     if (node.source) panel.append(element('p', `${node.source.file}:${node.source.line}`, 'path'));
     const actions = element('div', undefined, 'actions');
     actions.append(button('Focus here', () => focus(node.id), 'primary'));
-    if (!state.dependencies && view.visible.has(node.id)) actions.append(button('Direct dependencies', () => {
-      state.dependencies = OverarcherModel.captureDependencies(model, state, node.id); state.expanded.clear(); selection = {node: node.id};
-      render(`Showing ${node.name} and its direct outgoing dependencies.`);
-    }));
     actions.append(button('Hide', () => {
       state.patterns.push(node.id); $('filters').value = state.patterns.join('\n'); selection = null; render(`${node.name} hidden.`);
     })); panel.append(actions);
@@ -549,7 +560,8 @@ function search() {
   const matches = Object.values(elements).filter(n => view.allowed.has(n.id) && n.id.toLowerCase().includes(query));
   for (const node of matches.slice(0, 15)) {
     const result = button(node.name, () => {
-      state.dependencies = null; state.scope = node.parent || 'workspace'; selection = {node: node.id};
+      const parent = node.parent || 'workspace';
+      state.context = OverarcherModel.captureContext(model, state, parent); state.scope = parent; selection = {node: node.id};
       $('search').value = ''; render(`Located ${node.name}.`);
     }, 'result');
     result.append(element('small', node.id)); results.append(result);
@@ -562,7 +574,7 @@ function render(message = '') {
   const restoreNavigation = focused?.closest('#breadcrumbs, #inspector');
   view = OverarcherModel.project(model, state);
   if (view.scope !== state.scope) message = 'The focused component was hidden; showing its nearest visible parent.';
-  state.scope = view.scope; state.expanded = new Set(view.expanded);
+  state.scope = view.scope; state.expanded = new Set(view.expanded); state.context = view.context;
   $('breadcrumbs').replaceChildren();
   const chain = [...(model.ancestors.get(view.scope) || [])].reverse();
   for (const id of chain) {
@@ -571,8 +583,6 @@ function render(message = '') {
     if (id === view.scope) crumb.setAttribute('aria-current', 'location');
     $('breadcrumbs').append(crumb);
   }
-  $('dependency-summary').hidden = !state.dependencies;
-  $('dependency-label').textContent = state.dependencies ? `Direct dependencies of ${name(state.dependencies.selected)} · Expansion keeps the same dependencies.` : '';
   $('view-summary').textContent = `${view.visible.size} components · ${view.pairs.length} relationships · ${view.expanded.size} expanded`;
   $('filter-summary').textContent = `${count(view.removed.size)} elements and ${count(view.removedObservations)} observations hidden.`;
   for (const input of $('kinds').querySelectorAll('input')) input.checked = state.kinds == null || state.kinds.includes(input.value);
@@ -623,13 +633,7 @@ $('graph').onpointermove = event => {
 window.addEventListener('pointerup', () => { drag = null; });
 window.addEventListener('pointercancel', () => { drag = null; });
 $('fit').onclick = fit; $('zoom-in').onclick = () => zoom(.8); $('zoom-out').onclick = () => zoom(1.25);
-$('exit-dependencies').onclick = () => {
-  const captured = state.dependencies;
-  if (!captured) return;
-  state.scope = captured.starting_scope; state.expanded = new Set(captured.starting_expanded); state.dependencies = null; selection = null;
-  render('Returned to the starting component view.');
-};
-$('collapse').onclick = () => { state.expanded.clear(); render('All components collapsed.'); };
+$('collapse').onclick = () => { state.expanded.clear(); state.context.open = []; render('All components and contexts collapsed.'); };
 $('reset').onclick = () => { state = initialState(); selection = null; $('filters').value = state.patterns.join('\n'); $('search').value = ''; render('Initial view restored.'); };
 let filterTimer;
 $('filters').oninput = () => {
@@ -648,7 +652,7 @@ $('export').onclick = () => {
     coverage: {internal_observations: view.hidden.length, unresolved_observations: view.unresolved.length, notes: payload.snapshot.limitations.length, complete: false},
     limitations: payload.snapshot.limitations,
   };
-  if (state.dependencies) { output.dependencies = state.dependencies; output.roots = view.roots; }
+  output.context = view.context; output.roots = view.roots;
   if (state.kinds != null) output.kinds = [...state.kinds].sort();
   const url = URL.createObjectURL(new Blob([JSON.stringify(output, null, 2)], {type: 'application/json'}));
   const link = element('a'); link.href = url; link.download = 'overarcher-view.json'; link.click();
