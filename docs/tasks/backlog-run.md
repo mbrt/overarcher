@@ -78,3 +78,7 @@ B04c committed `c3180805d4ac530cab12fdd6170311207efdfa05`; `b03_conformance` ind
 The remaining feature answers are B01 kind filtering (`7e7b666`, guide/demo under `/tmp/overarcher-b01` and `/tmp/overarcher-b01-artifacts`) and B09a literal module paths (`03b0aa4`, guide/demo under `/tmp/overarcher-b09a` and `/tmp/overarcher-b09a-demo`). Approval of either permits its prepared branch to integrate after checking any newer main changes; then clean up and schedule newly ready work. B02 follows B01's shared projection/UI baseline and the already recorded outgoing-only decision.
 
 Q01/Q03/Q04/Q05/Q06/Q07/Q09/Q12 await actual user choices; Q06 needs both execution and incomplete-result answers. Their exact questions and artifacts are linked from canonical TODO. Record each received answer in docs/design.md on its question/item branch, revise affected requirements, and obtain required review/integration/cleanup before treating its prerequisite as done. Q02/Q08 wait on workflow context. Defaults, elapsed time and technical reviews do not settle these choices.
+
+## Routing completion
+
+Independent review passed `c318080`; routing implementation integrated `630787f` with mechanically unchanged reviewed files, and integration-check route equality passed. Cleanup records integrated `c6e11ba`; clean worktree `/tmp/overarcher-b04c` was removed after checking durable ancestry, processes and artifacts. The permanent [routing report](../research/edge-routing.md), raw timings and regression/comparison tools remain.
