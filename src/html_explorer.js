@@ -107,12 +107,28 @@ function layout() {
   return {positions, width: root.width + 80, height: root.height + 80};
 }
 
-function edgePath(from, to, pair, route) {
-  const outgoing = view.pairs.filter(p => p.from === pair.from);
-  const incoming = view.pairs.filter(p => p.to === pair.to);
-  const sourceSlot = (outgoing.indexOf(pair) + 1) / (outgoing.length + 1);
-  const targetSlot = (incoming.indexOf(pair) + 1) / (incoming.length + 1);
-  const reciprocal = view.pairs.some(p => p.from === pair.to && p.to === pair.from);
+// Compute endpoint slots in pair order once per draw. Keep this index local to
+// that draw: projection replaces pairs when selection or filters change.
+function indexEdgeRoutes(pairs) {
+  const outgoing = new Map(), incoming = new Map(), destinations = new Map(), routes = new Map();
+  for (const pair of pairs) {
+    outgoing.set(pair.from, (outgoing.get(pair.from) || 0) + 1);
+    incoming.set(pair.to, (incoming.get(pair.to) || 0) + 1);
+    if (!destinations.has(pair.from)) destinations.set(pair.from, new Set());
+    destinations.get(pair.from).add(pair.to);
+    // Match indexOf's first occurrence even if the same pair object is repeated.
+    if (!routes.has(pair)) routes.set(pair, {sourceIndex: outgoing.get(pair.from), targetIndex: incoming.get(pair.to)});
+  }
+  for (const [pair, indices] of routes) routes.set(pair, {
+    sourceSlot: indices.sourceIndex / (outgoing.get(pair.from) + 1),
+    targetSlot: indices.targetIndex / (incoming.get(pair.to) + 1),
+    reciprocal: destinations.get(pair.to)?.has(pair.from) || false,
+  });
+  return routes;
+}
+
+function edgePath(from, to, pair, route, slots) {
+  const {sourceSlot, targetSlot, reciprocal} = slots;
   const separation = reciprocal ? (pair.from < pair.to ? 8 : -8) : 0;
   const sy = from.y + (from.inside ? 26 : 16 + (from.height - 32) * sourceSlot) + separation;
   const ty = to.y + (to.inside ? 26 : 16 + (to.height - 32) * targetSlot) + separation;
@@ -158,11 +174,12 @@ function draw() {
   for (const box of arranged.positions.values()) if (box.inside) {
     graph.append(svg('rect', {x: box.x, y: box.y, width: box.width, height: box.height, rx: 10, fill: box.depth % 2 ? '#edf3ef' : '#f5f8f6', stroke: '#b7c9c0'}));
   }
+  const routes = indexEdgeRoutes(view.pairs);
   for (const [route, pair] of view.pairs.entries()) {
     const from = arranged.positions.get(pair.from), to = arranged.positions.get(pair.to);
     if (!from || !to) continue;
     const group = svg('g', {class: 'relationship', 'data-edge': pair.key, 'aria-label': `${name(pair.from)} uses ${name(pair.to)}, ${pair.evidence.length} observations`});
-    const d = edgePath(from, to, pair, route);
+    const d = edgePath(from, to, pair, route, routes.get(pair));
     group.append(svg('path', {d, class: 'edge', 'stroke-width': scale.width(pair.evidence.length), 'marker-end': 'url(#arrow)'}), svg('path', {d, class: 'edge-hit'}));
     group.append(svg('title', {}, `${name(pair.from)} → ${name(pair.to)} · ${pair.evidence.length} uses`));
     accessibleClick(group, () => { selection = {edge: pair.key}; inspect(); highlight(); }); graph.append(group);
