@@ -18,7 +18,7 @@ This is the revised candidate on `backlog/b02-direct-dependencies`, based on int
 
 ## Regenerate
 
-After source integration, regenerate from the main project checkout. The retained feature branch is `backlog/b02-direct-dependencies`. The fixture has no dependencies or build scripts. Overarcher needs its normal dependency cache for an offline build.
+Source integrated into main at `0b8391e`; the checked item worktree was removed. Regenerate from the main project checkout. The retained feature branch is `backlog/b02-direct-dependencies`. The fixture has no dependencies or build scripts. Overarcher needs its normal dependency cache for an offline build.
 
 ```sh
 cd /home/mbrt/priv/overarcher
