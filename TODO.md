@@ -22,7 +22,7 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## Open questions
 
-- [ ] **Q13 — Dependency component boundaries** — `active (integration)`, owner `coordinator`, worktree `/tmp/overarcher-q13`, branch `backlog/q13-dependency-boundaries`, base `a286cc3`. User chose “keep current component boundaries”. [Decision](docs/design.md#direct-dependency-component-boundaries-2026-09-07). Unblocks B02 after reviewed decision integration and cleanup. [Record](docs/tasks/q13.md).
+- [ ] **Q13 — Dependency component boundaries** — `active (cleanup)`, owner `coordinator`, worktree `/tmp/overarcher-q13`, branch `backlog/q13-dependency-boundaries`, base `a286cc3`. User chose “keep current component boundaries”. [Decision](docs/design.md#direct-dependency-component-boundaries-2026-09-07). Unblocks B02 after reviewed decision integration and cleanup. [Record](docs/tasks/q13.md).
 
 - [ ] **Q01 — Large-diagram navigation** — `waiting-human (decision)` (B04a done). Make focus primary for large components while retaining explicit expansion, or keep expansion primary and improve layout/camera stability? Recommended: focused navigation prototype. [Measured comparison](docs/research/html-performance.md#bottlenecks-and-follow-up-choices).
 - [ ] **Q02 — Snapshot or watch mode** — `blocked (Q09)`. Keep generated snapshots or refresh analysis locally as files change? Decide in context of the next leading workflow.
