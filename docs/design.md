@@ -154,9 +154,11 @@ Important decisions require human feedback across all ticket types, including in
 
 Closing an item includes removing its worktree after preserving its work, review evidence, and useful artifacts. Sweep for leftover worktrees at run boundaries and between work batches. Active work and pending reviews retain their worktrees; old or orphaned worktrees require inspection before removal. The skill defines the cleanup and recovery procedure.
 
+Tickets and their dedicated briefs are temporary development aids. Delete completed tickets once no other ticket references them; retain referenced completed tickets until those references disappear. Preserve enduring decisions, rationale, and reusable artifacts in project documentation, while Git history keeps the development record. Cleanup removes obsolete TODO entries and task files and repairs permanent-document links, rather than maintaining a permanent ticket archive.
+
 After implementation and checks, a separate sub-agent conducts adversarial review. Implement or reject each finding with evidence and return the result to the reviewer until material findings are resolved. New features then require human acceptance, supported by a focused show-me artifact and an exercised project demo. Human feedback blocks only dependent work. Record actual acceptance before marking the feature done; routine implementation decisions remain autonomous.
 
-These requirements come from the user's development-workflow discussion. The skill defines the operational statuses and completion conditions; [DEV-001](tasks/DEV-001-development-workflow.md) contains the setup and guided walkthrough.
+These requirements come from the user's development-workflow discussion. The skill defines the operational statuses, completion conditions, and cleanup procedures.
 
 ## Next discussion
 

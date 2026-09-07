@@ -16,6 +16,7 @@ The user requested TODO-driven work, linked Markdown details, explicit readiness
 - Human review uses focused artifacts and an exercised demo, while independent work continues.
 - Any important decision or tradeoff requires a pointed human question and pauses the ticket, regardless of whether it introduces a feature. Record the answer before resuming; important choices raised during review or integration use the same gate.
 - Closing an item removes its worktree after preserving its work and review artifacts; periodic sweeps also clean up leftovers while protecting active work and pending reviews.
+- Completed tickets without references from other tickets are deleted, including their TODO entries and dedicated notes. Lasting decisions and reusable artifacts live in project documentation; the development record remains in Git history.
 
 ## Implementation and verification
 
@@ -58,6 +59,8 @@ Walk through these four scenarios against the skill:
 
 Closure check: commit the candidate and review fixes on the item's branch. After all required reviews pass, verify the combined result and merge automatically, record the integration revision, preserve the review evidence and useful artifacts, and remove the item worktree. Commit and merge the factual closure records using a temporary coordination branch/worktree, then remove that temporary worktree; this bookkeeping does not create another ticket or require another feature review. Periodic sweeps remove leftovers from closed tickets, while pending reviews and unpreserved work stay available with their retention reason recorded.
 
+Ticket cleanup check: if ticket B mentions completed ticket A, keep A. Once B is completed and unreferenced, delete B and recheck A. Delete A once nothing else mentions it. Preserve their lasting decisions in project documentation and their closure evidence in Git history. A ticket awaiting human review never qualifies for this cleanup. This walkthrough itself is temporary and will be deleted with DEV-001 when the ticket is completed and unreferenced.
+
 Expected decision: these scenarios preserve autonomy while retaining human control over feature acceptance. Reply `accept DEV-001` or name the rule or scenario to change. This new coordination capability is awaiting the same guided human acceptance it establishes for new features.
 
 ## Review dispositions
@@ -72,6 +75,7 @@ Expected decision: these scenarios preserve autonomy while retaining human contr
 - Follow-up requirement: commit work autonomously on separate branches and merge after successful review. The amendment defines successful review, automatic commits and merges, verification of the combined result, and preservation of unrelated changes.
 - Candidate `eecfbb9` received independent review. **Implement:** final closure records needed a commit path after deleting the item worktree. A temporary coordination branch/worktree now carries factual closure records, which are checked against the actual outcome, merged autonomously, and cleaned up without creating another ticket or feature-review cycle. Review-result-only commits likewise record evidence without reopening the implementation. The reviewer verified `4d5bbc3`: resolved, with no remaining material findings. Follow-up commits only record this verdict and the human-review handoff.
 - Follow-up requirement: important decisions and tradeoffs require pointed human questions and pausing the ticket across all work types. The amendment adds decision tracking, preservation while paused, resumption after a recorded answer, and a merge condition independent of feature acceptance. The independent reviewer verified candidate `99a4e49`: no material findings. The subsequent commit records this verdict and the human-review handoff only.
+- Follow-up requirement: delete completed tickets not mentioned by another ticket. The amendment adds reference checks, cascading cleanup, preservation of enduring knowledge and committed closure evidence, and deletion through the coordination branch. The initial sweep removes four unreferenced completed TODO entries; their lasting information is already in the design document and they have no dedicated task files. Their identities are recorded in the deletion commit, keeping this brief from introducing new references to them. The permanent design document's backlink to this temporary DEV-001 brief is removed. Independent review is pending.
 
 ## Handoff
 

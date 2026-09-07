@@ -19,7 +19,7 @@ Keep implementation items and design questions separate. Give each item a stable
 | `blocked` | Name prerequisite IDs or an external condition and what will unblock the item. |
 | `done` | Implemented and committed on its item branch, required human decisions recorded, required reviews passed, merged into the designated integration branch and checked, and its item worktree removed; new features also have recorded human acceptance. A design question instead needs a recorded answer and decision link, with any file changes committed, reviewed, merged, and its item worktree removed. |
 
-Use checked TODO boxes only for `done`. Update status as it changes, rather than creating a second status list in task notes. The coordinator owns the canonical TODO; workers report status changes and edit only their assigned task documents and implementation files.
+Use checked TODO boxes only for `done`. Retain completed tickets only while another ticket references them; apply ticket cleanup below. Update status as it changes, rather than creating a second status list in task notes. The coordinator owns the canonical TODO; workers report status changes and edit only their assigned task documents and implementation files.
 
 A research task or runnable experiment can be ready while the eventual implementation awaits a design decision. Split these outcomes so unknowns do not block evidence gathering. Record newly discovered tasks and questions; ready status requires that they fit the authorized scope. Dependencies normally require `done`; using a provisional result requires an explicit recorded agreement from the human.
 
@@ -65,7 +65,7 @@ Every new feature requires human review after implementation, checks, and advers
 
 Use the available `show-me` skill for each human review or design-feedback request. Prepare the smallest artifact that makes the decision concrete. For features, also provide a focused runnable demo in the actual project, following its prototype conventions. If the skill is unavailable, record that limitation and produce an equivalent focused diagram and demo; the human acceptance requirement still applies.
 
-Keep a durable review guide linked from the TODO item. Include:
+Keep a review guide linked from the TODO item for as long as the ticket is retained. Include:
 
 - What changed for the user and the specific acceptance decision.
 - A ready-to-open artifact or exact worktree-aware demo command, using prepared data where possible.
@@ -89,7 +89,7 @@ Inspect the integration checkout immediately before merging and preserve unrelat
 
 Mark an implementation item `done` only after its completion conditions hold. Record resolved design answers in the project's design document and link from the question. Reevaluate dependent items and schedule newly ready work.
 
-Before ending a run, leave TODO statuses accurate and the linked notes sufficient to resume: branch/worktree, candidate and base revisions, verification, review dispositions, artifacts, human decisions, and next action. Summarize pending human requests together. End when no ready or actionable active work remains, or the user-set limit is reached; these instructions govern an active run and do not schedule a later one.
+Before ending a run, leave TODO statuses accurate and unfinished items' linked notes sufficient to resume: branch/worktree, candidate and base revisions, verification, review dispositions, artifacts, human decisions, and next action. Summarize pending human requests together. End when no ready or actionable active work remains, or the user-set limit is reached; these instructions govern an active run and do not schedule a later one.
 
 ## Worktree cleanup
 
@@ -102,3 +102,13 @@ At run start/resumption, between work batches, and before ending the run, inspec
 Before removal, confirm no agent, review, required demo server, or other process still uses the worktree. Preserve any uncommitted changes and needed untracked or ignored artifacts; stop only processes owned by that item after they are no longer needed. Run `git worktree remove <path>` from outside the target worktree. Keep the integration checkout and worktrees still needed for ongoing implementation or pending review. Leave locked or unpreserved worktrees in place with a recorded reason, and do not use forced removal to bypass these checks. Branch deletion is separate from worktree removal; retain refs needed to preserve work.
 
 Inspect stale registrations with `git worktree prune --dry-run` and prune confirmed stale metadata after verifying ownership and preservation. Pruning metadata does not delete a live worktree directory and does not replace `git worktree remove`.
+
+## Ticket cleanup
+
+Tickets are temporary development aids. After closure and at the periodic worktree-cleanup checkpoints, delete completed tickets that no other retained ticket mentions. Remove their TODO entries, dedicated task briefs, and disposable review/demo files owned only by those tickets. Keep unfinished tickets, including ones waiting for human input. A completed ticket remains while any other ticket references it, whether that other ticket is open or completed.
+
+Check the canonical queue and the current briefs of all retained tickets, including newer task notes held by active workers. Count incoming dependencies, links to the ticket or its brief, and explicit prose mentions of its ID or title. Its own entry and notes, stale TODO copies in old worktrees, and Git history are not other tickets. Shared subject matter alone is not a ticket reference. Recheck the remaining tickets after deletion: removing one completed ticket may make another unreferenced. Mutually referencing completed tickets remain while those references exist; do not remove meaningful references just to make a ticket eligible.
+
+Before deletion, preserve lasting decisions, rationale, and reusable documentation or demos in the appropriate project documents or assets. Keep code and tests. Update permanent-document links to point to that enduring material rather than the disposable ticket. Check remaining links and preserve shared artifacts. Ensure final review/acceptance, merge, and cleanup evidence is committed in Git history before removing the current ticket files; use a closure commit before a deletion commit if needed. No permanent ticket archive or tombstone is required.
+
+Commit and merge ticket removals through the coordination-branch bookkeeping procedure. The cleanup checks verify eligibility, preserved knowledge, and valid references; factual cleanup alone does not create a new ticket or require another feature review. A substantive decision about what information to preserve follows the important-decision rule.
