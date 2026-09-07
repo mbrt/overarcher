@@ -209,3 +209,5 @@ A component connected in both directions retains its real identity and must not 
 The answer authorizes implementation of this interaction, not acceptance of the old dependency-view candidate or the upcoming revision. A refreshed runnable demo, appropriate checks, independent review, and human feature acceptance remain required.
 
 The user subsequently said the revised interaction “looks good” and requested that context boxes look different from regular components. The presentation refinement distinguishes synthetic context boxes with pale blue fills, dashed outlines and rounder corners while code components remain solid green. This visual choice changes no identity, evidence or navigation semantics; the refreshed demo makes the requested distinction reviewable.
+
+The user approved the refreshed demo on 2026-09-07 (“approved”), accepting the implemented independent incoming/outgoing contexts and their distinct appearance in reviewed candidate `7c2a87d`. This completes feature acceptance of the revised focus interaction. Earlier pending-acceptance statements above describe the preceding design and review stages.

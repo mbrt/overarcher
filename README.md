@@ -54,6 +54,17 @@ cargo run -- fixtures/catalog --level catalog:lib:catalog --expand search storag
 cargo run -- ~/priv/glassdb-rs --format html --level glassdb_storage --kinds struct > /tmp/glassdb-structs.html
 ```
 
+Focused views have separate **Incoming context** and **Outgoing context** nodes. Click either to reveal that direction's directly connected external components, using the component boundaries visible before focus. Each side opens and closes independently. A shared neighbor is displayed once; closing one side groups its arrows again while the other side can keep that neighbor visible. The context nodes remain available as collapse controls after opening.
+
+```sh
+# Focus here from a module view, then disclose outgoing neighbors.
+cargo run -- fixtures/catalog --level catalog:lib:catalog --focus search --context outgoing
+# Open the disclosed storage module without adding another dependency hop.
+cargo run -- fixtures/catalog --level catalog:lib:catalog --focus search --context outgoing --context-expand storage --format html > /tmp/search-context.html
+```
+
+`--level` and `--expand` establish the starting view; `--focus` performs the same action as **Focus here**. `--context incoming`, `outgoing`, or `both` discloses external neighbors, and `--context-expand` opens their contents. Direct `--level` views without a prior navigation step use the nearest sibling branches along the scope's real containment path. Imports and Cargo declarations create no neighbors by themselves. Further containment expansion keeps the same neighborhood; focus a neighbor and open its context to explore another hop. See [focused context](docs/direct-dependencies.md) for examples and metadata.
+
 Relationships are aggregated without source details by default. `--details` adds evidence and coverage notes; `--all` explicitly requests the complete hierarchy and uses. Full snapshots and detailed evidence preserve the underlying owning types and members.
 
 Mermaid view diagrams encode use counts as arrow widths. A legend shows the minimum, median, and maximum counts among the displayed relationships, with matching sample arrows. Widths use a logarithmic scale from 1.5 to 6 pixels, recalculated for each view. Equal counts have equal widths; when all counts match, every arrow is 3 pixels wide. Text and JSON retain exact counts.
@@ -72,6 +83,7 @@ cargo run --quiet -- ~/priv/glassdb-rs --format html --exclude 'glassdb-bench-*'
 ```
 
 - Click a component to expand or collapse it. Its siblings stay visible.
+- Open **Incoming context** or **Outgoing context** independently to disclose direct neighbors; click the same context node again to group that direction.
 - Use **Focus here** in the component panel to explore its contents, then the breadcrumbs to return to a parent.
 - Enter wildcard exclusions under **Hide components**, one per line. Filtering updates as you type; clear a filter to restore its elements and uses.
 - Choose **Show element kinds** or **Structs only** to hide boxes while retaining their uses; **All kinds** restores them. Containers stay available, and hidden focused elements move to a visible ancestor.
@@ -80,7 +92,7 @@ cargo run --quiet -- ~/priv/glassdb-rs --format html --exclude 'glassdb-bench-*'
 - Drag the diagram to pan; scroll or use the buttons to zoom. **Fit** frames the whole view.
 - **Export view JSON** downloads the current selection and its evidence for agents or automation.
 
-`--level`, `--expand`, `--exclude`, and `--kinds` set the initial view; **Reset view** restores it. HTML always includes the complete snapshot and evidence, so `--details` is unnecessary and `--all` is rejected. Filters hide data in the view; they do not remove it from the file. The file does not watch source changes or save browser state. Re-run the command to refresh the snapshot.
+`--level`, `--expand`, `--exclude`, `--kinds`, `--focus`, `--context`, and `--context-expand` set the initial view; **Reset view** restores it. HTML always includes the complete snapshot and evidence, so `--details` is unnecessary and `--all` is rejected. Filters hide data in the view; they do not remove it from the file. The file does not watch source changes or save browser state. Re-run the command to refresh the snapshot.
 
 This iteration explores whether direct expansion and filtering make real projects easier to navigate. Large expansions can still become crowded; focusing and zooming provide ways to explore them. See the [design and open questions](docs/design.md#interactive-html-exploration).
 

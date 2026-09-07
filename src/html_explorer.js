@@ -1,10 +1,10 @@
 // Interactive snapshot prototype; source extraction stays in Rust.
 const payload = JSON.parse(document.getElementById('snapshot').textContent);
 const model = OverarcherModel.index(payload.snapshot), elements = payload.snapshot.elements;
-const initialState = () => ({scope: payload.initial.scope, expanded: new Set(payload.initial.expanded), patterns: [...payload.initial.patterns], kinds: payload.initial.kinds == null ? null : [...payload.initial.kinds]});
+const initialState = () => ({scope: payload.initial.scope, expanded: new Set(payload.initial.expanded), patterns: [...payload.initial.patterns], kinds: payload.initial.kinds == null ? null : [...payload.initial.kinds], context: payload.initial.context ? structuredClone(payload.initial.context) : null});
 let state = initialState(), view, selection = null, camera, bounds;
 const $ = id => document.getElementById(id);
-const name = id => id === '@outside' ? 'Surrounding context' : id === '@self' ? 'This component' : elements[id]?.name || id;
+const name = id => id === '@incoming' ? 'Incoming context' : id === '@outgoing' ? 'Outgoing context' : id === '@self' ? 'This component' : elements[id]?.name || id;
 const count = n => n.toLocaleString();
 
 function element(tag, text, className) {
@@ -94,8 +94,7 @@ function layout() {
     }
     return {boxes, width, height: Math.max(0, y - 72)};
   }
-  const ids = view.activeChildren(view.scope);
-  for (const special of ['@self', '@outside']) if (view.pairs.some(p => p.from === special || p.to === special)) ids.push(special);
+  const ids = [...view.roots];
   const root = siblings(ids);
   function place(group, x, y, depth) {
     for (const box of group.boxes.values()) {
@@ -185,22 +184,29 @@ function draw() {
     accessibleClick(group, () => { selection = {edge: pair.key}; inspect(); highlight(); }); graph.append(group);
   }
   for (const box of arranged.positions.values()) {
-    const expandable = view.activeChildren(box.id).length > 0;
-    const label = `${name(box.id)}${expandable ? (box.inside ? ', collapse' : ', expand') : ', inspect'}`;
-    const group = svg('g', {class: `node${box.inside ? ' group' : ''}`, 'data-node': box.id, 'aria-label': label, transform: `translate(${box.x},${box.y})`});
-    if (expandable) group.setAttribute('aria-expanded', Boolean(box.inside));
-    group.append(svg('rect', {width: box.width, height: box.inside ? 46 : box.height, rx: 7}));
+    const contextNode = box.id.startsWith('@');
+    const contextSide = box.id === '@incoming' ? 'incoming' : box.id === '@outgoing' ? 'outgoing' : null;
+    const expandable = Boolean(contextSide) || view.activeChildren(box.id).length > 0;
+    const opened = contextSide ? state.context.open.includes(contextSide) : box.inside;
+    const label = `${name(box.id)}${expandable ? (opened ? ', collapse' : ', expand') : ', inspect'}`;
+    const group = svg('g', {class: `node${contextNode ? ' context' : ''}${box.inside ? ' group' : ''}`, 'data-node': box.id, 'aria-label': label, transform: `translate(${box.x},${box.y})`});
+    if (expandable) group.setAttribute('aria-expanded', Boolean(opened));
+    group.append(svg('rect', {width: box.width, height: box.inside ? 46 : box.height, rx: contextNode ? 18 : 7}));
     group.append(svg('text', {x: 13, y: 18, class: 'kind'}, (elements[box.id]?.kind || 'context').replaceAll('_', ' ').toUpperCase()));
     const maxChars = Math.floor((box.width - 50) / 8.5), title = name(box.id);
     group.append(svg('text', {x: 13, y: 37, class: 'name'}, title.length > maxChars ? title.slice(0, maxChars - 1) + '…' : title));
-    if (expandable) group.append(svg('text', {x: box.width - 24, y: 31}, box.inside ? '−' : '+'));
-    if (!box.inside) group.append(svg('text', {x: 13, y: 59, class: 'kind'}, expandable ? `${view.activeChildren(box.id).length} components · click to open` : 'Click to inspect'));
+    if (expandable) group.append(svg('text', {x: box.width - 24, y: 31}, opened ? '−' : '+'));
+    if (!box.inside) group.append(svg('text', {x: 13, y: 59, class: 'kind'}, contextSide ? (opened ? 'Click to collapse context' : 'Click to reveal direct neighbors') : expandable ? `${view.activeChildren(box.id).length} components · click to open` : 'Click to inspect'));
     group.append(svg('title', {}, elements[box.id]?.id || title));
     accessibleClick(group, () => {
       selection = {node: box.id};
-      if (expandable) {
+      if (contextSide) {
+        state.context.open = opened ? state.context.open.filter(side => side !== contextSide) : [...state.context.open, contextSide].sort();
+        render(`${name(box.id)} ${opened ? 'collapsed' : 'expanded'}.`);
+      } else if (expandable) {
         if (view.expanded.has(box.id)) for (const id of [...state.expanded]) {
-          if (model.ancestors.get(id)?.includes(box.id)) state.expanded.delete(id);
+          const chain = model.ancestors.get(id) || [], at = chain.indexOf(box.id);
+          if (at >= 0 && !chain.slice(0, at).some(id => view.roots.includes(id))) state.expanded.delete(id);
         } else state.expanded.add(box.id);
         render(`${name(box.id)} ${box.inside ? 'collapsed' : 'expanded'}.`);
       } else { inspect(); highlight(); }
@@ -224,7 +230,7 @@ function highlight() {
   for (const edge of $('graph').querySelectorAll('.relationship')) edge.classList.toggle('selected', edge.dataset.edge === selection?.edge);
 }
 function focus(id) {
-  state.scope = id; selection = null; render(`Focused on ${name(id)}.`);
+  state.context = OverarcherModel.captureContext(model, state, id); state.scope = id; selection = null; render(`Focused on ${name(id)}.`);
 }
 function evidenceList(container, ids) {
   const limit = 50;
@@ -247,7 +253,7 @@ function inspect() {
     evidenceList(panel, view.unresolved);
   } else if (selection?.node?.startsWith('@')) {
     const id = selection.node;
-    panel.append(element('h2', name(id)), element('p', id === '@outside' ? 'Uses crossing the focused component’s boundary.' : 'Uses owned directly by the focused component.'));
+    panel.append(element('h2', name(id)), element('p', id === '@incoming' ? 'External components that use this focused component. Click this context node to reveal or regroup them.' : id === '@outgoing' ? 'External components used by this focused component. Click this context node to reveal or regroup them.' : 'Uses owned directly by the focused component.'));
     for (const link of view.pairs.filter(p => p.from === id || p.to === id)) {
       panel.append(button(`${name(link.from)} → ${name(link.to)} · ${count(link.evidence.length)}`, () => { selection = {edge: link.key}; inspect(); highlight(); }, 'result'));
     }
@@ -256,7 +262,8 @@ function inspect() {
     panel.append(element('h2', node.name), element('div', node.kind.replaceAll('_', ' '), 'muted'), element('p', node.id, 'path'));
     if (node.source) panel.append(element('p', `${node.source.file}:${node.source.line}`, 'path'));
     const actions = element('div', undefined, 'actions');
-    actions.append(button('Focus here', () => focus(node.id), 'primary'), button('Hide', () => {
+    actions.append(button('Focus here', () => focus(node.id), 'primary'));
+    actions.append(button('Hide', () => {
       state.patterns.push(node.id); $('filters').value = state.patterns.join('\n'); selection = null; render(`${node.name} hidden.`);
     })); panel.append(actions);
     panel.append(element('p', `${view.activeChildren(node.id).length} immediate components.`, 'muted'));
@@ -273,7 +280,8 @@ function search() {
   const matches = Object.values(elements).filter(n => view.allowed.has(n.id) && n.id.toLowerCase().includes(query));
   for (const node of matches.slice(0, 15)) {
     const result = button(node.name, () => {
-      state.scope = node.parent || 'workspace'; selection = {node: node.id};
+      const parent = node.parent || 'workspace';
+      state.context = OverarcherModel.captureContext(model, state, parent); state.scope = parent; selection = {node: node.id};
       $('search').value = ''; render(`Located ${node.name}.`);
     }, 'result');
     result.append(element('small', node.id)); results.append(result);
@@ -286,7 +294,7 @@ function render(message = '') {
   const restoreNavigation = focused?.closest('#breadcrumbs, #inspector');
   view = OverarcherModel.project(model, state);
   if (view.scope !== state.scope) message = 'The focused component was hidden; showing its nearest visible parent.';
-  state.scope = view.scope; state.expanded = new Set(view.expanded);
+  state.scope = view.scope; state.expanded = new Set(view.expanded); state.context = view.context;
   $('breadcrumbs').replaceChildren();
   const chain = [...(model.ancestors.get(view.scope) || [])].reverse();
   for (const id of chain) {
@@ -345,7 +353,7 @@ $('graph').onpointermove = event => {
 window.addEventListener('pointerup', () => { drag = null; });
 window.addEventListener('pointercancel', () => { drag = null; });
 $('fit').onclick = fit; $('zoom-in').onclick = () => zoom(.8); $('zoom-out').onclick = () => zoom(1.25);
-$('collapse').onclick = () => { state.expanded.clear(); render('All components collapsed.'); };
+$('collapse').onclick = () => { state.expanded.clear(); state.context.open = []; render('All components and contexts collapsed.'); };
 $('reset').onclick = () => { state = initialState(); selection = null; $('filters').value = state.patterns.join('\n'); $('search').value = ''; render('Initial view restored.'); };
 let filterTimer;
 $('filters').oninput = () => {
@@ -364,6 +372,7 @@ $('export').onclick = () => {
     coverage: {internal_observations: view.hidden.length, unresolved_observations: view.unresolved.length, notes: payload.snapshot.limitations.length, complete: false},
     limitations: payload.snapshot.limitations,
   };
+  output.context = view.context; output.roots = view.roots;
   if (state.kinds != null) output.kinds = [...state.kinds].sort();
   const url = URL.createObjectURL(new Blob([JSON.stringify(output, null, 2)], {type: 'application/json'}));
   const link = element('a'); link.href = url; link.download = 'overarcher-view.json'; link.click();

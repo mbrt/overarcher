@@ -7,7 +7,7 @@ pub struct Source {
     pub line: usize,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub struct Element {
     pub id: String,
     pub parent: Option<String>,
@@ -16,7 +16,7 @@ pub struct Element {
     pub source: Option<Source>,
 }
 
-#[derive(Serialize)]
+#[derive(Clone, Serialize)]
 pub struct ActualUse {
     pub from: String,
     pub to: Option<String>,
@@ -28,7 +28,7 @@ pub struct ActualUse {
     pub resolution: String,
 }
 
-#[derive(Default, Serialize)]
+#[derive(Clone, Default, Serialize)]
 pub struct Snapshot {
     pub elements: BTreeMap<String, Element>,
     pub uses: Vec<ActualUse>,
@@ -51,10 +51,23 @@ pub struct Link {
     pub evidence: Vec<usize>,
 }
 
+/// External boundaries captured before focus. Directional disclosure is view state,
+/// independent from expanding the contents of a retained component.
+#[derive(Clone, Serialize)]
+pub struct Context {
+    pub scope: String,
+    pub boundary_nodes: BTreeSet<String>,
+    pub incoming: BTreeSet<String>,
+    pub outgoing: BTreeSet<String>,
+    pub open: BTreeSet<String>,
+}
+
 #[derive(Serialize)]
 pub struct Level {
     pub scope: String,
     pub kinds: Option<Vec<String>>,
+    pub context: Option<Context>,
+    pub roots: Vec<String>,
     pub nodes: Vec<String>,
     pub expanded: BTreeSet<String>,
     pub links: Vec<Link>,
@@ -285,6 +298,8 @@ impl Snapshot {
         let mut result = Level {
             scope: scope.into(),
             kinds: kinds.map(<[String]>::to_vec),
+            context: None,
+            roots: children(scope),
             nodes: visible.iter().cloned().collect(),
             expanded,
             links: Vec::new(),
@@ -329,6 +344,285 @@ impl Snapshot {
                 });
             }
         }
+        Ok(result)
+    }
+
+    /// A missing starting-view boundary uses the nearest real sibling branch on
+    /// the focused scope's containment path. This also defines direct --level.
+    fn context_boundary(
+        &self,
+        scope: &str,
+        endpoint: &str,
+        boundaries: &BTreeSet<String>,
+    ) -> String {
+        let mut current = Some(endpoint);
+        while let Some(id) = current {
+            if boundaries.contains(id) {
+                return id.into();
+            }
+            current = self
+                .elements
+                .get(id)
+                .and_then(|node| node.parent.as_deref());
+        }
+        let mut current = endpoint;
+        while let Some(parent) = self
+            .elements
+            .get(current)
+            .and_then(|node| node.parent.as_deref())
+        {
+            if self.contains(parent, scope) {
+                return current.into();
+            }
+            current = parent;
+        }
+        endpoint.into()
+    }
+
+    pub fn capture_context(&self, scope: &str, starting: &Level) -> Context {
+        let mut boundary_nodes = starting
+            .context
+            .as_ref()
+            .map(|context| context.boundary_nodes.clone())
+            .unwrap_or_default();
+        // Current boxes supersede stale deeper boundaries. Retain other branches
+        // as navigation context so a previous aggregate never becomes a dead end.
+        boundary_nodes.retain(|id| {
+            !self.contains(&starting.scope, id)
+                && !starting.nodes.iter().any(|node| self.contains(node, id))
+        });
+        boundary_nodes.extend(starting.nodes.iter().cloned());
+        boundary_nodes.insert(starting.scope.clone());
+        // The workspace itself is never an external component boundary.
+        boundary_nodes.remove("workspace");
+        let mut incoming = BTreeSet::new();
+        let mut outgoing = BTreeSet::new();
+        for usage in &self.uses {
+            let from = usage
+                .member
+                .as_deref()
+                .filter(|id| self.elements.contains_key(*id))
+                .unwrap_or(&usage.from);
+            let Some(to) = usage.target_member.as_deref().or(usage.to.as_deref()) else {
+                continue;
+            };
+            let inside_from = self.contains(scope, from);
+            let inside_to = self.contains(scope, to);
+            if inside_from == inside_to {
+                continue;
+            }
+            let target = if inside_from { to } else { from };
+            let boundary = self.context_boundary(scope, target, &boundary_nodes);
+            if inside_from {
+                outgoing.insert(boundary);
+            } else {
+                incoming.insert(boundary);
+            }
+        }
+        boundary_nodes.extend(incoming.iter().chain(&outgoing).cloned());
+        Context {
+            scope: scope.into(),
+            boundary_nodes,
+            incoming,
+            outgoing,
+            open: BTreeSet::new(),
+        }
+    }
+
+    pub fn context_level(
+        &self,
+        context: Context,
+        expand: &[String],
+        kinds: Option<&[String]>,
+    ) -> Result<Level, String> {
+        let scope = &context.scope;
+        let allowed = self.kind_elements(kinds);
+        if !self.elements.contains_key(scope) {
+            return Err(format!("selected level {scope:?} was excluded"));
+        }
+        if !allowed.contains(scope) {
+            return Err(format!("selected level {scope:?} is hidden by --kinds"));
+        }
+        let external: BTreeSet<_> = context
+            .incoming
+            .iter()
+            .filter(|_| context.open.contains("incoming"))
+            .chain(
+                context
+                    .outgoing
+                    .iter()
+                    .filter(|_| context.open.contains("outgoing")),
+            )
+            .cloned()
+            .collect();
+        let members: BTreeSet<_> = self
+            .elements
+            .keys()
+            .filter(|id| {
+                self.contains(scope, id) || external.iter().any(|root| self.contains(root, id))
+            })
+            .cloned()
+            .collect();
+        let mut navigable = members.clone();
+        let mut external_roots = BTreeSet::new();
+        for root in &external {
+            let mut current = self.elements.get(root).map(|node| node.id.as_str());
+            while let Some(id) = current {
+                if id == scope {
+                    break;
+                }
+                navigable.insert(id.to_string());
+                if allowed.contains(id) {
+                    external_roots.insert(id.to_string());
+                    break;
+                }
+                current = self.elements[id].parent.as_deref();
+            }
+        }
+        let children = |id: &str| {
+            self.children(id)
+                .into_iter()
+                .filter(|child| {
+                    child != scope
+                        && allowed.contains(child)
+                        && navigable.contains(child)
+                        && !external_roots.contains(child)
+                })
+                .collect::<Vec<_>>()
+        };
+        let mut expanded = BTreeSet::new();
+        for selector in expand {
+            let id = self.select(selector, "workspace")?;
+            if !allowed.contains(&id) || !navigable.contains(&id) {
+                return Err(format!(
+                    "expanded element {id:?} is hidden or outside the focused contents and open context"
+                ));
+            }
+            if self.children(&id).is_empty() {
+                return Err(format!("{id} has no children to expand"));
+            }
+            let mut current = id.as_str();
+            while current != scope {
+                if !children(current).is_empty() {
+                    expanded.insert(current.to_string());
+                }
+                if external_roots.contains(current) {
+                    break;
+                }
+                current = self.elements[current]
+                    .parent
+                    .as_deref()
+                    .ok_or("expansion has no displayed boundary")?;
+            }
+        }
+        let mut roots: BTreeSet<_> = children(scope).into_iter().collect();
+        roots.extend(external_roots.iter().cloned());
+        let mut visible = roots.clone();
+        for id in &expanded {
+            visible.extend(children(id));
+        }
+        let mut result = Level {
+            scope: scope.clone(),
+            kinds: kinds.map(<[String]>::to_vec),
+            context: Some(context.clone()),
+            roots: Vec::new(),
+            nodes: visible.iter().cloned().collect(),
+            expanded,
+            links: Vec::new(),
+            hidden_uses: Vec::new(),
+            unresolved_uses: Vec::new(),
+        };
+        let inside_bucket = |id: &str| self.bucket(id, scope, &visible);
+        let outside_bucket = |id: &str| {
+            let mut current = Some(id);
+            while let Some(id) = current {
+                if id != scope && visible.contains(id) {
+                    return Some(id.to_string());
+                }
+                current = self
+                    .elements
+                    .get(id)
+                    .and_then(|node| node.parent.as_deref());
+            }
+            None
+        };
+        for (index, usage) in self.uses.iter().enumerate() {
+            let source = usage
+                .member
+                .as_deref()
+                .filter(|id| self.elements.contains_key(*id))
+                .unwrap_or(&usage.from);
+            let inside_from = self.contains(scope, source);
+            let target = usage.target_member.as_deref().or(usage.to.as_deref());
+            let inside_to = target.is_some_and(|id| self.contains(scope, id));
+            if !inside_from && !inside_to && !members.contains(source) {
+                continue;
+            }
+            let from = if inside_from {
+                inside_bucket(source)
+            } else if inside_to && !context.open.contains("incoming") {
+                "@incoming".into()
+            } else if let Some(id) = outside_bucket(source) {
+                id
+            } else if inside_to {
+                "@incoming".into()
+            } else {
+                continue;
+            };
+            let Some(target) = target else {
+                result.unresolved_uses.push(index);
+                continue;
+            };
+            let to = if inside_to {
+                inside_bucket(target)
+            } else if inside_from && !context.open.contains("outgoing") {
+                "@outgoing".into()
+            } else if let Some(id) = outside_bucket(target) {
+                id
+            } else if inside_from {
+                "@outgoing".into()
+            } else {
+                continue;
+            };
+            // External-only observations remain within revealed components.
+            if !inside_from && !inside_to && !members.contains(target) {
+                continue;
+            }
+            if from == to && from != "@self" && !result.expanded.contains(&from) {
+                result.hidden_uses.push(index);
+                continue;
+            }
+            if let Some(link) = result
+                .links
+                .iter_mut()
+                .find(|link| link.from == from && link.to == to && link.kind == usage.kind)
+            {
+                link.evidence.push(index);
+            } else {
+                result.links.push(Link {
+                    from,
+                    to,
+                    kind: usage.kind.clone(),
+                    evidence: vec![index],
+                });
+            }
+        }
+        for (side, ids) in [
+            ("incoming", &context.incoming),
+            ("outgoing", &context.outgoing),
+        ] {
+            if ids.iter().any(|id| self.elements.contains_key(id)) {
+                roots.insert(format!("@{side}"));
+            }
+        }
+        if result
+            .links
+            .iter()
+            .any(|link| link.from == "@self" || link.to == "@self")
+        {
+            roots.insert("@self".into());
+        }
+        result.roots = roots.into_iter().collect();
         Ok(result)
     }
 }

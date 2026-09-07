@@ -20,12 +20,13 @@ node tests/projection_conformance.mjs /tmp/overarcher-build-b03/debug/overarcher
 
 `cargo test` runs the Rust regression suite separately; it does **not** run this
 Node check. The conformance process exits nonzero on the first mismatch and names
-the scenario and field. A successful run ends with `25 conformance scenarios
-passed; no projection drift detected.`
+the scenario and field. A successful run reports `13 focused-context conformance scenarios passed` and
+ends with `25 conformance scenarios passed; no projection drift detected`.
+Additional checks cover kind changes, capture restoration, shared neighbors, independent directional collapse, focus navigation and deep expansion.
 
 The [fixture](../tests/fixtures/projection/Cargo.toml) has three workspace packages,
 cross-package uses, nested modules, fields, methods, repeated identical call
-evidence, Unicode names, and unresolved uses both inside and outside focused
+evidence, Unicode names, an unused import and Cargo dependency, and unresolved uses both inside and outside focused
 scopes. Its deliberately incomplete source is parsed by the prototype, not
 compiled. The script copies it to a unique temporary directory, removes that copy
 on exit, and leaves Cargo metadata artifacts out of the checkout. Cargo metadata
@@ -52,6 +53,10 @@ semantics, duplicate and overlapping patterns, and empty views. Comparisons cove
   counts, and unchanged extraction limitation text and coverage-note count.
 - Compact CLI observation counts and browser diagram pairs aggregated by kind,
   including the complete evidence records used by the arrow inspector.
+
+The thirteen focused-context scenarios additionally compare the real browser focus operation with CLI `--focus`/`--context` and HTML initial state. They cover separate incoming/outgoing disclosure, package/type boundaries, a source already expanded, nested target roots (`Record` and its `read` method), deterministic direct `--level` context, hidden members, exclusions, and scopes without resolved neighbors. Text and Mermaid render all retained blocks; Mermaid renders each real root once. JSON records the focused scope, preserved boundary nodes, incoming/outgoing component IDs and open sides. Projected roots are separate from original element parents.
+
+A second [source fixture](../tests/fixtures/dependencies/lib.rs) contains a shared reciprocal neighbor, an incoming-only consumer, an unrelated unused import and a transitive-only dependency. The check compares all four disclosure states with the CLI, closes one side while keeping the shared component expanded through the other, and compares the complete crossing-evidence multiset. It checks reversible exclusions, hidden function/member evidence, hidden captured type boxes, and the explicit refocus needed to reveal the next neighborhood. Further checks cover preserved visible ancestor expansion when requested member boxes are hidden. The Rust [focused-context regression](../tests/direct_dependencies.rs) separately checks source extraction, duplicate calls, unresolved observations, both directions, module/type boundaries, expansion without another hop, text/Mermaid output and rejected options.
 
 Normalization sorts object keys and unordered collections using deterministic
 string comparison. It resolves evidence indexes to complete observation records
@@ -99,5 +104,5 @@ The check exercises the pure model embedded in actual HTML, not DOM rendering,
 click handlers, layout, arrow widths, or the JSON download handler. It compares
 selected unresolved evidence and the internal count; CLI views do not expose the
 identities of hidden internal observations. It does not validate extraction
-accuracy, GlassDB-scale performance, or future selection features. Extend the
+accuracy, GlassDB-scale performance, or arbitrary containment/context graphs. Extend the
 fixture and scenario list as those behaviors become agreed requirements.
