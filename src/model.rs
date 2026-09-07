@@ -54,6 +54,7 @@ pub struct Link {
 #[derive(Serialize)]
 pub struct Level {
     pub scope: String,
+    pub kinds: Option<Vec<String>>,
     pub nodes: Vec<String>,
     pub expanded: BTreeSet<String>,
     pub links: Vec<Link>,
@@ -62,6 +63,29 @@ pub struct Level {
 }
 
 impl Snapshot {
+    // Kind selection changes boxes, never source observations. Keep the hierarchy
+    // and any ancestors needed to reach a selected kind.
+    pub fn kind_elements(&self, kinds: Option<&[String]>) -> BTreeSet<String> {
+        let mut allowed = BTreeSet::new();
+        for element in self.elements.values() {
+            if kinds.is_none_or(|kinds| {
+                matches!(
+                    element.kind.as_str(),
+                    "workspace" | "package" | "crate" | "module"
+                ) || kinds.contains(&element.kind)
+            }) {
+                let mut current = Some(element.id.as_str());
+                while let Some(id) = current {
+                    if !allowed.insert(id.to_string()) {
+                        break;
+                    }
+                    current = self.elements.get(id).and_then(|n| n.parent.as_deref());
+                }
+            }
+        }
+        allowed
+    }
+
     pub fn insert(
         &mut self,
         id: &str,
@@ -197,6 +221,9 @@ impl Snapshot {
         }
         let mut current = id;
         while let Some(element) = self.elements.get(current) {
+            if current == scope {
+                return "@self".into();
+            }
             if visible.contains(current) {
                 return current.into();
             }
@@ -209,16 +236,41 @@ impl Snapshot {
     }
 
     pub fn level(&self, scope: &str, expand: &[String]) -> Result<Level, String> {
+        self.level_with_kinds(scope, expand, None)
+    }
+
+    pub fn level_with_kinds(
+        &self,
+        scope: &str,
+        expand: &[String],
+        kinds: Option<&[String]>,
+    ) -> Result<Level, String> {
         if !self.elements.contains_key(scope) {
             return Err(format!(
                 "unknown level {scope:?}; use a name or ID from the displayed blocks"
             ));
         }
+        let allowed = self.kind_elements(kinds);
+        if !allowed.contains(scope) {
+            return Err(format!("selected level {scope:?} is hidden by --kinds"));
+        }
+        let children = |id: &str| {
+            self.children(id)
+                .into_iter()
+                .filter(|id| allowed.contains(id))
+                .collect::<Vec<_>>()
+        };
         let mut expanded = BTreeSet::new();
         for selector in expand {
             let id = self.select(selector, scope)?;
+            if !allowed.contains(&id) {
+                return Err(format!("expanded element {id:?} is hidden by --kinds"));
+            }
             if self.children(&id).is_empty() {
                 return Err(format!("{id} has no children to expand"));
+            }
+            if children(&id).is_empty() {
+                continue;
             }
             let mut current = id.as_str();
             while current != scope {
@@ -226,13 +278,14 @@ impl Snapshot {
                 current = self.elements[current].parent.as_deref().unwrap();
             }
         }
-        let mut visible: BTreeSet<String> = self.children(scope).into_iter().collect();
+        let mut visible: BTreeSet<String> = children(scope).into_iter().collect();
         for id in &expanded {
-            visible.extend(self.children(id));
+            visible.extend(children(id));
         }
         // Expanded ancestors remain visible as groups; all other nodes stay collapsed.
         let mut result = Level {
             scope: scope.into(),
+            kinds: kinds.map(<[String]>::to_vec),
             nodes: visible.iter().cloned().collect(),
             expanded,
             links: Vec::new(),

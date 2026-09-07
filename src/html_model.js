@@ -38,12 +38,19 @@ const OverarcherModel = (() => {
       if (element.id !== 'workspace' && state.patterns.some(p => names.some(n => wildcard(p, n)))) matched.add(element.id);
     }
     const removed = new Set([...ancestors].filter(([, chain]) => chain.some(id => matched.has(id))).map(([id]) => id));
-    const scope = (ancestors.get(state.scope) || ['workspace']).find(id => !removed.has(id));
-    const activeChildren = id => (children.get(id) || []).filter(child => !removed.has(child));
+    const allowed = new Set();
+    for (const element of Object.values(elements)) {
+      if (removed.has(element.id)) continue;
+      if (state.kinds == null || ['workspace', 'package', 'crate', 'module'].includes(element.kind) || state.kinds.includes(element.kind)) {
+        for (const id of ancestors.get(element.id)) allowed.add(id);
+      }
+    }
+    const scope = (ancestors.get(state.scope) || ['workspace']).find(id => allowed.has(id));
+    const activeChildren = id => (children.get(id) || []).filter(child => allowed.has(child));
     const expanded = new Set();
     for (const id of state.expanded) {
       const chain = ancestors.get(id) || [];
-      if (removed.has(id) || !chain.includes(scope) || !activeChildren(id).length) continue;
+      if (!allowed.has(id) || !chain.includes(scope) || !activeChildren(id).length) continue;
       for (const ancestor of chain.slice(0, chain.indexOf(scope))) expanded.add(ancestor);
     }
     const visible = new Set(activeChildren(scope));
@@ -51,7 +58,10 @@ const OverarcherModel = (() => {
     const buckets = new Map();
     function bucket(id) {
       if (id === scope) return '@self';
-      if (!buckets.has(id)) buckets.set(id, (ancestors.get(id) || []).find(a => visible.has(a)) || '@outside');
+      if (!buckets.has(id)) {
+        const ancestor = (ancestors.get(id) || []).find(a => visible.has(a) || a === scope);
+        buckets.set(id, ancestor === scope ? '@self' : ancestor || '@outside');
+      }
       return buckets.get(id);
     }
     const links = new Map(), hidden = [], unresolved = [];
@@ -79,7 +89,7 @@ const OverarcherModel = (() => {
       pair.kinds[link.kind] = link.evidence.length;
     }
     const matchedRoots = [...matched].filter(id => !ancestors.get(id).slice(1).some(parent => matched.has(parent))).sort();
-    return {scope, expanded, visible, removed, matchedRoots, activeChildren, links: [...links.values()], pairs: [...pairs.values()], hidden, unresolved, removedObservations};
+    return {scope, expanded, visible, removed, allowed, matchedRoots, activeChildren, links: [...links.values()], pairs: [...pairs.values()], hidden, unresolved, removedObservations};
   }
 
   function scale(pairs) {

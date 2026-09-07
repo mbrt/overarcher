@@ -47,6 +47,13 @@ Use `--exclude PATTERN [PATTERN ...]` to filter out elements, their descendants,
 
 Exclusions apply to focused and expanded views and to `--all`. The workspace root remains available even when all its contents are excluded. Unmatched patterns leave the output selection unchanged; focusing on or expanding an excluded element reports an error in text, JSON, and Mermaid. JSON records the filters, matched roots, and removal counts. HTML embeds the full snapshot and treats exclusions as reversible initial filters; hiding its focused component moves the view to the nearest visible parent. Coverage notes still describe the complete extraction; unresolved targets cannot be excluded by target identity until they are resolved.
 
+Use `--kinds struct` to display structs with their containing hierarchy, or choose several kinds, such as `--kinds struct enum trait`. Available kinds are `struct`, `enum`, `trait`, `type_alias`, `function`, `method`, and `field`; `all` restores every kind and `none` leaves the hierarchy. Packages, crates, modules, and ancestors needed to reach selected kinds stay available. Hidden functions and members still contribute their observations to the nearest displayed ancestor. Wildcard exclusions continue to remove both subtrees and their uses. `--kinds` selects a view and cannot filter a complete `--all` snapshot.
+
+```sh
+cargo run -- fixtures/catalog --level catalog:lib:catalog --expand search storage --kinds struct
+cargo run -- ~/priv/glassdb-rs --format html --level glassdb_storage --kinds struct > /tmp/glassdb-structs.html
+```
+
 Relationships are aggregated without source details by default. `--details` adds evidence and coverage notes; `--all` explicitly requests the complete hierarchy and uses. Full snapshots and detailed evidence preserve the underlying owning types and members.
 
 Mermaid view diagrams encode use counts as arrow widths. A legend shows the minimum, median, and maximum counts among the displayed relationships, with matching sample arrows. Widths use a logarithmic scale from 1.5 to 6 pixels, recalculated for each view. Equal counts have equal widths; when all counts match, every arrow is 3 pixels wide. Text and JSON retain exact counts.
@@ -67,12 +74,13 @@ cargo run --quiet -- ~/priv/glassdb-rs --format html --exclude 'glassdb-bench-*'
 - Click a component to expand or collapse it. Its siblings stay visible.
 - Use **Focus here** in the component panel to explore its contents, then the breadcrumbs to return to a parent.
 - Enter wildcard exclusions under **Hide components**, one per line. Filtering updates as you type; clear a filter to restore its elements and uses.
+- Choose **Show element kinds** or **Structs only** to hide boxes while retaining their uses; **All kinds** restores them. Containers stay available, and hidden focused elements move to a visible ancestor.
 - Use **Find a component** to locate a module or type directly, including inside collapsed components.
 - Click an arrow to inspect counts, use kinds, and source locations. Widths and the min/median/max legend update with the current view.
 - Drag the diagram to pan; scroll or use the buttons to zoom. **Fit** frames the whole view.
 - **Export view JSON** downloads the current selection and its evidence for agents or automation.
 
-`--level`, `--expand`, and `--exclude` set the initial view; **Reset view** restores it. HTML always includes the complete snapshot and evidence, so `--details` is unnecessary and `--all` is rejected. Filters hide data in the view; they do not remove it from the file. The file does not watch source changes or save browser state. Re-run the command to refresh the snapshot.
+`--level`, `--expand`, `--exclude`, and `--kinds` set the initial view; **Reset view** restores it. HTML always includes the complete snapshot and evidence, so `--details` is unnecessary and `--all` is rejected. Filters hide data in the view; they do not remove it from the file. The file does not watch source changes or save browser state. Re-run the command to refresh the snapshot.
 
 This iteration explores whether direct expansion and filtering make real projects easier to navigate. Large expansions can still become crowded; focusing and zooming provide ways to explore them. See the [design and open questions](docs/design.md#interactive-html-exploration).
 

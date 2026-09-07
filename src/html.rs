@@ -5,12 +5,13 @@ pub fn print(
     snapshot: &Snapshot,
     level: &Level,
     exclude: &[String],
+    kinds: Option<&[String]>,
     project: &str,
 ) -> Result<(), serde_json::Error> {
     let data = serde_json::to_string(&serde_json::json!({
         "snapshot": snapshot,
         "project": project,
-        "initial": {"scope": level.scope, "expanded": level.expanded, "patterns": exclude},
+        "initial": {"scope": level.scope, "expanded": level.expanded, "patterns": exclude, "kinds": kinds},
     }))?
     // Project-controlled names and paths must never terminate the JSON script element.
     .replace('<', "\\u003c");

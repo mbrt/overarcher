@@ -53,6 +53,10 @@ textarea { min-height: 64px; resize: vertical; }
 .evidence { padding: 10px 0; border-bottom: 1px solid #e4ebe7; overflow-wrap: anywhere; font-size: 12px; }
 .result { display: block; text-align: left; width: 100%; margin-top: 6px; }
 .result small { display: block; overflow-wrap: anywhere; }
+.kind-option { display: inline-flex; align-items: center; gap: 5px; margin-right: 10px; font-weight: 400; }
+.kind-option input { width: auto; }
+fieldset { border: 0; padding: 0; margin: 14px 0; }
+legend { font-weight: 600; margin-bottom: 6px; }
 details { margin-top: 10px; }
 summary { cursor: pointer; }
 #status { font-size: 12px; padding: 0 24px 16px; }
@@ -83,6 +87,10 @@ summary { cursor: pointer; }
       <small>One pattern per line. * matches any text; ? matches one character. Descendants and connected uses are hidden too.</small>
       <div class="actions"><button id="clear-filters">Clear filters</button></div>
       <div id="filter-summary" class="muted" aria-live="polite"></div>
+      <fieldset><legend>Show element kinds</legend><div id="kinds"></div>
+      <div class="actions"><button id="all-kinds">All kinds</button><button id="struct-kinds">Structs only</button></div>
+      <small>Hierarchy stays available. Hidden kinds keep their uses in visible ancestors.</small>
+      <div id="kind-summary" class="muted" aria-live="polite"></div></fieldset>
       <label for="search" style="margin-top:14px">Find a component</label>
       <input id="search" type="search" placeholder="Module, type, or package" autocomplete="off">
       <div id="search-results"></div>

@@ -1,7 +1,7 @@
 // Interactive snapshot prototype; source extraction stays in Rust.
 const payload = JSON.parse(document.getElementById('snapshot').textContent);
 const model = OverarcherModel.index(payload.snapshot), elements = payload.snapshot.elements;
-const initialState = () => ({scope: payload.initial.scope, expanded: new Set(payload.initial.expanded), patterns: [...payload.initial.patterns]});
+const initialState = () => ({scope: payload.initial.scope, expanded: new Set(payload.initial.expanded), patterns: [...payload.initial.patterns], kinds: payload.initial.kinds == null ? null : [...payload.initial.kinds]});
 let state = initialState(), view, selection = null, camera, bounds;
 const $ = id => document.getElementById(id);
 const name = id => id === '@outside' ? 'Surrounding context' : id === '@self' ? 'This component' : elements[id]?.name || id;
@@ -234,7 +234,7 @@ function inspect() {
     for (const link of view.pairs.filter(p => p.from === id || p.to === id)) {
       panel.append(button(`${name(link.from)} → ${name(link.to)} · ${count(link.evidence.length)}`, () => { selection = {edge: link.key}; inspect(); highlight(); }, 'result'));
     }
-  } else if (selection?.node && elements[selection.node] && !view.removed.has(selection.node)) {
+  } else if (selection?.node && elements[selection.node] && view.allowed.has(selection.node)) {
     const node = elements[selection.node];
     panel.append(element('h2', node.name), element('div', node.kind.replaceAll('_', ' '), 'muted'), element('p', node.id, 'path'));
     if (node.source) panel.append(element('p', `${node.source.file}:${node.source.line}`, 'path'));
@@ -253,7 +253,7 @@ function inspect() {
 function search() {
   const query = $('search').value.trim().toLowerCase(), results = $('search-results'); results.replaceChildren();
   if (!query) return;
-  const matches = Object.values(elements).filter(n => !view.removed.has(n.id) && n.id.toLowerCase().includes(query));
+  const matches = Object.values(elements).filter(n => view.allowed.has(n.id) && n.id.toLowerCase().includes(query));
   for (const node of matches.slice(0, 15)) {
     const result = button(node.name, () => {
       state.scope = node.parent || 'workspace'; selection = {node: node.id};
@@ -280,6 +280,8 @@ function render(message = '') {
   }
   $('view-summary').textContent = `${view.visible.size} components · ${view.pairs.length} relationships · ${view.expanded.size} expanded`;
   $('filter-summary').textContent = `${count(view.removed.size)} elements and ${count(view.removedObservations)} observations hidden.`;
+  for (const input of $('kinds').querySelectorAll('input')) input.checked = state.kinds == null || state.kinds.includes(input.value);
+  $('kind-summary').textContent = state.kinds == null ? 'All kinds shown.' : `Selected: ${state.kinds.length ? state.kinds.join(', ') : 'hierarchy only'}. Observations retained.`;
   $('coverage').replaceChildren(element('p', `${count(view.hidden.length)} observations inside collapsed components.`));
   $('coverage').append(button(`${count(view.unresolved.length)} unresolved observations`, () => { selection = {unresolved: true}; inspect(); highlight(); }));
   $('coverage').append(element('p', 'Partial syntax analysis. Counts include scanned targets and conditional alternatives; they do not establish purity.', 'muted'));
@@ -345,10 +347,23 @@ $('export').onclick = () => {
     coverage: {internal_observations: view.hidden.length, unresolved_observations: view.unresolved.length, notes: payload.snapshot.limitations.length, complete: false},
     limitations: payload.snapshot.limitations,
   };
+  if (state.kinds != null) output.kinds = [...state.kinds].sort();
   const url = URL.createObjectURL(new Blob([JSON.stringify(output, null, 2)], {type: 'application/json'}));
   const link = element('a'); link.href = url; link.download = 'overarcher-view.json'; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
+const selectableKinds = ['struct', 'enum', 'trait', 'type_alias', 'function', 'method', 'field'];
+for (const kind of selectableKinds) {
+  const label = element('label', undefined, 'kind-option'), input = document.createElement('input');
+  input.type = 'checkbox'; input.value = kind;
+  input.onchange = () => {
+    state.kinds = [...$('kinds').querySelectorAll('input:checked')].map(input => input.value).sort();
+    selection = null; render('Displayed kinds updated; uses retained.');
+  };
+  label.append(input, document.createTextNode(kind.replaceAll('_', ' '))); $('kinds').append(label);
+}
+$('all-kinds').onclick = () => { state.kinds = null; selection = null; render('All element kinds shown.'); };
+$('struct-kinds').onclick = () => { state.kinds = ['struct']; selection = null; render('Structs and containing hierarchy shown; uses retained.'); };
 $('project').textContent = payload.project;
 document.title = `${payload.project.split('/').filter(Boolean).at(-1) || 'Project'} · Overarcher`;
 $('filters').value = state.patterns.join('\n');

@@ -22,6 +22,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut scope = None;
     let mut expand = Vec::new();
     let mut exclude = Vec::new();
+    let mut kinds = None;
     let mut details = false;
     let mut all = false;
     let mut input_set = false;
@@ -30,11 +31,44 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         match arg.as_str() {
             "--help" | "-h" => {
                 println!(
-                    "overarcher [PROJECT | FILE.rs] [OPTIONS]\n\nDefault: the workspace's first level, with aggregate actual uses.\n\n  --expand BLOCK...               Open blocks, keeping siblings collapsed\n  --exclude PATTERN...            Exclude blocks, descendants, and connected uses\n  --level BLOCK                   Focus on a block's immediate children\n  --format text|json|mermaid|html  Select output (default: text)\n  --details                      Include source evidence and coverage notes\n  --all                          Dump all remaining elements and observations\n\nBlocks accept exact IDs, package names, or unambiguous names/module paths.\nDeep expansion opens its ancestors too. --expand and --exclude can be repeated.\nExclusions match names, IDs, or module paths; * spans any characters and ? one.\nQuote wildcard patterns to keep your shell from expanding them.\nHTML embeds the complete snapshot; filters set its initial, reversible view.\nOpen the generated file locally to expand, filter, and inspect evidence.\n\nExamples:\n  cargo run -- ~/priv/glassdb-rs\n  cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*'\n  cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans\n  cargo run -- ~/priv/glassdb-rs --level glassdb_storage\n  cargo run -- ~/priv/glassdb-rs --format html > /tmp/glassdb.html\n\nPrototype: syntax-based observations, not compiler resolution or a purity verdict."
+                    "overarcher [PROJECT | FILE.rs] [OPTIONS]\n\nDefault: the workspace's first level, with aggregate actual uses.\n\n  --expand BLOCK...               Open blocks, keeping siblings collapsed\n  --exclude PATTERN...            Exclude blocks, descendants, and connected uses\n  --level BLOCK                   Focus on a block's immediate children\n  --kinds KIND...                 Show selected kinds; retain hidden kinds' uses\n  --format text|json|mermaid|html  Select output (default: text)\n  --details                      Include source evidence and coverage notes\n  --all                          Dump all remaining elements and observations\n\nBlocks accept exact IDs, package names, or unambiguous names/module paths.\nDeep expansion opens its ancestors too. --expand and --exclude can be repeated.\nExclusions match names, IDs, or module paths; * spans any characters and ? one.\nQuote wildcard patterns to keep your shell from expanding them.\nKinds: struct, enum, trait, type_alias, function, method, field; all resets, none keeps hierarchy.\nPackages, crates, modules, and ancestors of selected kinds remain navigable.\nHTML embeds the complete snapshot; filters set its initial, reversible view.\nOpen the generated file locally to expand, filter, and inspect evidence.\n\nExamples:\n  cargo run -- ~/priv/glassdb-rs\n  cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*'\n  cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans\n  cargo run -- ~/priv/glassdb-rs --level glassdb_storage\n  cargo run -- ~/priv/glassdb-rs --format html > /tmp/glassdb.html\n\nPrototype: syntax-based observations, not compiler resolution or a purity verdict."
                 );
                 return Ok(());
             }
             "--level" => scope = Some(args.next().ok_or("--level needs a block name or ID")?),
+            "--kinds" => {
+                let mut selected = Vec::new();
+                while args.peek().is_some_and(|a| !a.starts_with('-')) {
+                    selected.push(args.next().unwrap());
+                }
+                if selected.is_empty() {
+                    return Err("--kinds needs kind names, all, or none".into());
+                }
+                kinds = match selected.as_slice() {
+                    [value] if value == "all" => None,
+                    [value] if value == "none" => Some(Vec::new()),
+                    _ => {
+                        for kind in &selected {
+                            if ![
+                                "struct",
+                                "enum",
+                                "trait",
+                                "type_alias",
+                                "function",
+                                "method",
+                                "field",
+                            ]
+                            .contains(&kind.as_str())
+                            {
+                                return Err(format!("unknown kind {kind:?}; use struct, enum, trait, type_alias, function, method, field, all, or none").into());
+                            }
+                        }
+                        selected.sort();
+                        selected.dedup();
+                        Some(selected)
+                    }
+                };
+            }
             "--expand" | "--exclude" => {
                 let values = if arg == "--expand" {
                     &mut expand
@@ -66,6 +100,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if !["text", "json", "mermaid", "html"].contains(&format.as_str()) {
         return Err("format must be text, json, mermaid, or html".into());
     }
+    if all && kinds.is_some() {
+        return Err(
+            "--kinds selects displayed boxes; omit --all to request a selected view".into(),
+        );
+    }
     if all && format == "html" {
         return Err("HTML already embeds the full snapshot for exploration; omit --all".into());
     }
@@ -80,7 +119,13 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         .unwrap_or_else(|| "workspace".into());
     if format == "html" {
         let level = snapshot.level(&scope, &expand)?;
-        html::print(&snapshot, &level, &exclude, &input.display().to_string())?;
+        html::print(
+            &snapshot,
+            &level,
+            &exclude,
+            kinds.as_deref(),
+            &input.display().to_string(),
+        )?;
         return Ok(());
     }
     let exclusions = if exclude.is_empty() {
@@ -94,7 +139,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         )
         .into());
     }
-    let level = snapshot.level(&scope, &expand)?;
+    let level = snapshot.level_with_kinds(&scope, &expand, kinds.as_deref())?;
     match format.as_str() {
         "json" => print_json(&snapshot, &level, all, details, exclusions.as_ref())?,
         "mermaid" => {
@@ -154,6 +199,9 @@ fn print_json(
     if let Some(exclusions) = exclusions {
         output["exclusions"] = serde_json::to_value(exclusions)?;
     }
+    if let Some(kinds) = &level.kinds {
+        output["kinds"] = serde_json::to_value(kinds)?;
+    }
     if details {
         output["relationships"] = serde_json::to_value(&level.links)?;
         output["evidence"] = serde_json::to_value(
@@ -170,14 +218,25 @@ fn print_json(
 
 fn print_text(snapshot: &Snapshot, level: &Level, all: bool, details: bool) {
     println!("Overarcher · syntax-only · {}\n", level.scope);
+    if let Some(kinds) = &level.kinds {
+        println!(
+            "Displayed kinds: {} (hierarchy retained; hidden kinds keep their uses).\n",
+            if kinds.is_empty() {
+                "none".into()
+            } else {
+                kinds.join(", ")
+            }
+        );
+    }
+    let allowed = snapshot.kind_elements(level.kinds.as_deref());
     if all {
-        print_blocks(snapshot, level, "workspace", 0, true);
+        print_blocks(snapshot, level, "workspace", 0, true, &allowed);
         println!("\nObserved uses:");
         for usage in &snapshot.uses {
             print_use(usage);
         }
     } else {
-        print_blocks(snapshot, level, &level.scope, 0, false);
+        print_blocks(snapshot, level, &level.scope, 0, false, &allowed);
         println!("\nObserved relationships:");
         let mut pairs: BTreeMap<(&str, &str), Vec<String>> = BTreeMap::new();
         for link in &level.links {
@@ -239,10 +298,24 @@ fn print_use(usage: &model::ActualUse) {
     );
 }
 
-fn print_blocks(snapshot: &Snapshot, level: &Level, scope: &str, depth: usize, all: bool) {
+fn print_blocks(
+    snapshot: &Snapshot,
+    level: &Level,
+    scope: &str,
+    depth: usize,
+    all: bool,
+    allowed: &BTreeSet<String>,
+) {
     for id in snapshot.children(scope) {
+        if !all && !level.nodes.contains(&id) {
+            continue;
+        }
         let node = &snapshot.elements[&id];
-        let children = snapshot.children(&id).len();
+        let children = snapshot
+            .children(&id)
+            .iter()
+            .filter(|id| allowed.contains(*id))
+            .count();
         let state = if children == 0 {
             "".into()
         } else if all || level.expanded.contains(&id) {
@@ -259,7 +332,7 @@ fn print_blocks(snapshot: &Snapshot, level: &Level, scope: &str, depth: usize, a
             id
         );
         if all || level.expanded.contains(&id) {
-            print_blocks(snapshot, level, &id, depth + 1, all);
+            print_blocks(snapshot, level, &id, depth + 1, all, allowed);
         }
     }
 }
@@ -310,7 +383,11 @@ fn print_mermaid(snapshot: &Snapshot, level: &Level, all: bool) {
         let index = ids.iter().position(|x| x == id).unwrap();
         if level.expanded.contains(id) {
             println!("  subgraph n{index}[\"{}\"]", text(id));
-            for child in snapshot.children(id) {
+            for child in snapshot
+                .children(id)
+                .into_iter()
+                .filter(|id| level.nodes.contains(id))
+            {
                 draw(snapshot, level, &child, ids, text);
             }
             println!("  end");
@@ -338,7 +415,11 @@ fn print_mermaid(snapshot: &Snapshot, level: &Level, all: bool) {
             }
         }
     } else {
-        for id in snapshot.children(&level.scope) {
+        for id in snapshot
+            .children(&level.scope)
+            .into_iter()
+            .filter(|id| level.nodes.contains(id))
+        {
             draw(snapshot, level, &id, &ids, &text);
         }
         for id in ids.iter().filter(|id| id.starts_with('@')) {
