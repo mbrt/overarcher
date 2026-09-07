@@ -34,7 +34,11 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 14px; pa
 .node text { fill: #213f38; font: 13px system-ui, sans-serif; pointer-events: none; }
 .node .kind { fill: #62796e; font-size: 10px; letter-spacing: .6px; }
 .node .name { font-size: 16px; font-weight: 600; }
+.node.context > rect { fill: #eef2ff; stroke: #6b7d9d; stroke-width: 1.5; stroke-dasharray: 6 4; }
+.node.context text { fill: #30466c; }
+.node.context .kind { fill: #536780; }
 .node:hover > rect, .node.selected > rect { stroke: var(--accent); stroke-width: 2.5; }
+.node.context:hover > rect, .node.context.selected > rect { fill: #e4ebfb; stroke: #425c8d; stroke-width: 2.5; }
 .edge { fill: none; stroke: #668b80; opacity: .65; pointer-events: none; }
 .edge-hit { fill: none; stroke: transparent; stroke-width: 10; cursor: pointer; }
 .relationship:hover .edge, .relationship.selected .edge { stroke: #075f54; opacity: 1; }
@@ -79,12 +83,12 @@ summary { cursor: pointer; }
 </style>
 <section id="prototype-review" aria-labelledby="prototype-review-title">
   <div class="review-content">
-    <h2 id="prototype-review-title">Expand incoming and outgoing context independently</h2>
-    <p><strong>What changed:</strong> Focus here now separates Incoming context from Outgoing context. Open the side you want to explore, one level at a time.</p>
-    <p><strong>Before:</strong> Surrounding context grouped both directions together; the earlier demo offered a separate Direct dependencies mode. <strong>Now:</strong> Focus and expansion share one navigation flow. Incoming and outgoing context each have their own expand/collapse control.</p>
+    <h2 id="prototype-review-title">Distinguish context from code components</h2>
+    <p><strong>What changed:</strong> Context boxes now use a pale blue fill, dashed outlines and rounder corners. Regular code components keep solid green styling.</p>
+    <p><strong>Before:</strong> Context and component boxes had the same appearance. <strong>Now:</strong> The context style stays distinct when either direction is expanded or selected.</p>
     <p><strong>Try this:</strong></p>
-    <ol><li>Select search, then choose Focus here. Expect Query between collapsed Incoming context and Outgoing context nodes.</li><li>Open Outgoing context: storage appears while incoming uses stay grouped. Expand storage to see Store; telemetry stays hidden.</li><li>Open Incoming context too: consumer appears and storage is shared rather than duplicated. Collapse one context to regroup that direction&#x27;s arrows; a component still exposed by the other stays visible.</li></ol>
-    <p class="review-feedback"><strong>Feedback wanted:</strong> Accept these focus and context controls, or describe what should change about selective expansion, collapse, or shared neighbors. Reply in the conversation.</p>
+    <ol><li>Select search, then choose Focus here. Compare the blue dashed Incoming/Outgoing context boxes with the solid green Query box.</li><li>Open either context and expand storage. Context controls keep their distinct style; real component boxes stay solid green.</li><li>Open both contexts, then close one. Selective expansion and shared-neighbor behavior work as before.</li></ol>
+    <p class="review-feedback"><strong>Feedback wanted:</strong> Does the new style make context boxes easy to distinguish from regular components, including when selected or expanded? Reply in the conversation.</p>
     <p><a href="#graph">Go to the live diagram ↓</a></p>
   </div>
 </section>
@@ -465,13 +469,14 @@ function draw() {
     accessibleClick(group, () => { selection = {edge: pair.key}; inspect(); highlight(); }); graph.append(group);
   }
   for (const box of arranged.positions.values()) {
+    const contextNode = box.id.startsWith('@');
     const contextSide = box.id === '@incoming' ? 'incoming' : box.id === '@outgoing' ? 'outgoing' : null;
     const expandable = Boolean(contextSide) || view.activeChildren(box.id).length > 0;
     const opened = contextSide ? state.context.open.includes(contextSide) : box.inside;
     const label = `${name(box.id)}${expandable ? (opened ? ', collapse' : ', expand') : ', inspect'}`;
-    const group = svg('g', {class: `node${box.inside ? ' group' : ''}`, 'data-node': box.id, 'aria-label': label, transform: `translate(${box.x},${box.y})`});
+    const group = svg('g', {class: `node${contextNode ? ' context' : ''}${box.inside ? ' group' : ''}`, 'data-node': box.id, 'aria-label': label, transform: `translate(${box.x},${box.y})`});
     if (expandable) group.setAttribute('aria-expanded', Boolean(opened));
-    group.append(svg('rect', {width: box.width, height: box.inside ? 46 : box.height, rx: 7}));
+    group.append(svg('rect', {width: box.width, height: box.inside ? 46 : box.height, rx: contextNode ? 18 : 7}));
     group.append(svg('text', {x: 13, y: 18, class: 'kind'}, (elements[box.id]?.kind || 'context').replaceAll('_', ' ').toUpperCase()));
     const maxChars = Math.floor((box.width - 50) / 8.5), title = name(box.id);
     group.append(svg('text', {x: 13, y: 37, class: 'name'}, title.length > maxChars ? title.slice(0, maxChars - 1) + '…' : title));

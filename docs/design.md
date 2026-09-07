@@ -207,3 +207,5 @@ Arrows retain their actual direction and source evidence. Hidden function/member
 A component connected in both directions retains its real identity and must not render twice or duplicate evidence when both contexts expose it. Collapsing one direction regroups that direction's relationships; the component stays visible if the other open direction still exposes it. The prototype will make this overlap behavior and the reversible controls reviewable.
 
 The answer authorizes implementation of this interaction, not acceptance of the old dependency-view candidate or the upcoming revision. A refreshed runnable demo, appropriate checks, independent review, and human feature acceptance remain required.
+
+The user subsequently said the revised interaction “looks good” and requested that context boxes look different from regular components. The presentation refinement distinguishes synthetic context boxes with pale blue fills, dashed outlines and rounder corners while code components remain solid green. This visual choice changes no identity, evidence or navigation semantics; the refreshed demo makes the requested distinction reviewable.
