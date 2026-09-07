@@ -54,3 +54,9 @@ B01 candidate `d2c38dd` is under reviewer `b06_semantic`; B03 candidate `79c0457
 B03 integrated `72a0ddb`, B06 integrated `cf8c773`, B04a integrated `a94da47`. Each combined result was checked, had no substantive integration changes to reviewed files, and its clean worktree was removed after checking process use and durable main ancestry. Earlier ownership/path records for those worktrees are historical. Reusable reports, scripts, test fixtures, raw metrics, and screenshots remain in main.
 
 B01 technical review passed `7e7b666`; the concrete catalog/GlassDB acceptance request is pending, and `/tmp/overarcher-b01` and `/tmp/overarcher-b01-artifacts` remain required. B09a implementation transferred to `b04_performance` in its original assigned worktree. Q09 brief `3bbb641` passed independent review; Q03 brief preparation started in `/tmp/overarcher-q03`, branch `backlog/q03-purity-evidence`, base `a94da47`, owner `b03_conformance`.
+
+## Pending navigation and workflow decisions
+
+Q01's reviewed B04a report is the decision artifact: choose focus primary for large components with explicit expansion retained, or expansion primary with layout/camera stability work. Root recommends the focus prototype, with thresholds still to specify before implementation. The question was presented through asynchronous input; no answer yet.
+
+Q09 reviewed brief `3bbb641` (factual review commit `a8563c1`) in `/tmp/overarcher-q09` compares browsing, refactoring targets, and change evaluation. Root asked which should lead after requested exploration work; recommendation browsing. No answer yet; retain that worktree. Q04 and Q07 briefs are being prepared in `/tmp/overarcher-q04` and `/tmp/overarcher-q07`, respective branches `backlog/q04-interface-comparison` and `backlog/q07-identity-comparison`, base `37ab453`.
