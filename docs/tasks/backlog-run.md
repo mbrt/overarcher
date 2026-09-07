@@ -42,3 +42,9 @@ Initial reviewer: `b03_conformance`, candidate `a8c4489`, base `822d40d`.
 Revised candidate submitted for verification.
 
 Final coordination review: `b03_conformance` passed candidate `451432b508dec58b3cf78e68fd6d4d5237cb857b`, with no unresolved material findings. The follow-up diff records only this factual verdict. Integration may proceed under the approved workflow.
+
+## Review batch and coordination closure
+
+The reviewed coordination/decision records integrated by fast-forward at `6ee17d53230b6360cda3c5672765f81b96078e67`; checked complete diff and verified clean main. The original coordination worktree `/tmp/overarcher-coordination-20260907` was clean, had no using processes, and was removed. Its path above is historical. Q10 and Q11 completion now includes reviewed human answers, integration, and cleanup; retain them while B01/B02 reference them. Final status records use branch `backlog/coordination-status-20260907` in `/tmp/overarcher-coordination-status`.
+
+B01 candidate `d2c38dd` is under reviewer `b06_semantic`; B03 candidate `79c0457` awaits reviewer `b04_performance` verification of corrected pair-evidence checks; B04a candidate `9a7b0a4` is under reviewer `b03_conformance`; B06 candidate `332ffdd` is under reviewer `b04_performance`. Each item worktree remains required. B09a started independently at `/tmp/overarcher-b09a`, branch `backlog/b09a-module-paths`, base `6ee17d5`, build cache `/tmp/overarcher-build-b09a`.
