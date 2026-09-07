@@ -32,3 +32,11 @@ Free capacity for adversarial review as evaluations finish. B09a can follow in a
 
 Keep active/review/demo worktrees. At batch boundaries inspect ownership, processes, dirty/ignored artifacts, preserved revisions, and stale metadata. Remove only completed, preserved worktrees. Closure records and eligible ticket deletion use a temporary coordination worktree. Initial cleanup found nothing to remove.
 
+## Coordination review dispositions
+
+Initial reviewer: `b03_conformance`, candidate `a8c4489`, base `822d40d`.
+
+- Implement P2: B02 now explicitly depends on B01 and is blocked until its shared projection/UI baseline is integrated. The human already settled direction; this dependency schedules overlapping interface work.
+- Implement P3: removed extra trailing blank lines in both new task documents; `git diff --check` passes.
+
+Revised candidate submitted for verification.

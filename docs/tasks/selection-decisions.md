@@ -34,4 +34,3 @@ Both directions:      Consumer -> Selected -> Dependency
 Recommendation: outgoing only, because the requested view is a component plus its dependencies. The selected component and dependency components initially remain collapsed, with existing expansion available. Unrelated and transitive-only components are hidden; imports/declarations alone create no observed dependency. Source evidence remains available. This differs from the existing focus action, which opens the component's contents and groups outside endpoints as surrounding context.
 
 Human answer (2026-09-07): “yes, selected + outgoing.” Recorded in [design](../design.md#selection-filter-decisions-2026-09-07). Final acceptance of each implemented feature is separate from a design answer.
-
