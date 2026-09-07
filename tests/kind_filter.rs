@@ -108,7 +108,7 @@ fn kind_selection_preserves_evidence_and_navigation_across_formats() {
             .as_array()
             .unwrap()
             .iter()
-            .any(|r| r["from"] == "@self" && r["to"] == "@outside"),
+            .any(|r| r["from"] == "@self" && r["to"] == "@outgoing"),
         "hidden source descendants must remain owned by the focused scope"
     );
     let deep = fixture.json(&["--level", "crate", "--expand", "Query", "--kinds", "struct"]);

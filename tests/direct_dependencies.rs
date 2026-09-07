@@ -8,7 +8,6 @@ fn run(args: &[&str]) -> std::process::Output {
         .output()
         .unwrap()
 }
-
 fn json(args: &[&str]) -> Value {
     let output = run(&[&["--format", "json", "--details"], args].concat());
     assert!(
@@ -18,7 +17,6 @@ fn json(args: &[&str]) -> Value {
     );
     serde_json::from_slice(&output.stdout).unwrap()
 }
-
 fn names(view: &Value) -> Vec<&str> {
     view["blocks"]
         .as_array()
@@ -27,20 +25,36 @@ fn names(view: &Value) -> Vec<&str> {
         .map(|node| node["name"].as_str().unwrap())
         .collect()
 }
+fn relation(view: &Value, from: &str, to: &str) -> bool {
+    view["relationships"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|link| link["from"] == from && link["to"] == to)
+}
 
 #[test]
-fn outgoing_selection_captures_current_components_then_expands_without_another_hop() {
-    let base = ["--level", "crate", "--dependencies", "selected"];
+fn focused_context_discloses_each_direction_without_another_hop() {
+    let base = ["--level", "crate", "--focus", "selected"];
     let collapsed = json(&base);
-    assert_eq!(names(&collapsed), ["dependency", "selected"]);
+    assert_eq!(names(&collapsed), ["Selected", "helper", "unresolved"]);
     assert_eq!(collapsed["expanded"], serde_json::json!([]));
+    assert!(relation(
+        &collapsed,
+        "@incoming",
+        "crate::selected::Selected"
+    ));
+    assert!(relation(
+        &collapsed,
+        "crate::selected::Selected",
+        "@outgoing"
+    ));
     assert!(
         collapsed["evidence"]
             .as_object()
             .unwrap()
             .values()
-            .any(|use_| use_["to"].is_null()),
-        "unresolved source evidence remains available"
+            .any(|use_| use_["to"].is_null())
     );
     let calls = collapsed["evidence"]
         .as_object()
@@ -48,70 +62,89 @@ fn outgoing_selection_captures_current_components_then_expands_without_another_h
         .values()
         .filter(|use_| use_["kind"] == "call")
         .collect::<Vec<_>>();
-    assert_eq!(calls.len(), 2, "identical calls keep their multiplicity");
+    assert_eq!(calls.len(), 2);
     assert_eq!(calls[0], calls[1]);
-    assert!(
-        collapsed["relationships"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|link| link["from"] == "crate::dependency" && link["to"] == "crate::selected"),
-        "reciprocal evidence within retained components is preserved"
+    let outgoing = json(&[&base[..], &["--context", "outgoing"]].concat());
+    assert_eq!(
+        names(&outgoing),
+        ["dependency", "Selected", "helper", "unresolved"]
     );
-    for expansion in ["selected", "dependency", "Selected", "Dependency"] {
-        let expanded = json(&[&base[..], &["--dependency-expand", expansion]].concat());
-        assert_eq!(expanded["dependencies"], collapsed["dependencies"]);
-        assert_eq!(expanded["roots"], collapsed["roots"]);
+    assert!(relation(
+        &outgoing,
+        "crate::selected::Selected",
+        "crate::dependency"
+    ));
+    assert!(
+        relation(&outgoing, "@incoming", "crate::selected::Selected"),
+        "closed incoming side stays grouped despite shared visible dependency"
+    );
+    let incoming = json(&[&base[..], &["--context", "incoming"]].concat());
+    assert_eq!(
+        names(&incoming),
+        ["consumer", "dependency", "Selected", "helper", "unresolved"]
+    );
+    assert!(relation(
+        &incoming,
+        "crate::dependency",
+        "crate::selected::Selected"
+    ));
+    assert!(relation(
+        &incoming,
+        "crate::selected::Selected",
+        "@outgoing"
+    ));
+    let both = json(&[&base[..], &["--context", "both"]].concat());
+    assert_eq!(
+        names(&both)
+            .iter()
+            .filter(|&&name| name == "dependency")
+            .count(),
+        1
+    );
+    assert!(relation(
+        &both,
+        "crate::dependency",
+        "crate::selected::Selected"
+    ));
+    assert!(relation(
+        &both,
+        "crate::selected::Selected",
+        "crate::dependency"
+    ));
+    for expansion in ["dependency", "Dependency"] {
+        let expanded = json(
+            &[
+                &base[..],
+                &["--context", "both", "--context-expand", expansion],
+            ]
+            .concat(),
+        );
+        assert_eq!(expanded["context"], both["context"]);
+        assert_eq!(expanded["roots"], both["roots"]);
         assert!(
             !names(&expanded)
                 .iter()
-                .any(|name| ["consumer", "transitive", "unrelated"].contains(name))
+                .any(|name| ["transitive", "unrelated"].contains(name))
         );
     }
     let initially_open = json(&[&base[..], &["--expand", "selected"]].concat());
-    assert_eq!(
-        initially_open["blocks"], collapsed["blocks"],
-        "collapse happens after capturing the source subtree"
-    );
+    assert_eq!(initially_open["blocks"], collapsed["blocks"]);
     let types = json(&[
         "--level",
         "crate",
         "--expand",
         "selected",
         "dependency",
-        "--dependencies",
+        "--focus",
         "Selected",
+        "--context",
+        "outgoing",
     ]);
-    assert_eq!(names(&types), ["Dependency", "Selected"]);
-    assert_eq!(
-        types["blocks"][0]["parent"], "crate::dependency",
-        "projection does not rewrite source containment"
-    );
-    let context = json(&["--level", "selected", "--dependencies", "Selected"]);
-    assert_eq!(
-        context["roots"],
-        serde_json::json!(["@outside", "crate::selected::Selected"])
-    );
-    assert!(
-        context["relationships"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .all(|link| link["from"] != "@outside"),
-        "incoming consumers must not leak through a captured outside boundary"
-    );
-    assert!(
-        context["evidence"]
-            .as_object()
-            .unwrap()
-            .values()
-            .all(|use_| use_["from"] == "crate::selected::Selected")
-    );
+    assert!(names(&types).contains(&"Dependency"));
+    assert!(!names(&types).contains(&"dependency"));
+    assert_eq!(types["blocks"][0]["parent"], "crate::dependency");
     let kinds = json(&[&base[..], &["--kinds", "struct"]].concat());
-    assert_eq!(
-        kinds["evidence"], collapsed["evidence"],
-        "hidden functions retain their observations"
-    );
+    assert_eq!(kinds["evidence"], collapsed["evidence"]);
     let excluded = json(&[&base[..], &["--exclude", "helper", "run"]].concat());
     assert!(
         excluded["evidence"]
@@ -121,45 +154,49 @@ fn outgoing_selection_captures_current_components_then_expands_without_another_h
             .all(|use_| use_["from"] != "crate::selected::helper"
                 && use_["member"] != "crate::selected::Selected::run")
     );
-    let none = json(&[&base[..], &["--exclude", "dependency"]].concat());
-    assert_eq!(names(&none), ["selected"]);
-    assert!(none["relationships"].as_array().unwrap().is_empty());
+    let missing_target =
+        json(&[&base[..], &["--context", "both", "--exclude", "dependency"]].concat());
+    assert!(!names(&missing_target).contains(&"dependency"));
+    assert!(
+        !missing_target["relationships"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|link| link["to"] == "@outgoing")
+    );
     assert_eq!(
-        names(&json(&["--level", "crate", "--dependencies", "isolated"])),
-        ["isolated"]
+        names(&json(&["--level", "crate", "--focus", "isolated"])),
+        ["Alone"]
     );
     for format in ["text", "mermaid"] {
         let output = run(&[&base[..], &["--format", format]].concat());
         assert!(output.status.success());
         let text = String::from_utf8(output.stdout).unwrap();
-        assert!(text.contains("selected") && text.contains("dependency"));
         assert!(
-            !text.contains("consumer")
-                && !text.contains("transitive")
-                && !text.contains("unrelated")
+            text.contains("Selected")
+                && text.contains("Incoming context")
+                && text.contains("Outgoing context")
         );
+        assert!(!text.contains("transitive") && !text.contains("unrelated"));
     }
     for invalid in [
-        vec!["--dependencies", "selected"], // hidden inside collapsed crate
-        vec!["--level", "crate", "--dependencies", "missing"],
+        vec!["--focus", "selected"],
+        vec!["--level", "crate", "--focus", "missing"],
         vec![
             "--level",
             "crate",
-            "--dependencies",
+            "--focus",
             "selected",
-            "--exclude",
-            "selected",
-        ],
-        vec![
-            "--level",
-            "crate",
-            "--dependencies",
-            "selected",
-            "--dependency-expand",
+            "--context",
+            "outgoing",
+            "--context-expand",
             "transitive",
         ],
-        vec!["--dependency-expand", "selected"],
-        vec!["--all", "--dependencies", "selected"],
+        vec!["--context-expand", "selected"],
+        vec!["--context", "wrong"],
+        vec!["--all", "--focus", "selected"],
+        vec!["--all", "--context", "incoming"],
+        vec!["--dependencies", "selected"],
     ] {
         for format in ["json", "html"] {
             assert!(

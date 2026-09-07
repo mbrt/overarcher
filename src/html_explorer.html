@@ -78,7 +78,6 @@ summary { cursor: pointer; }
 <main>
   <section class="canvas" aria-label="Dependency diagram">
     <div class="canvas-head"><span id="view-summary" aria-live="polite"></span><span><button id="zoom-out" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="zoom-in" aria-label="Zoom in">+</button></span></div>
-    <div id="dependency-summary" class="actions" hidden><span id="dependency-label"></span><button id="exit-dependencies">Exit dependencies</button></div>
     <svg id="graph" aria-label="Interactive project structure"></svg>
     <div class="graph-footer"><div id="legend"></div><p class="muted">Arrow direction: user → dependency. Width: observed uses, logarithmic, scaled to this view.</p><span class="muted">Click a component to expand or collapse · click an arrow for evidence · drag to pan · scroll to zoom</span></div>
   </section>

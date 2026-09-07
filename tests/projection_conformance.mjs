@@ -11,6 +11,7 @@ assert.equal(process.argv.length, 3, 'Usage: node tests/projection_conformance.m
 const binary = resolve(process.argv[2]);
 const fixture = mkdtempSync(join(tmpdir(), 'overarcher-projection-'));
 const here = dirname(fileURLToPath(import.meta.url));
+let fixtureInput = fixture;
 
 // Object key and collection order are irrelevant; evidence multiplicity is not.
 function canonical(value) {
@@ -25,7 +26,7 @@ const sorted = values => [...values].map(canonical).sort((a, b) => key(a) < key(
 const equal = (actual, expected, label) => assert.deepEqual(canonical(actual), canonical(expected), label);
 
 function command(args, succeeds = true) {
-  const result = spawnSync(binary, [fixture, ...args], {encoding: 'utf8', maxBuffer: 8 * 1024 * 1024});
+  const result = spawnSync(binary, [fixtureInput, ...args], {encoding: 'utf8', maxBuffer: 8 * 1024 * 1024});
   assert.ifError(result.error);
   if (succeeds) assert.equal(result.status, 0, `${args.join(' ')}: ${result.stderr}`);
   else assert.notEqual(result.status, 0, `Expected CLI rejection: ${args.join(' ')}`);
@@ -65,10 +66,7 @@ function relationships(links, evidence) {
 
 function compare(cli, projection, snapshot, patterns, label) {
   equal(snapshot.elements[projection.scope], cli.scope, `${label}: scope and source`);
-  if (cli.dependencies) {
-    equal(projection.dependencies, cli.dependencies, `${label}: captured dependency selection`);
-    equal(projection.roots, cli.roots, `${label}: projection roots preserve element parents`);
-  }
+  equal(projection.roots, cli.roots, `${label}: projection roots`);
   equal(sorted([...projection.visible].map(id => snapshot.elements[id])), sorted(cli.blocks), `${label}: blocks and source`);
   equal(sorted(projection.expanded), sorted(cli.expanded), `${label}: expanded ancestors`);
   equal(relationships(projection.links, snapshot.uses), relationships(cli.relationships, cli.evidence), `${label}: relationship evidence`);
@@ -174,70 +172,67 @@ try {
     console.log(`PASS ${name}`);
   }
 
-  const dependencyScenarios = [
-    {name: 'outgoing packages ignore unused imports and declarations', selected: 'package:reader', roots: ['package:provider', 'package:reader']},
-    {name: 'package expansion adds no dependency hop', selected: 'package:reader', later: [reader, provider], roots: ['package:provider', 'package:reader']},
-    {name: 'selected source already expanded', selected: 'package:reader', expand: [reader], roots: ['package:provider', 'package:reader']},
-    {name: 'types keep their displayed boundary', selected: `${reader}::Reader`, expand: [reader, `${provider}::api`], roots: [record, `${reader}::Reader`]},
-    {name: 'mixed expanded targets retain nested boundaries', selected: `${reader}::Reader`, expand: [reader, record], later: [record, `${reader}::Reader`], roots: [record, `${record}::read`, `${reader}::Reader`]},
-    {name: 'self boundary keeps the original scope identity', selected: `${reader}::nested`, scope: reader, kinds: [], later: [reader], roots: ['@outside', reader, `${reader}::nested`]},
-    {name: 'focused source keeps surrounding context', selected: `${reader}::Reader`, scope: reader, roots: ['@outside', `${reader}::Reader`]},
-    {name: 'focused scope can select its own subtree', selected: reader, scope: reader, roots: ['@outside', reader]},
-    {name: 'hidden members retain outgoing evidence', selected: 'package:reader', kinds: ['struct'], later: [reader, record], roots: ['package:provider', 'package:reader']},
-    {name: 'excluded source member removes evidence', selected: 'package:reader', patterns: [run], roots: ['package:provider', 'package:reader']},
-    {name: 'excluded target leaves selected component only', selected: 'package:reader', patterns: ['provider'], roots: ['package:reader']},
-    {name: 'unresolved source without dependencies', selected: 'package:unrelated', roots: ['package:unrelated']},
+  const contextScenarios = [
+    {name: 'package focus, contexts collapsed', focus: 'package:reader'},
+    {name: 'outgoing package boundaries', focus: 'package:reader', open: 'outgoing', outgoing: ['package:provider']},
+    {name: 'package contents expansion adds no hop', focus: 'package:reader', open: 'outgoing', later: [provider]},
+    {name: 'source already expanded', focus: 'package:reader', expand: [reader], open: 'both'},
+    {name: 'displayed type boundary', focus: `${reader}::Reader`, expand: [reader, `${provider}::api`], open: 'outgoing', outgoing: [record]},
+    {name: 'overlapping target roots', focus: `${reader}::Reader`, expand: [reader, record], open: 'both', later: [record], outgoing: [record, `${record}::read`]},
+    {name: 'direct level uses real containing boundaries', scope: reader, open: 'outgoing', outgoing: ['package:provider']},
+    {name: 'incoming users', scope: `${provider}::api`, open: 'incoming'},
+    {name: 'both directions', scope: `${provider}::api`, open: 'both'},
+    {name: 'hidden kinds retain uses', focus: 'package:reader', open: 'outgoing', kinds: ['struct'], later: [record]},
+    {name: 'source exclusion', focus: 'package:reader', open: 'both', patterns: [run]},
+    {name: 'target exclusion', focus: 'package:reader', open: 'both', patterns: ['provider']},
+    {name: 'unresolved source', focus: 'package:unrelated', open: 'both'},
   ];
-  for (const scenario of dependencyScenarios) {
-    const {name, selected, scope = 'workspace', expand = [], later = [], patterns = [], kinds = null, roots} = scenario;
-    const args = ['--level', scope, '--dependencies', selected];
+  for (const scenario of contextScenarios) {
+    const {name, focus, scope = 'workspace', expand = [], later = [], patterns = [], kinds = null, open} = scenario;
+    const args = ['--level', scope];
+    if (focus) args.push('--focus', focus);
     if (expand.length) args.push('--expand', ...expand);
-    if (later.length) args.push('--dependency-expand', ...later);
+    if (later.length) args.push('--context-expand', ...later);
     if (patterns.length) args.push('--exclude', ...patterns);
     if (kinds) args.push('--kinds', ...(kinds.length ? kinds : ['none']));
+    if (open) args.push('--context', open);
     const cli = json([...args, '--details']), page = html(args);
     const browser = page.model.project(page.model.index(snapshot), {...page.payload.initial, expanded: new Set(page.payload.initial.expanded)});
     compare(cli, browser, snapshot, patterns, name);
-    equal(cli.dependencies.components, roots, `${name}: selected and actual outgoing boundaries`);
-    equal(sorted(cli.dependencies.starting_expanded), sorted(initial.model.project(indexed, {...state(scope, expand, patterns), kinds}).expanded), `${name}: starting projection captured before collapse`);
-    equal(page.payload.snapshot, snapshot, `${name}: full snapshot remains immutable`);
+    equal(cli.context, browser.context, `${name}: full capture metadata`);
+    if (scenario.outgoing) equal(cli.context.outgoing, scenario.outgoing, `${name}: exact outgoing boundaries`);
     const starting = {...state(scope, expand, patterns), kinds};
-    const captured = initial.model.captureDependencies(indexed, starting, selected);
-    compare(cli, initial.model.project(indexed, {...starting, dependencies: captured, expanded: new Set(later)}), snapshot, patterns, `${name}, browser action`);
+    const before = initial.model.project(indexed, starting);
+    const captured = focus ? initial.model.captureContext(indexed, starting, focus) : before.context;
+    captured.open = !open ? [] : open === 'both' ? ['incoming', 'outgoing'] : [open];
+    const selectedScope = focus || scope;
+    const sourceExpansion = [...before.expanded].filter(id => indexed.ancestors.get(id)?.includes(selectedScope));
+    const interaction = initial.model.project(indexed, {...starting, scope: selectedScope, context: captured, expanded: new Set([...sourceExpansion, ...later])});
+    compare(cli, interaction, snapshot, patterns, `${name}, browser action`);
+    equal(page.payload.snapshot, snapshot, `${name}: embedded snapshot unchanged`);
     const compact = json(args);
-    equal(compact.dependencies, cli.dependencies, `${name}: compact selection metadata`);
+    equal(compact.context, cli.context, `${name}: compact capture`);
     equal(sorted(compact.relationships), sorted(cli.relationships.map(link => ({from: link.from, to: link.to, kind: link.kind, observations: link.evidence.length}))), `${name}: compact counts`);
     for (const format of ['text', 'mermaid']) {
       const rendered = command([...args, '--format', format]).stdout;
       for (const block of cli.blocks) assert.ok(rendered.includes(block.name), `${name}: ${format} includes ${block.id}`);
       if (format === 'mermaid') for (const id of cli.roots.filter(id => !id.startsWith('@'))) {
         const node = snapshot.elements[id];
-        assert.equal(rendered.split(node.name + ' (' + node.kind + ')').length - 1, 1, `${name}: ${id} drawn exactly once`);
+        assert.equal(rendered.split(node.name + ' (' + node.kind + ')').length - 1, 1, `${name}: ${id} rendered once`);
       }
     }
-    console.log(`PASS dependency ${name}`);
+    console.log(`PASS context ${name}`);
   }
-  // A later filter changes observations, but never follows another dependency hop.
-  const captured = initial.model.captureDependencies(indexed, state(), 'package:reader');
-  const frozen = { ...state(), dependencies: captured };
-  const hiddenTarget = initial.model.project(indexed, {...frozen, patterns: ['provider']});
-  equal(hiddenTarget.roots, ['package:reader'], 'excluded captured component disappears');
-  equal(hiddenTarget.dependencies, captured, 'filters retain the capture for restoration');
-  equal(initial.model.project(indexed, frozen).roots, ['package:provider', 'package:reader'], 'clearing filters restores captured components');
-  const typeStarting = state('workspace', [reader, `${provider}::api`]);
-  const typeCapture = initial.model.captureDependencies(indexed, typeStarting, `${reader}::Reader`);
-  const typeState = {...typeStarting, expanded: new Set(), dependencies: typeCapture};
-  const typeView = initial.model.project(indexed, typeState);
-  const hiddenTypes = initial.model.project(indexed, {...typeState, kinds: [], expanded: new Set([reader, `${provider}::api`])});
-  equal(hiddenTypes.roots, [`${provider}::api`, reader], 'hiding captured types maps boxes to their containing hierarchy');
-  equal(sorted(hiddenTypes.visible), sorted(hiddenTypes.roots), 'hidden captured roots do not expose unrelated siblings');
-  equal(hiddenTypes.dependencies, typeCapture, 'kind changes preserve component membership');
-  const selectedEvidence = view => sorted([...new Set([...view.links.flatMap(link => link.evidence), ...view.unresolved, ...view.hidden])].map(id => snapshot.uses[id]));
-  equal(selectedEvidence(hiddenTypes), selectedEvidence(typeView), 'hiding captured kinds retains every selected observation');
+  const captured = initial.model.captureContext(indexed, state(), 'package:reader');
+  captured.open = ['outgoing'];
+  const frozen = {...state('package:reader'), context: captured};
+  const hidden = initial.model.project(indexed, {...frozen, patterns: ['provider']});
+  assert.ok(!hidden.visible.has('package:provider'));
+  equal(hidden.context, captured, 'exclusion preserves capture for restoration');
+  assert.ok(initial.model.project(indexed, frozen).visible.has('package:provider'));
   const normalKindsArgs = ['--level', 'workspace', '--expand', record, '--kinds', 'struct', '--details'];
-  compare(json(normalKindsArgs), initial.model.project(indexed, {...state('workspace', [record]), kinds: ['struct']}), snapshot, [], 'deep expansion opens ancestors when requested member boxes are hidden');
-  assert.throws(() => initial.model.captureDependencies(indexed, state(), record), /displayed/, 'hidden source must first be displayed');
-  console.log(`${dependencyScenarios.length} dependency conformance scenarios passed.`);
+  compare(json(normalKindsArgs), initial.model.project(indexed, {...state('workspace', [record]), kinds: ['struct']}), snapshot, [], 'deep expansion opens ancestors when member boxes are hidden');
+  console.log(`${contextScenarios.length} focused-context conformance scenarios passed.`);
 
   // Interactive state deliberately recovers where strict CLI selection rejects.
   for (const hidden of [record, `${provider}::api`]) {
@@ -267,6 +262,57 @@ try {
   initial.model.project(indexed, state('workspace', [], ['*']));
   compare(json(['--details']), initial.model.project(indexed, state()), snapshot, [], 'clearing filters restores evidence');
   equal(initial.payload.snapshot, snapshot, 'Projection leaves snapshot immutable');
+  // A second source fixture exercises a component that participates in both
+  // directions, plus an incoming-only user and a transitive-only dependency.
+  fixtureInput = join(here, 'fixtures', 'dependencies', 'lib.rs');
+  const sharedPage = html(['--level', 'crate']);
+  const sharedSnapshot = sharedPage.payload.snapshot, sharedModel = sharedPage.model, sharedIndex = sharedModel.index(sharedSnapshot);
+  const seed = {...sharedPage.payload.initial, expanded: new Set(sharedPage.payload.initial.expanded)};
+  const selected = 'crate::selected', dependency = 'crate::dependency';
+  const context = sharedModel.captureContext(sharedIndex, seed, selected);
+  equal(context.incoming, ['crate::consumer', dependency], 'shared neighbor appears in incoming capture');
+  equal(context.outgoing, [dependency], 'only observed direct outgoing neighbor is captured');
+  for (const open of [[], ['incoming'], ['outgoing'], ['incoming', 'outgoing']]) {
+    const current = {...seed, scope: selected, context: {...context, open}, expanded: new Set()};
+    const projected = sharedModel.project(sharedIndex, current);
+    const args = ['--level', 'crate', '--focus', selected, '--details'];
+    for (const side of open) args.push('--context', side);
+    compare(json(args), projected, sharedSnapshot, [], `shared neighbor, ${open.join('+') || 'collapsed'}`);
+    assert.equal([...projected.visible].filter(id => id === dependency).length, open.length ? 1 : 0);
+    if (!open.includes('incoming')) assert.ok(projected.links.some(link => link.from === '@incoming'));
+    if (!open.includes('outgoing')) assert.ok(projected.links.some(link => link.to === '@outgoing'));
+    if (open.includes('incoming')) assert.ok(projected.links.some(link => link.from === dependency && link.to === `${selected}::Selected`));
+    if (open.includes('outgoing')) assert.ok(projected.links.some(link => link.from === `${selected}::Selected` && link.to === dependency));
+  }
+  const bothState = {...seed, scope: selected, context: {...context, open: ['incoming', 'outgoing']}, expanded: new Set([dependency])};
+  const beforeCollapse = sharedModel.project(sharedIndex, bothState);
+  const regrouped = sharedModel.project(sharedIndex, {...bothState, context: {...context, open: ['outgoing']}});
+  assert.ok(regrouped.visible.has(dependency) && regrouped.expanded.has(dependency), 'closing incoming preserves shared outgoing component and its expansion');
+  assert.ok(regrouped.links.some(link => link.from === '@incoming'));
+  assert.ok(!regrouped.visible.has('crate::consumer') && !regrouped.visible.has('crate::transitive'));
+  const selectedEvidence = view => sorted([...new Set([...view.links.flatMap(link => link.evidence), ...view.unresolved, ...view.hidden])].map(id => sharedSnapshot.uses[id]));
+  // Closing incoming removes only the incoming-only component's internal detail;
+  // each original crossing observation still has exactly one displayed owner.
+  const crossings = view => sorted(view.links.flatMap(link => link.evidence).filter(id => sharedIndex.ancestors.get(sharedSnapshot.uses[id].member || sharedSnapshot.uses[id].from)?.includes(selected) || sharedIndex.ancestors.get(sharedSnapshot.uses[id].target_member || sharedSnapshot.uses[id].to)?.includes(selected)).map(id => sharedSnapshot.uses[id]));
+  equal(crossings(regrouped), crossings(beforeCollapse), 'independent collapse preserves crossing evidence multiplicity');
+  const hiddenKinds = sharedModel.project(sharedIndex, {...bothState, kinds: ['struct']});
+  equal(selectedEvidence(hiddenKinds), selectedEvidence(beforeCollapse), 'hidden functions retain full evidence');
+  const hiddenRoot = sharedModel.project(sharedIndex, {...bothState, patterns: ['dependency']});
+  assert.ok(!hiddenRoot.visible.has(dependency));
+  equal(hiddenRoot.context, bothState.context, 'filters do not recapture');
+  assert.ok(sharedModel.project(sharedIndex, bothState).visible.has(dependency), 'clearing filters restores shared neighbor');
+  const storageContext = sharedModel.captureContext(sharedIndex, bothState, dependency);
+  assert.ok(storageContext.outgoing.includes('crate::transitive'), 'explicit refocus captures the next scope neighborhood');
+  const storageView = sharedModel.project(sharedIndex, {...bothState, scope: dependency, context: {...storageContext, open: ['outgoing']}});
+  assert.ok(storageView.visible.has('crate::transitive'), 'next neighbor appears only after explicit refocus and context disclosure');
+  const typeContext = sharedModel.captureContext(sharedIndex, {...seed, expanded: new Set([dependency])}, selected);
+  const typeState = {...seed, scope: selected, context: {...typeContext, open: ['outgoing']}, expanded: new Set()};
+  assert.ok(sharedModel.project(sharedIndex, typeState).visible.has(`${dependency}::Dependency`));
+  const hiddenTypeRoot = sharedModel.project(sharedIndex, {...typeState, kinds: []});
+  assert.ok(hiddenTypeRoot.visible.has(dependency) && !hiddenTypeRoot.visible.has(`${dependency}::Dependency`));
+  equal(hiddenTypeRoot.context, typeState.context, 'hiding a captured type changes its containing box, not membership');
+  assert.ok(!hiddenTypeRoot.visible.has('crate::unrelated'));
+  console.log('PASS shared neighbor, independent collapse, filters/kinds and focus navigation');
   console.log(`PASS intentional selection differences and reversible filters\n${scenarios.length} conformance scenarios passed; no projection drift detected.`);
 } finally {
   rmSync(fixture, {recursive: true, force: true});
