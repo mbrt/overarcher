@@ -22,7 +22,7 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## Open questions
 
-- [ ] **Q15 — Package-depth navigation** — `active (adversarial review)`, owner `coordinator`, worktree `/tmp/overarcher-q15`, branch `backlog/q15-package-depth-navigation`, base `e1abd45`. Should several root packages filter the workspace overview by outgoing dependency depth (recommended), or form one combined focused scope with directional depth controls? [Comparison](docs/tasks/q15.md). B05 implementation pauses for this interaction choice; B02 is accepted and complete.
+- [ ] **Q15 — Package-depth navigation** — `waiting-human (decision)`, owner `coordinator`, worktree `/tmp/overarcher-q15`, branch `backlog/q15-package-depth-navigation`, base `e1abd45`. Should several root packages filter the workspace overview by outgoing dependency depth (recommended), or form one combined focused scope with directional depth controls? [Reviewed comparison](docs/tasks/q15.md) (`8daace9`, no material findings). B05 implementation pauses for this interaction choice; B02 is accepted and complete.
 
 - [x] **Q14 — Expand focused surrounding context** — `done`, owner `coordinator`, removed worktree `/tmp/overarcher-q14`, branch `backlog/q14-dependency-navigation`, review base `4819cac`. User accepted focus/context flow and refined it to independently expandable **Incoming context** and **Outgoing context** nodes. [Decision](docs/design.md#selective-focused-context-2026-09-07) · [Record](docs/tasks/q14.md). Reviewed `b35c530`, integrated `9c5ffe3`, checked and question worktree removed. B02 can implement the refined interaction; no feature acceptance is inferred.
 
