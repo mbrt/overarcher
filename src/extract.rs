@@ -21,6 +21,12 @@ struct Unit {
     items: Vec<Item>,
 }
 
+// Rust uses different bases for ordinary children and explicit paths in foo.rs.
+struct ModuleLocation {
+    children: PathBuf,
+    path_attributes: PathBuf,
+}
+
 struct Scanner {
     snapshot: Snapshot,
     units: Vec<Unit>,
@@ -196,6 +202,62 @@ pub fn analyze(input: &Path) -> Result<Snapshot, Box<dyn Error>> {
     Ok(scanner.snapshot)
 }
 
+// cfg_attr can select a different file even when a direct #[path] is present.
+// Inspect attribute syntax only; never choose a cfg branch or evaluate macros.
+fn conditional_module_path(meta: &syn::Meta) -> Result<bool, String> {
+    if !meta.path().is_ident("cfg_attr") {
+        return Ok(meta.path().is_ident("path"));
+    }
+    let syn::Meta::List(list) = meta else {
+        return Err("invalid #[cfg_attr] syntax; module source selection is unknown.".into());
+    };
+    let args = list
+        .parse_args_with(syn::punctuated::Punctuated::<syn::Meta, syn::Token![,]>::parse_terminated)
+        .map_err(|_| {
+            "invalid #[cfg_attr] syntax; module source selection is unknown.".to_string()
+        })?;
+    if args.len() < 2 {
+        return Err("invalid #[cfg_attr] syntax; module source selection is unknown.".into());
+    }
+    for attr in args.iter().skip(1) {
+        if conditional_module_path(attr)? {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+fn module_path(attrs: &[syn::Attribute]) -> Result<Option<PathBuf>, String> {
+    for attr in attrs.iter().filter(|attr| attr.path().is_ident("cfg_attr")) {
+        if conditional_module_path(&attr.meta)? {
+            return Err(
+                "conditional #[path] in #[cfg_attr] is not evaluated; skipped this inclusion."
+                    .into(),
+            );
+        }
+    }
+    let paths: Vec<_> = attrs
+        .iter()
+        .filter(|attr| attr.path().is_ident("path"))
+        .collect();
+    if paths.len() > 1 {
+        return Err(
+            "multiple #[path] attributes make source selection ambiguous; skipped this inclusion."
+                .into(),
+        );
+    }
+    let Some(attr) = paths.first() else {
+        return Ok(None);
+    };
+    if let syn::Meta::NameValue(value) = &attr.meta
+        && let syn::Expr::Lit(value) = &value.value
+        && let syn::Lit::Str(path) = &value.lit
+    {
+        return Ok(Some(PathBuf::from(path.value())));
+    }
+    Err("invalid #[path]: expected a literal string; skipped this inclusion.".into())
+}
+
 impl Scanner {
     fn source(&self, file: &Path, span: Span) -> Source {
         Source {
@@ -215,9 +277,17 @@ impl Scanner {
         crate_id: &str,
         module_dir: &Path,
     ) -> Result<(), Box<dyn Error>> {
+        let mut location = ModuleLocation {
+            children: module_dir.into(),
+            path_attributes: file.parent().unwrap().into(),
+        };
         let file = fs::canonicalize(file)?;
-        if !self.active_files.insert(file.clone()) {
-            return Err(format!("recursive module file: {}", file.display()).into());
+        if self.active_files.contains(&file) {
+            self.snapshot.limitations.push(format!(
+                "Recursive module source for {module}: {}; skipped this inclusion.",
+                file.display()
+            ));
+            return Ok(());
         }
         let ast = match syn::parse_file(&fs::read_to_string(&file)?) {
             Ok(ast) => ast,
@@ -225,13 +295,34 @@ impl Scanner {
                 self.snapshot
                     .limitations
                     .push(format!("Could not parse {}: {error}", file.display()));
-                self.active_files.remove(&file);
                 return Ok(());
             }
         };
-        self.load_items(ast.items, &file, module, crate_id, module_dir)?;
+        match module_path(&ast.attrs) {
+            Ok(Some(_)) if module == crate_id => {
+                self.snapshot.limitations.push(format!(
+                    "Invalid inner #[path] on crate root {}; scanning ordinary root lookup.",
+                    file.display()
+                ));
+            }
+            Ok(Some(_)) => {
+                // rustc has already selected this source before reading its inner
+                // attributes. An inner path removes the ordinary foo.rs child
+                // directory, but does not relocate the source to its string value.
+                location.children = location.path_attributes.clone();
+            }
+            Ok(None) => {}
+            Err(reason) => {
+                self.snapshot
+                    .limitations
+                    .push(format!("Module {module} in {}: {reason}", file.display()));
+                return Ok(());
+            }
+        }
+        self.active_files.insert(file.clone());
+        let result = self.load_items(ast.items, &file, module, crate_id, &location);
         self.active_files.remove(&file);
-        Ok(())
+        result
     }
 
     fn load_items(
@@ -240,7 +331,7 @@ impl Scanner {
         file: &Path,
         module: &str,
         crate_id: &str,
-        module_dir: &Path,
+        location: &ModuleLocation,
     ) -> Result<(), Box<dyn Error>> {
         if let Some(dependencies) = self.dependencies.get(crate_id) {
             for (name, target) in dependencies {
@@ -286,36 +377,7 @@ impl Scanner {
                 );
             }
             if let Item::Mod(n) = item {
-                let id = format!("{module}::{}", n.ident);
-                if let Some((_, children)) = &n.content {
-                    self.load_items(
-                        children.clone(),
-                        file,
-                        &id,
-                        crate_id,
-                        &module_dir.join(n.ident.to_string()),
-                    )?;
-                } else if n.attrs.iter().any(|a| a.path().is_ident("path")) {
-                    self.snapshot
-                        .limitations
-                        .push(format!("Skipped #[path] module {id}."));
-                } else {
-                    let direct = module_dir.join(format!("{}.rs", n.ident));
-                    let nested = module_dir.join(n.ident.to_string()).join("mod.rs");
-                    let path = if direct.exists() { direct } else { nested };
-                    if path.exists() {
-                        self.load_file(
-                            &path,
-                            &id,
-                            crate_id,
-                            &module_dir.join(n.ident.to_string()),
-                        )?;
-                    } else {
-                        self.snapshot
-                            .limitations
-                            .push(format!("Missing source for module {id}."));
-                    }
-                }
+                self.load_module(n, file, module, crate_id, location)?;
             }
             if matches!(item, Item::Macro(_)) {
                 self.snapshot
@@ -329,6 +391,107 @@ impl Scanner {
             file: file.into(),
             items,
         });
+        Ok(())
+    }
+
+    fn module_limitation(&mut self, node: &syn::ItemMod, file: &Path, id: &str, reason: &str) {
+        let source = self.source(file, node.ident.span());
+        self.snapshot.limitations.push(format!(
+            "Module {id} at {}:{}: {reason}",
+            source.file, source.line
+        ));
+    }
+
+    fn load_module(
+        &mut self,
+        node: &syn::ItemMod,
+        file: &Path,
+        module: &str,
+        crate_id: &str,
+        location: &ModuleLocation,
+    ) -> Result<(), Box<dyn Error>> {
+        let id = format!("{module}::{}", node.ident);
+        let explicit = match module_path(&node.attrs) {
+            Ok(path) => path,
+            Err(reason) => {
+                self.module_limitation(node, file, &id, &reason);
+                return Ok(());
+            }
+        };
+        if explicit.is_some() && node.attrs.iter().any(|attr| attr.path().is_ident("cfg")) {
+            self.module_limitation(
+                node,
+                file,
+                &id,
+                "#[cfg] is not evaluated; the literal #[path] source is scanned as a conditional alternative.",
+            );
+        }
+        if let Some((_, children)) = &node.content {
+            let directory = explicit.map_or_else(
+                || location.children.join(node.ident.to_string()),
+                |path| location.path_attributes.join(path),
+            );
+            return self.load_items(
+                children.clone(),
+                file,
+                &id,
+                crate_id,
+                &ModuleLocation {
+                    children: directory.clone(),
+                    path_attributes: directory,
+                },
+            );
+        }
+        let (path, child_directory) = if let Some(explicit) = explicit {
+            let path = location.path_attributes.join(explicit);
+            let directory = path
+                .parent()
+                .unwrap_or(&location.path_attributes)
+                .to_path_buf();
+            (path, directory)
+        } else {
+            let directory = location.children.join(node.ident.to_string());
+            let direct = location.children.join(format!("{}.rs", node.ident));
+            let nested = directory.join("mod.rs");
+            if direct.exists() && nested.exists() {
+                self.module_limitation(
+                    node,
+                    file,
+                    &id,
+                    &format!(
+                        "ambiguous source: both {} and {} exist; skipped this inclusion.",
+                        direct.display(),
+                        nested.display()
+                    ),
+                );
+                return Ok(());
+            }
+            if !direct.exists() && !nested.exists() {
+                self.module_limitation(
+                    node,
+                    file,
+                    &id,
+                    &format!(
+                        "missing source: neither {} nor {} exists.",
+                        direct.display(),
+                        nested.display()
+                    ),
+                );
+                return Ok(());
+            }
+            (if direct.exists() { direct } else { nested }, directory)
+        };
+        if let Err(error) = self.load_file(&path, &id, crate_id, &child_directory) {
+            self.module_limitation(
+                node,
+                file,
+                &id,
+                &format!(
+                    "could not read source {}: {error}; skipped this inclusion.",
+                    path.display()
+                ),
+            );
+        }
         Ok(())
     }
 
