@@ -20,7 +20,7 @@ The user requested TODO-driven work, linked Markdown details, explicit readiness
 
 ## Implementation and verification
 
-- Worktree: `/tmp/overarcher-develop-backlog`; branch: `codex/develop-backlog`; base: `45fb5f2`.
+- Historical item worktree: `/tmp/overarcher-develop-backlog`, removed after verified integration; branch: `codex/develop-backlog`; base: `45fb5f2`.
 - Canonical queue: `/home/mbrt/priv/overarcher/TODO.md`; integration checkout: `/home/mbrt/priv/overarcher`, branch `main`. Merge this item's branch after required acceptance, preserving the ongoing HTML implementation. The existing working-directory copies are available for inspection and do not count as a Git merge.
 - Instructions: [develop-backlog](../../.agents/skills/develop-backlog/SKILL.md).
 - Project decision: [development workflow](../design.md#development-workflow).
@@ -81,4 +81,4 @@ The user approved this workflow on 2026-09-07 with "workflow approved", acceptin
 
 ## Handoff
 
-Human acceptance is recorded for candidate `1cfcdf0`. The workflow was merged into main at `52d0e28`, preserving the accepted HTML implementation and follow-up tickets. The approved workflow rules remain unchanged, tests and checks pass, and final independent integration review found no material issues. Implementation and reviewer ownership of the item worktree are released. Next steps are worktree removal and deletion of the completed unreferenced ticket after committing its closure evidence.
+Human acceptance is recorded for candidate `1cfcdf0`. The workflow was merged into main at `52d0e28`, preserving the accepted HTML implementation and follow-up tickets. The approved workflow rules remain unchanged, tests and checks pass, and final independent integration review found no material issues. The item worktree `/tmp/overarcher-develop-backlog` was removed after confirming clean tracked/untracked/ignored state, committed work reachable from main, and released implementation/reviewer ownership. The ticket is complete. This closure evidence is committed before deleting the unreferenced ticket and its temporary guide; lasting workflow decisions remain in `docs/design.md` and the skill.
