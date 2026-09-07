@@ -1,12 +1,12 @@
 {
-  "title": "Show one component and its direct dependencies",
-  "changed": "A new dependency action keeps the component boundaries you are already browsing. This example starts at the module level.",
-  "before": "Focus here opens a component's contents and groups external relationships as surrounding context.",
-  "after": "The new action keeps search and its direct dependency storage collapsed. Incoming consumer, unrelated and transitive-only telemetry disappear.",
+  "title": "Expand incoming and outgoing context independently",
+  "changed": "Focus here now separates Incoming context from Outgoing context. Open the side you want to explore, one level at a time.",
+  "before": "Surrounding context grouped both directions together; the earlier demo offered a separate Direct dependencies mode.",
+  "after": "Focus and expansion share one navigation flow. Incoming and outgoing context each have their own expand/collapse control.",
   "steps": [
-    "Select search, then choose Direct dependencies: only search and storage remain, initially collapsed.",
-    "Click search → storage: its evidence still includes Query's Store field and method call with source locations.",
-    "Expand storage: Store appears, while telemetry stays hidden. Choose Exit dependencies to restore the starting diagram."
+    "Select search, then choose Focus here. Expect Query between collapsed Incoming context and Outgoing context nodes.",
+    "Open Outgoing context: storage appears while incoming uses stay grouped. Expand storage to see Store; telemetry stays hidden.",
+    "Open Incoming context too: consumer appears and storage is shared rather than duplicated. Collapse one context to regroup that direction's arrows; a component still exposed by the other stays visible."
   ],
-  "feedback": "Accept this dependency-view behavior and its controls, or identify what should change."
+  "feedback": "Accept these focus and context controls, or describe what should change about selective expansion, collapse, or shared neighbors."
 }

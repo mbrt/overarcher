@@ -1,27 +1,32 @@
-# Review direct dependencies
+# Review selective incoming and outgoing context
 
-Open [the live project demo](index.html). Its opening block explains the change, before/after behavior, steps and requested feedback. This is generated Overarcher HTML with the viewer, source evidence and snapshot embedded; no server or network assets are needed. The input is the [small Rust project](fixture/Cargo.toml).
+Open [the live project demo](index.html). Its first block explains the changed behavior, what to try, and the requested feedback. The page contains its snapshot, viewer and source evidence; no server or network assets are needed. Input is the [small Rust fixture](fixture/Cargo.toml).
 
-1. Select `search`, then choose **Direct dependencies**. Only `search` and `storage` remain, initially collapsed. `consumer` is incoming-only, `telemetry` is transitive-only, and `unrelated` is referenced only by an unused import.
-2. Click `search → storage`. Expect `Query`'s field use at `src/search.rs:6` and method call at `src/search.rs:11`.
-3. Expand `storage`. `Store` appears; `telemetry` stays hidden. Choose **Exit dependencies** to return to the starting view.
+1. Select **search**, then **Focus here**. Expect **Query**, **Incoming context**, and **Outgoing context**, with both contexts initially collapsed.
+2. Open **Outgoing context**. **storage** appears; incoming uses remain grouped. Expand storage to see **Store**; **telemetry** stays hidden.
+3. Open **Incoming context** too. **consumer** appears, and storage remains one shared component. Close incoming again: consumer disappears and incoming arrows regroup; storage remains exposed through outgoing context. Each context node stays available as its expand/collapse control.
 
-For the type-level version, expose `Query` and `Store` in the ordinary view, select `Query`, and choose **Direct dependencies**. Expect `Query → Store`; the dependency action retains the boundaries already displayed.
+Click arrows to inspect the original observations: Query's field use at `src/search.rs:6`, its method call at `src/search.rs:11`, and Store's incoming signature use at `src/storage.rs:8`. The unused import of `unrelated` adds no relationship. A reciprocal relationship establishes two directions, not two copies of storage or its evidence.
 
-The user chose the current component boundaries, outgoing-only dependencies, initially collapsed components with later expansion, and retained evidence from hidden kinds. Feedback requested: accept the implemented dependency view and its controls, or identify what should change. Feature acceptance remains pending.
+Focus storage and open its outgoing context to explore its own neighborhood, including telemetry. Breadcrumbs return to enclosing scopes. Kind filters retain evidence; exclusions remove matching code and uses, and clearing them restores the view. At narrow widths, use zoom/pan to read the diagram's fitted layout.
 
-The [feature guide](../../../docs/direct-dependencies.md) explains the selection and CLI behavior. Code candidate: `369d197dc82a4a4c57d0f896c0025cf83b5b8a04` on `backlog/b02-direct-dependencies`; generated from that implementation. Ten Rust integration tests, 25 baseline plus 12 dependency conformance scenarios with additional state checks, 178 route comparisons and formatting passed. The coordinator exercised the live module/type boundary actions, source evidence, no additional hop on expansion, CLI parity, kind filtering, export, exclusions, exit/reset and desktop/390-pixel layouts without page errors. Independent reviewer `demo_intro_review` passed complete candidate `379df6e9054dbabc29248cecc3fff39636ac78ea` without material findings, including additional nested-root and dynamic-state checks. The [task notes](../../../docs/tasks/b02.md) retain the detailed review record. Human feature acceptance remains pending.
+Feedback requested: accept the revised focus/context controls, or identify behavior to change. The user chose independently expandable incoming/outgoing context; final acceptance of the implemented revision remains pending. The [feature guide](../../../docs/direct-dependencies.md) explains the state and CLI. The [task notes](../../../docs/tasks/b02.md) record implementation and review evidence.
+
+## Candidate and verification
+
+This is the revised candidate on `backlog/b02-direct-dependencies`, based on integration `5cf58f0`. It supersedes the old separate dependency-mode demo; the former code candidate `379df6e` was never accepted. Code candidate: `1fc31afaf856e1b060ba7337b5f9b8d9fb172e2c`. Ten Rust integration tests, 25 baseline plus 13 context conformance scenarios with additional interaction checks, 178 routing comparisons, formatting and whitespace checks passed. Live Chrome checks passed selective open/collapse, shared identity, source evidence, no extra hop, kinds/exclusions, CLI export parity, focus/breadcrumb/reset and desktop/390-pixel behavior. Final generated snapshot/model/viewer scripts match that browser-tested milestone and the committed source exactly. Independent review remains pending; no feature acceptance is inferred.
 
 ## Regenerate
 
-While acceptance is pending, use the feature checkout `backlog/b02-direct-dependencies`; the artifact-only integration does not add the feature to `main`. If needed, recreate its worktree with `git worktree add /tmp/overarcher-b02 backlog/b02-direct-dependencies`. These commands assume the durable integration checkout is `/home/mbrt/priv/overarcher`; adjust that path elsewhere. The fixture has no dependencies or build scripts. Cargo needs its normal dependency cache for offline builds of Overarcher.
+Until acceptance and source integration, use `/tmp/overarcher-b02` on `backlog/b02-direct-dependencies`. If needed, recreate that checkout from the retained branch. The fixture has no dependencies or build scripts. Overarcher needs its normal dependency cache for an offline build.
 
 ```sh
 cd /tmp/overarcher-b02
-demo_dir=/home/mbrt/priv/overarcher/artifacts/demos/b02
-CARGO_TARGET_DIR=/tmp/overarcher-build-b02 cargo run --offline --quiet -- "$demo_dir/fixture" \
-  --level dep_demo:lib:dep_demo --format html > "$demo_dir/index.html"
-python3 /home/mbrt/priv/overarcher/scripts/annotate-demo.py "$demo_dir/index.html" "$demo_dir/brief.json"
+CARGO_TARGET_DIR=/tmp/overarcher-build-b02 cargo build --locked --offline
+/tmp/overarcher-build-b02/debug/overarcher artifacts/demos/b02/fixture \
+  --level dep_demo:lib:dep_demo --format html > artifacts/demos/b02/index.html
+python3 /home/mbrt/priv/overarcher/scripts/annotate-demo.py \
+  artifacts/demos/b02/index.html artifacts/demos/b02/brief.json
 ```
 
-Review regenerated pages and commit artifact updates through a coordination branch. Preserve these files while review/acceptance is pending or retained tickets need them, following the [demo convention](../../../docs/prototype-demos.md).
+The opening [brief](brief.json) is preserved when regenerating. After exercising and reviewing the candidate, publish its exact artifact/fixture/guide files through a coordination branch into `/home/mbrt/priv/overarcher`; the saved page can be reviewed there while source acceptance is pending. Keep these artifacts while review/acceptance is pending or retained tickets reference them, following the [demo convention](../../../docs/prototype-demos.md).
