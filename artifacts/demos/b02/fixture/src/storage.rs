@@ -4,4 +4,6 @@ pub struct Store {
 
 impl Store {
     pub fn fetch() {}
+
+    pub fn notify(_query: &crate::search::Query) {}
 }
