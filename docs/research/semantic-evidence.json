@@ -1,0 +1,913 @@
+{
+  "date": "2026-09-07",
+  "overarcher_revision": "822d40d88d42c7832cdf75d8c0971e1a0cbe63e8",
+  "glassdb_revision": "8a3ff3695c0b094d5421329d07a8e94fe467c2f6",
+  "normalization": "LSP target URIs are made relative to each probe project root. Positions/ranges stay zero-based. Full initialize/status/log transcripts remain in temporary output and can be regenerated.",
+  "baseline": {
+    "elements": 6071,
+    "observations": 47215,
+    "by_resolution": {
+      "unresolved": 36909,
+      "syntactic_candidate": 10306
+    },
+    "by_kind": [
+      {
+        "kind": "body_type",
+        "resolution": "syntactic_candidate",
+        "count": 115
+      },
+      {
+        "kind": "body_type",
+        "resolution": "unresolved",
+        "count": 521
+      },
+      {
+        "kind": "call",
+        "resolution": "syntactic_candidate",
+        "count": 5017
+      },
+      {
+        "kind": "call",
+        "resolution": "unresolved",
+        "count": 6693
+      },
+      {
+        "kind": "construct",
+        "resolution": "syntactic_candidate",
+        "count": 395
+      },
+      {
+        "kind": "construct",
+        "resolution": "unresolved",
+        "count": 418
+      },
+      {
+        "kind": "field_access",
+        "resolution": "unresolved",
+        "count": 5336
+      },
+      {
+        "kind": "field_type",
+        "resolution": "syntactic_candidate",
+        "count": 1014
+      },
+      {
+        "kind": "field_type",
+        "resolution": "unresolved",
+        "count": 1174
+      },
+      {
+        "kind": "macro",
+        "resolution": "unresolved",
+        "count": 3668
+      },
+      {
+        "kind": "method_call",
+        "resolution": "unresolved",
+        "count": 15694
+      },
+      {
+        "kind": "signature",
+        "resolution": "syntactic_candidate",
+        "count": 3320
+      },
+      {
+        "kind": "signature",
+        "resolution": "unresolved",
+        "count": 2875
+      },
+      {
+        "kind": "trait_bound",
+        "resolution": "syntactic_candidate",
+        "count": 364
+      },
+      {
+        "kind": "trait_bound",
+        "resolution": "unresolved",
+        "count": 398
+      },
+      {
+        "kind": "type",
+        "resolution": "syntactic_candidate",
+        "count": 81
+      },
+      {
+        "kind": "type",
+        "resolution": "unresolved",
+        "count": 132
+      }
+    ],
+    "deduplicated_trait_impl_limitations": 93,
+    "glob_import_limitations": 88,
+    "ambiguous_public_glob_limitations": [
+      "Ambiguous public glob re-export for glassdb-concurr:lib:glassdb_concurr::rt::Instant.",
+      "Ambiguous public glob re-export for glassdb-concurr:lib:glassdb_concurr::rt::available_parallelism.",
+      "Ambiguous public glob re-export for glassdb-concurr:lib:glassdb_concurr::rt::in_sim.",
+      "Ambiguous public glob re-export for glassdb-concurr:lib:glassdb_concurr::rt::sleep.",
+      "Ambiguous public glob re-export for glassdb-concurr:lib:glassdb_concurr::rt::spawn.",
+      "Ambiguous public glob re-export for glassdb-concurr:lib:glassdb_concurr::rt::system_now.",
+      "Ambiguous public glob re-export for glassdb-concurr:lib:glassdb_concurr::rt::timeout."
+    ]
+  },
+  "metadata": {
+    "workspace_packages": 11,
+    "workspace_targets": 39,
+    "all_returned_packages": 405,
+    "all_returned_custom_build_targets": 58,
+    "all_returned_proc_macro_targets": 23
+  },
+  "inherited_ra_defaults": {
+    "cargo.cfgs": [
+      "debug_assertions",
+      "miri"
+    ],
+    "cargo.target": null,
+    "cargo.sysroot": "discover"
+  },
+  "glassdb": {
+    "config": {
+      "cargo": {
+        "buildScripts": {
+          "enable": false,
+          "rebuildOnSave": false
+        },
+        "allTargets": true,
+        "features": [],
+        "noDefaultFeatures": false,
+        "extraArgs": [
+          "--offline",
+          "--locked"
+        ],
+        "targetDir": "/tmp/overarcher-b06-lsp-glassdb-final/target"
+      },
+      "procMacro": {
+        "enable": false
+      },
+      "checkOnSave": false,
+      "diagnostics": {
+        "enable": false
+      },
+      "cachePriming": {
+        "enable": false
+      },
+      "cfg": {
+        "setTest": true
+      },
+      "numThreads": 2,
+      "linkedProjects": [
+        "/home/mbrt/priv/glassdb-rs/Cargo.toml"
+      ]
+    },
+    "version": "rust-analyzer 1.98.1 (48a229c 2026-09-01)",
+    "cases": [
+      {
+        "name": "receiver",
+        "file": "crates/glassdb-storage/src/structlog.rs",
+        "snippet": "self.collection.physical_prefix()",
+        "token": "physical_prefix",
+        "position": {
+          "line": 50,
+          "character": 36
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 3,
+          "result": [
+            {
+              "uri": "crates/glassdb-data/src/paths.rs",
+              "range": {
+                "start": {
+                  "line": 282,
+                  "character": 11
+                },
+                "end": {
+                  "line": 282,
+                  "character": 26
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 51
+      },
+      {
+        "name": "field",
+        "file": "crates/glassdb-storage/src/structlog.rs",
+        "snippet": "TxId::from_bytes(raw.participant_id)",
+        "token": "participant_id",
+        "position": {
+          "line": 72,
+          "character": 50
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 4,
+          "result": [
+            {
+              "uri": "crates/glassdb-proto/src/generated.rs",
+              "range": {
+                "start": {
+                  "line": 322,
+                  "character": 8
+                },
+                "end": {
+                  "line": 322,
+                  "character": 22
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 73
+      },
+      {
+        "name": "inherent_self",
+        "file": "crates/glassdb-storage/src/structlog.rs",
+        "snippet": "self.to_proto().encode_to_vec()",
+        "token": "to_proto",
+        "position": {
+          "line": 38,
+          "character": 13
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 5,
+          "result": [
+            {
+              "uri": "crates/glassdb-storage/src/structlog.rs",
+              "range": {
+                "start": {
+                  "line": 48,
+                  "character": 7
+                },
+                "end": {
+                  "line": 48,
+                  "character": 15
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 39
+      },
+      {
+        "name": "derived_method",
+        "file": "crates/glassdb-storage/src/structlog.rs",
+        "snippet": "pb::StructuralLog::decode(buf)",
+        "token": "decode",
+        "position": {
+          "line": 43,
+          "character": 37
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 6,
+          "result": []
+        },
+        "source_line_1based": 44
+      },
+      {
+        "name": "dynamic_trait_call",
+        "file": "crates/glassdb-backend/src/middleware/logger.rs",
+        "snippet": "self.inner.read(path).await",
+        "token": "read",
+        "position": {
+          "line": 44,
+          "character": 27
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": [
+            {
+              "uri": "crates/glassdb-backend/src/lib.rs",
+              "range": {
+                "start": {
+                  "line": 183,
+                  "character": 13
+                },
+                "end": {
+                  "line": 183,
+                  "character": 17
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 45
+      },
+      {
+        "name": "trait_impl_header",
+        "file": "crates/glassdb-backend/src/middleware/logger.rs",
+        "snippet": "impl Backend for BackendLogger",
+        "token": "Backend",
+        "position": {
+          "line": 42,
+          "character": 5
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 8,
+          "result": [
+            {
+              "uri": "crates/glassdb-backend/src/lib.rs",
+              "range": {
+                "start": {
+                  "line": 181,
+                  "character": 10
+                },
+                "end": {
+                  "line": 181,
+                  "character": 17
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 43
+      },
+      {
+        "name": "trait_impl_body",
+        "file": "crates/glassdb-data/src/paths.rs",
+        "snippet": "impl AsRef<str> for DbRoot {\n    fn as_ref(&self) -> &str {\n        self.as_str()",
+        "token": "as_str",
+        "position": {
+          "line": 57,
+          "character": 13
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 9,
+          "result": [
+            {
+              "uri": "crates/glassdb-data/src/paths.rs",
+              "range": {
+                "start": {
+                  "line": 24,
+                  "character": 11
+                },
+                "end": {
+                  "line": 24,
+                  "character": 17
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 58
+      },
+      {
+        "name": "generic_parameter",
+        "file": "crates/glassdb-concurr/src/shard.rs",
+        "snippet": "pub fn for_key(&self, key: &[u8]) -> &T",
+        "token": "T",
+        "position": {
+          "line": 46,
+          "character": 42
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 10,
+          "result": [
+            {
+              "uri": "crates/glassdb-concurr/src/shard.rs",
+              "range": {
+                "start": {
+                  "line": 34,
+                  "character": 5
+                },
+                "end": {
+                  "line": 34,
+                  "character": 6
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 47
+      },
+      {
+        "name": "generic_field",
+        "file": "crates/glassdb-concurr/src/shard.rs",
+        "snippet": "&self.shards[index(key, self.shards.len())]",
+        "token": "shards",
+        "position": {
+          "line": 47,
+          "character": 14
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 11,
+          "result": [
+            {
+              "uri": "crates/glassdb-concurr/src/shard.rs",
+              "range": {
+                "start": {
+                  "line": 31,
+                  "character": 4
+                },
+                "end": {
+                  "line": 31,
+                  "character": 10
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 48
+      },
+      {
+        "name": "private_glob",
+        "file": "crates/glassdb-storage/src/structlog.rs",
+        "snippet": "fn record_round_trips() {\n        let record = StructuralLog {",
+        "token": "StructuralLog",
+        "position": {
+          "line": 130,
+          "character": 21
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 12,
+          "result": [
+            {
+              "uri": "crates/glassdb-storage/src/structlog.rs",
+              "range": {
+                "start": {
+                  "line": 20,
+                  "character": 11
+                },
+                "end": {
+                  "line": 20,
+                  "character": 24
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 131
+      },
+      {
+        "name": "public_glob",
+        "file": "crates/glassdb-storage/src/structlog.rs",
+        "snippet": "fn to_proto(&self) -> pb::StructuralLog",
+        "token": "StructuralLog",
+        "position": {
+          "line": 48,
+          "character": 30
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 13,
+          "result": [
+            {
+              "uri": "crates/glassdb-proto/src/generated.rs",
+              "range": {
+                "start": {
+                  "line": 307,
+                  "character": 11
+                },
+                "end": {
+                  "line": 307,
+                  "character": 24
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 49
+      },
+      {
+        "name": "cfg_glob",
+        "file": "crates/glassdb-concurr/src/shard.rs",
+        "snippet": "rt::available_parallelism()",
+        "token": "available_parallelism",
+        "position": {
+          "line": 18,
+          "character": 46
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 14,
+          "result": [
+            {
+              "uri": "crates/glassdb-concurr/src/rt/native.rs",
+              "range": {
+                "start": {
+                  "line": 146,
+                  "character": 7
+                },
+                "end": {
+                  "line": 146,
+                  "character": 28
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 19
+      }
+    ],
+    "load_seconds": 0.806,
+    "elapsed_seconds": 6.65,
+    "confirmed_status": {
+      "configuration_errors": [],
+      "disabled": [
+        "cargo_buildScripts_enable",
+        "procMacro_enable",
+        "checkOnSave"
+      ],
+      "workspace_summary": "Workspaces:\nLoaded 351 packages across 1 workspace.\nWorkspace root folders: [AbsPath(\"/home/mbrt/priv/glassdb-rs/Cargo.toml\")]"
+    }
+  },
+  "glassdb_resources": {
+    "measurement": "/usr/bin/time -v, second probe invocation with warm filesystem/dependency caches",
+    "wall_seconds": 7.06,
+    "maximum_resident_set_kib": 1371116
+  },
+  "globs": {
+    "config": {
+      "cargo": {
+        "buildScripts": {
+          "enable": false,
+          "rebuildOnSave": false
+        },
+        "allTargets": true,
+        "features": [],
+        "noDefaultFeatures": false,
+        "extraArgs": [
+          "--offline",
+          "--locked"
+        ],
+        "targetDir": "/tmp/overarcher-b06-lsp-globs/target"
+      },
+      "procMacro": {
+        "enable": false
+      },
+      "checkOnSave": false,
+      "diagnostics": {
+        "enable": false
+      },
+      "cachePriming": {
+        "enable": false
+      },
+      "cfg": {
+        "setTest": true
+      },
+      "numThreads": 2,
+      "linkedProjects": [
+        "/tmp/overarcher-b06-glob-fixture/Cargo.toml"
+      ]
+    },
+    "version": "rust-analyzer 1.98.1 (48a229c 2026-09-01)",
+    "cases": [
+      {
+        "name": "private",
+        "file": "src/lib.rs",
+        "snippet": "fn observe_private() -> PrivateImport",
+        "token": "PrivateImport",
+        "position": {
+          "line": 16,
+          "character": 32
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 3,
+          "result": [
+            {
+              "uri": "src/lib.rs",
+              "range": {
+                "start": {
+                  "line": 3,
+                  "character": 15
+                },
+                "end": {
+                  "line": 3,
+                  "character": 28
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 17
+      },
+      {
+        "name": "restricted",
+        "file": "src/lib.rs",
+        "snippet": "fn observe_restricted() -> RestrictedImport",
+        "token": "RestrictedImport",
+        "position": {
+          "line": 23,
+          "character": 35
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 4,
+          "result": [
+            {
+              "uri": "src/lib.rs",
+              "range": {
+                "start": {
+                  "line": 4,
+                  "character": 22
+                },
+                "end": {
+                  "line": 4,
+                  "character": 38
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 24
+      },
+      {
+        "name": "enum",
+        "file": "src/lib.rs",
+        "snippet": "fn observe_variant() -> crate::definitions::Choice {\n        Variant",
+        "token": "Variant",
+        "position": {
+          "line": 31,
+          "character": 8
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 5,
+          "result": [
+            {
+              "uri": "src/lib.rs",
+              "range": {
+                "start": {
+                  "line": 6,
+                  "character": 8
+                },
+                "end": {
+                  "line": 6,
+                  "character": 15
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 32
+      },
+      {
+        "name": "named_after_glob",
+        "file": "src/lib.rs",
+        "snippet": "fn observe_named() -> named_after_glob::Renamed",
+        "token": "Renamed",
+        "position": {
+          "line": 49,
+          "character": 44
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 6,
+          "result": [
+            {
+              "uri": "src/lib.rs",
+              "range": {
+                "start": {
+                  "line": 8,
+                  "character": 15
+                },
+                "end": {
+                  "line": 8,
+                  "character": 20
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 50
+      },
+      {
+        "name": "propagated_name",
+        "file": "src/lib.rs",
+        "snippet": "fn observe_propagated_name() -> through_named_glob::Renamed",
+        "token": "Renamed",
+        "position": {
+          "line": 53,
+          "character": 56
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 7,
+          "result": [
+            {
+              "uri": "src/lib.rs",
+              "range": {
+                "start": {
+                  "line": 8,
+                  "character": 15
+                },
+                "end": {
+                  "line": 8,
+                  "character": 20
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 54
+      },
+      {
+        "name": "source_after_glob",
+        "file": "src/lib.rs",
+        "snippet": "fn observe_source() -> source_after_glob::ThroughModule",
+        "token": "ThroughModule",
+        "position": {
+          "line": 57,
+          "character": 46
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 8,
+          "result": [
+            {
+              "uri": "src/lib.rs",
+              "range": {
+                "start": {
+                  "line": 10,
+                  "character": 19
+                },
+                "end": {
+                  "line": 10,
+                  "character": 32
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 58
+      },
+      {
+        "name": "shadow",
+        "file": "src/lib.rs",
+        "snippet": "fn observe_shadow() -> Named",
+        "token": "Named",
+        "position": {
+          "line": 64,
+          "character": 31
+        },
+        "operation": "definition",
+        "response": {
+          "jsonrpc": "2.0",
+          "id": 9,
+          "result": [
+            {
+              "uri": "src/lib.rs",
+              "range": {
+                "start": {
+                  "line": 63,
+                  "character": 15
+                },
+                "end": {
+                  "line": 63,
+                  "character": 20
+                }
+              }
+            }
+          ]
+        },
+        "source_line_1based": 65
+      }
+    ],
+    "load_seconds": 0.502,
+    "elapsed_seconds": 2.916,
+    "confirmed_status": {
+      "configuration_errors": [],
+      "disabled": [
+        "cargo_buildScripts_enable",
+        "procMacro_enable",
+        "checkOnSave"
+      ],
+      "workspace_summary": "Workspaces:\nLoaded 27 packages across 1 workspace.\nWorkspace root folders: [AbsPath(\"/tmp/overarcher-b06-glob-fixture/Cargo.toml\")]"
+    }
+  },
+  "glob_syntax": {
+    "uses": [
+      {
+        "from": "crate::enum_import::observe_variant",
+        "kind": "signature",
+        "member": null,
+        "resolution": "syntactic_candidate",
+        "source": {
+          "file": "semantic-globs.rs",
+          "line": 31
+        },
+        "spelling": "crate::definitions::Choice",
+        "target_member": null,
+        "to": "crate::definitions::Choice"
+      },
+      {
+        "from": "crate::explicit_shadow::observe_shadow",
+        "kind": "signature",
+        "member": null,
+        "resolution": "syntactic_candidate",
+        "source": {
+          "file": "semantic-globs.rs",
+          "line": 65
+        },
+        "spelling": "Named",
+        "target_member": null,
+        "to": "crate::explicit_shadow::Named"
+      },
+      {
+        "from": "crate::observe_named",
+        "kind": "signature",
+        "member": null,
+        "resolution": "syntactic_candidate",
+        "source": {
+          "file": "semantic-globs.rs",
+          "line": 50
+        },
+        "spelling": "named_after_glob::Renamed",
+        "target_member": null,
+        "to": "crate::definitions::Named"
+      },
+      {
+        "from": "crate::observe_propagated_name",
+        "kind": "signature",
+        "member": null,
+        "resolution": "unresolved",
+        "source": {
+          "file": "semantic-globs.rs",
+          "line": 54
+        },
+        "spelling": "through_named_glob::Renamed",
+        "target_member": null,
+        "to": null
+      },
+      {
+        "from": "crate::observe_source",
+        "kind": "signature",
+        "member": null,
+        "resolution": "unresolved",
+        "source": {
+          "file": "semantic-globs.rs",
+          "line": 58
+        },
+        "spelling": "source_after_glob::ThroughModule",
+        "target_member": null,
+        "to": null
+      },
+      {
+        "from": "crate::private_import::observe_private",
+        "kind": "signature",
+        "member": null,
+        "resolution": "unresolved",
+        "source": {
+          "file": "semantic-globs.rs",
+          "line": 17
+        },
+        "spelling": "PrivateImport",
+        "target_member": null,
+        "to": null
+      },
+      {
+        "from": "crate::restricted_import::observe_restricted",
+        "kind": "signature",
+        "member": null,
+        "resolution": "unresolved",
+        "source": {
+          "file": "semantic-globs.rs",
+          "line": 24
+        },
+        "spelling": "RestrictedImport",
+        "target_member": null,
+        "to": null
+      }
+    ],
+    "limitations": [
+      "Fields and methods are presented under their types; actual uses are aggregated by owning type, with member/source evidence. Free functions retain their own identity.",
+      "Glob import in crate::enum_import is not resolved.",
+      "Glob import in crate::explicit_shadow is not resolved.",
+      "Glob import in crate::private_import is not resolved.",
+      "Glob import in crate::restricted_import is not resolved.",
+      "No type inference, macro expansion, cfg evaluation, external dependency analysis, or runtime call graph. Generic/trait resolution and local shadowing are unsupported.",
+      "Observes declared type paths, explicit path calls, construction, method-call and field-access syntax. Imports and visibility alone create no uses.",
+      "Public module glob re-exports use known public bindings; private/restricted glob imports and enum globs remain unresolved.",
+      "Syntax-only prototype: local name matches are candidates, not compiler-resolved facts. No purity verdict.",
+      "Unresolved public glob re-export crate::source_after_glob::nested::* in crate::source_after_glob.",
+      "Workspace path dependencies and simple re-exports support syntactic matching only; Cargo declarations alone create no actual-use relationships. All discovered targets and cfg alternatives are scanned."
+    ]
+  }
+}
