@@ -118,3 +118,7 @@ Read-only B02 preparation found that Q11 settled outgoing direction and expansio
 Cleanup retains Q03/Q04/Q07/Q09/Q13 decision worktrees and referenced completed tickets. No stale registration was found. This temporary closure coordination worktree is removed after its records and reviewed decision artifact integrate.
 
 Independent review of the Q13 artifact, queue gating and kind-filter closure records passed coordination candidate `5e3beb22` with no material findings. The final diff adds only this factual review outcome. Present the Q13 choice through the conversation and await the actual answer before B02 implementation.
+
+## Dependency-boundary decision completed
+
+The user answered Q13: “keep current component boundaries”. Independent review passed `abb54cd`, the answer integrated at `bbc1530` and matched the reviewed design record. After cleanup-readiness record `5c64528`, the clean unused `/tmp/overarcher-q13` worktree was removed. Q13 is complete and remains referenced by B02; its answer preserves Q10/Q11. B02 is now ready to implement the recorded current-boundary direct-outgoing selection. Q03/Q04/Q07/Q09 worktrees remain required; no stale registration was found.
