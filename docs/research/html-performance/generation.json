@@ -1,0 +1,8 @@
+{
+  "extraction_and_html_seconds": 2.008688259000337,
+  "binary_profile": "dev (unoptimized + debuginfo)",
+  "overarcher_revision": "822d40d88d42c7832cdf75d8c0971e1a0cbe63e8",
+  "glassdb_revision": "8a3ff3695c0b094d5421329d07a8e94fe467c2f6",
+  "glassdb_status": "?? .agents/\n?? .claude/\n",
+  "html_sha256": "e86fd590344d52a90063c164a7f9851cbe3dcf4a2134ccead02f8fc47d0006f4"
+}
