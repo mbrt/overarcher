@@ -22,7 +22,7 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## Open questions
 
-- [ ] **Q14 — Expand focused surrounding context** — `active (adversarial review)`, owner `coordinator`, worktree `/tmp/overarcher-q14`, branch `backlog/q14-dependency-navigation`, review base `4819cac`. User accepted focus/context flow and refined it to independently expandable **Incoming context** and **Outgoing context** nodes. [Decision](docs/design.md#selective-focused-context-2026-09-07) · [Record](docs/tasks/q14.md). Record/review/integrate the answer before B02 revision; no feature acceptance is inferred.
+- [ ] **Q14 — Expand focused surrounding context** — `active (cleanup)`, owner `coordinator`, worktree `/tmp/overarcher-q14`, branch `backlog/q14-dependency-navigation`, review base `4819cac`. User accepted focus/context flow and refined it to independently expandable **Incoming context** and **Outgoing context** nodes. [Decision](docs/design.md#selective-focused-context-2026-09-07) · [Record](docs/tasks/q14.md). Reviewed `b35c530` with no findings; decision integration/checks and worktree removal precede B02 revision. No feature acceptance is inferred.
 
 - [x] **Q13 — Dependency component boundaries** — `done`, owner `coordinator`, removed worktree `/tmp/overarcher-q13`, branch `backlog/q13-dependency-boundaries`, base `a286cc3`. User chose “keep current component boundaries”. [Decision](docs/design.md#direct-dependency-component-boundaries-2026-09-07). Reviewed `abb54cd`, integrated `bbc1530`, checked and question worktree removed; B02 is unblocked. [Record](docs/tasks/q13.md).
 
