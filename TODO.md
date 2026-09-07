@@ -4,8 +4,6 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## To implement
 
-- [x] **DEV-001 — done:** Autonomous backlog workflow approved on 2026-09-07, independently reviewed, merged at `52d0e28`, and checked; its item worktree was removed. See the [task brief](docs/tasks/DEV-001-development-workflow.md) and [design](docs/design.md#development-workflow).
-- [x] **HTML-001 — done:** Interactive HTML prototype accepted on 2026-09-07, independently reviewed, merged at `7c9248c`, and checked; its item worktree was removed. See the [task brief](docs/tasks/HTML-001-interactive-exploration.md) and [design](docs/design.md#interactive-html-exploration).
 - [ ] Filter displayed elements by kind, e.g. include only structs and exclude functions.
 - [ ] Focus on one component plus only its direct observed dependencies (one hop), hiding unrelated components.
 - [ ] Keep browser and CLI projection semantics aligned as filtering and selection evolve; evaluate shared projection code or conformance fixtures before stabilizing the HTML output.
