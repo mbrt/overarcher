@@ -77,6 +77,13 @@ Run the demo yourself before presenting it. Label live results and mockups accur
 
 Record the human's actual answer and which candidate it covers. Requested changes return the item to `active`; implement, check, and run adversarial review on the revision before requesting acceptance again. If later changes, including integration or conflict resolution, change accepted behavior or invalidate the demonstrated acceptance criteria, refresh the artifact/demo and obtain human acceptance again before `done`. Mechanically equivalent integration may retain acceptance when its equivalence and checks are recorded; a new commit hash alone does not require another human review. Human acceptance is separate from permission to publish or deploy.
 
+## Prototypes and demos
+
+- Build prototypes by evolving the runnable project directly.
+- Start every prototype or review demo with a visible text block explaining what changed, the relevant before/after behavior, what to try and expect, and the exact feedback needed. Preserve this introduction when regenerating the demo.
+- Preserve review demos in committed `artifacts/demos/<item-id>/` directories. Include the ready-to-open entry page, required assets/data, and a short README identifying the candidate, feedback request, and regeneration or restart commands. Use relative asset links. Present links from the durable integration checkout, including while feature acceptance is pending; integrate artifact-only updates through a coordination branch without treating them as feature acceptance. `/tmp` is for disposable build caches and intermediate output, not the only copy of a review artifact.
+- Keep demo artifacts while review or acceptance is pending or another retained ticket references them. At ticket cleanup, preserve reusable demos and lasting evidence in project docs/assets, repair links, and delete disposable artifact directories once no longer needed. Commit deletions through the existing cleanup procedure; Git history retains the prior versions.
+
 ## Integration and resumption
 
 Successful review means the applicable checks pass, the adversarial reviewer has no unresolved material findings, and all required human decisions and acceptance are recorded. For new features, that includes the human's acceptance of the demonstrated behavior. Successful review authorizes the coordinator to merge the item branch into the designated integration branch autonomously, with no separate merge-approval prompt. Passing technical review alone does not settle an important tradeoff or constitute feature acceptance.
