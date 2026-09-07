@@ -58,3 +58,9 @@ Q09 reviewed brief `3bbb641` (factual review commit `a8563c1`) in `/tmp/overarch
 ## Ticket cleanup checkpoint
 
 Removed the completed projection-conformance ticket and its dedicated brief after closure records were committed at `37ab453`. Checked the canonical queue and retained/active item briefs: no other ticket refers to that item. The reusable [conformance guide](../projection-conformance.md), executable test, and fixtures remain; no permanent document linked to the deleted brief. Review/correction/merge/cleanup evidence remains in Git history. Measurement and semantic-research tickets stay because pending decisions and implementation tickets still reference them.
+
+## Current review and decision preparation
+
+B09a candidate `03b0aa4` is frozen under reviewer `b06_semantic`; live demo `/tmp/overarcher-b09a-demo/demo.html` remains available, and acceptance will follow technical review. B04c is a bounded behavior-preserving optimization of B04a's measured repeated edge scans: owner `b04_performance`, `/tmp/overarcher-b04c`, branch `backlog/b04c-edge-routing`, base `e09d772`, cache/artifacts `/tmp/overarcher-build-b04c` and `/tmp/overarcher-b04c-artifacts`. It touches routing internals, independent from B01's controls/projection, with exact route/evidence equivalence required and no camera/navigation changes.
+
+Reviewed Q03 (`fe3d146` by `b06_semantic`), Q04 (`3f29451` by `b03_conformance`), and Q07 (`5113331` by `b03_conformance`) briefs were presented with options/consequences and recommendations through asynchronous input. Each awaits an actual answer; their branch worktrees remain needed. No proposed interface authority, finding threshold, or identity strategy is selected.
