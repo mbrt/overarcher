@@ -53,4 +53,8 @@ Expected decision: these scenarios preserve autonomy while retaining human contr
 - Candidate `7da4ee2` received independent adversarial review. One material finding: integration could change behavior after human acceptance without renewing that acceptance.
 - **Implement:** acceptance now becomes stale when later edits change accepted behavior or invalidate the demonstrated criteria. Repeat guided human acceptance for those changes; record equivalence and checks for mechanical integration.
 - **Implement (optional review suggestion):** record the canonical TODO path and designated integration checkout/branch to make resumption explicit.
-- Revised candidate and dispositions will be returned to the reviewer before handoff.
+- The reviewer examined revised candidate `71050e4` and these dispositions: no unresolved material findings or introduced contradictions. The canonical rules match that reviewed candidate; later edits record the handoff only.
+
+## Handoff
+
+The instruction changes are being integrated into the canonical checkout, preserving its ongoing HTML implementation. The task remains unchecked until human acceptance is recorded. Its isolated branch/worktree is retained for inspection and any requested changes. Next action: review the three scenarios above and record the human's response.
