@@ -700,8 +700,11 @@ function render(message = '') {
     const nodes = [...$('graph').querySelectorAll('[data-node]')];
     const target = candidates.map(id => nodes.find(node => node.dataset.node === id)).find(Boolean);
     (target || $('breadcrumbs').lastElementChild)?.focus({preventScroll: true});
-  } else if (focused?.dataset.removeContext) $('restore-removed').focus({preventScroll: true});
-  else if (restoreNavigation || (focused && (focused.disabled || !focused.getClientRects().length))) $('breadcrumbs').lastElementChild?.focus({preventScroll: true});
+  } else if (focused?.dataset.removeContext) {
+    const control = $('graph').querySelector(`[data-remove-context="${focused.dataset.removeContext}"]`);
+    const recovery = !$('restore-removed').hidden ? $('restore-removed') : $('breadcrumbs').lastElementChild;
+    (control || recovery)?.focus({preventScroll: true});
+  } else if (restoreNavigation || (focused && (focused.disabled || !focused.getClientRects().length))) $('breadcrumbs').lastElementChild?.focus({preventScroll: true});
 }
 
 function applyCamera() { $('graph').setAttribute('viewBox', `${camera.x} ${camera.y} ${camera.width} ${camera.height}`); }
