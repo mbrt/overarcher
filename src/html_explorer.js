@@ -4,6 +4,7 @@ const model = OverarcherModel.index(payload.snapshot), elements = payload.snapsh
 const initialState = () => ({scope: payload.initial.scope, expanded: new Set(payload.initial.expanded), patterns: [...payload.initial.patterns], kinds: payload.initial.kinds == null ? null : [...payload.initial.kinds], context: payload.initial.context ? structuredClone(payload.initial.context) : null, viewRemoved: new Set(payload.initial.view_removed || [])});
 let state = initialState(), view, selection = null, camera, bounds;
 const undoHistory = [];
+let hoveredContext = null, focusedContext = null, contextHighlights = {};
 const $ = id => document.getElementById(id);
 const name = id => id === '@incoming' ? 'Incoming context' : id === '@outgoing' ? 'Outgoing context' : id === '@self' ? 'This component' : elements[id]?.name || id;
 const count = n => n.toLocaleString();
@@ -48,12 +49,23 @@ function undo() {
   render('Previous view restored.');
   if (previous.camera) { camera = previous.camera; applyCamera(); }
 }
-function dismissContext(side) {
-  change(`${name('@' + side)} removed from view. Undo or Restore removed brings it back.`, () => {
-    state.context.dismissed = [...new Set([...(state.context.dismissed || []), side])].sort();
-    state.context.open = state.context.open.filter(value => value !== side);
-    selection = null;
+function canRemoveComponent(id) {
+  return view.visible.has(id) && !model.ancestors.get(view.scope)?.includes(id);
+}
+function removeComponent(id) {
+  if (!canRemoveComponent(id)) return;
+  change(`${name(id)} removed from view; its uses remain in surrounding boxes or context.`, () => {
+    state.viewRemoved.add(id); selection = null;
   });
+}
+function contextDetails(side) {
+  const boundaries = new Set(state.context[side]);
+  const parents = new Set([...boundaries].flatMap(id => model.ancestors.get(id) || []));
+  const inside = id => id === '@self' || model.ancestors.get(id)?.includes(view.scope);
+  const nodes = new Set(state.context.open.includes(side) ? [...view.visible].filter(id => !inside(id) && (parents.has(id) || model.ancestors.get(id)?.some(parent => boundaries.has(parent)))) : []);
+  const neighbors = [...nodes].filter(id => !model.ancestors.get(id).slice(1).some(parent => nodes.has(parent)));
+  const edges = new Set(view.pairs.filter(pair => side === 'incoming' ? pair.from === '@incoming' || (inside(pair.to) && !inside(pair.from)) : pair.to === '@outgoing' || (inside(pair.from) && !inside(pair.to))).map(pair => pair.key));
+  return {nodes, edges, count: neighbors.length};
 }
 function toggleContext(side, collapse = false) {
   const removed = OverarcherModel.contextRemovalRoots(model, state, side);
@@ -233,16 +245,25 @@ function draw() {
     const removedContents = box.id === '@self' && ownRemovalRoots().length > 0;
     const expandable = Boolean(contextSide) || removedContents || view.activeChildren(box.id).length > 0;
     const opened = contextSide ? state.context.open.includes(contextSide) : box.inside;
-    const label = `${name(box.id)}${removedNeighbors || removedContents ? ', reveal removed components' : expandable ? (opened ? ', collapse' : ', expand') : ', inspect'}`;
+    const label = `${name(box.id)}${contextNode ? ' for ' + name(view.scope) : ''}${removedNeighbors || removedContents ? ', reveal removed components' : expandable ? (opened ? ', collapse' : ', expand') : ', inspect'}`;
     const group = svg('g', {class: `node${contextNode ? ' context' : ''}${box.inside ? ' group' : ''}`, 'data-node': box.id, 'aria-label': label, transform: `translate(${box.x},${box.y})`});
     if (expandable) group.setAttribute('aria-expanded', Boolean(opened));
     group.append(svg('rect', {width: box.width, height: box.inside ? 46 : box.height, rx: contextNode ? 18 : 7}));
-    group.append(svg('text', {x: 13, y: 18, class: 'kind'}, (elements[box.id]?.kind || 'context').replaceAll('_', ' ').toUpperCase()));
+    const kind = contextNode ? `CONTEXT FOR ${name(view.scope)}` : elements[box.id].kind.replaceAll('_', ' ').toUpperCase();
+    const maxKindChars = Math.floor((box.width - (contextNode ? 28 : 52)) / 6.5);
+    group.append(svg('text', {x: 13, y: 18, class: 'kind'}, kind.length > maxKindChars ? kind.slice(0, maxKindChars - 1) + '…' : kind));
     const maxChars = Math.floor((box.width - 50) / 8.5), title = name(box.id);
     group.append(svg('text', {x: 13, y: 37, class: 'name'}, title.length > maxChars ? title.slice(0, maxChars - 1) + '…' : title));
     if (expandable) group.append(svg('text', {x: box.width - 24, y: 36}, opened && !removedNeighbors ? '−' : '+'));
-    if (!box.inside) group.append(svg('text', {x: 13, y: 59, class: 'kind'}, removedNeighbors || removedContents ? 'Click to reveal removed components' : contextSide ? (opened ? 'Click to collapse context' : 'Click to reveal direct neighbors') : expandable ? `${view.activeChildren(box.id).length} components · click to open` : 'Click to inspect'));
-    group.append(svg('title', {}, elements[box.id]?.id || title));
+    const contextSummary = contextSide ? opened ? `${contextHighlights[contextSide].count} shown · ${removedNeighbors ? '+ reveal hidden' : '− collapse'}` : 'Collapsed · + reveal neighbors' : removedContents ? '+ reveal removed contents' : null;
+    if (!box.inside) group.append(svg('text', {x: 13, y: 59, class: 'kind'}, contextSummary || (expandable ? `${view.activeChildren(box.id).length} components · click to open` : 'Click to inspect')));
+    group.append(svg('title', {}, elements[box.id]?.id || `${title} for ${name(view.scope)} (${view.scope}). Hover or focus to highlight its neighbors and crossing uses.`));
+    if (contextSide) {
+      group.onmouseenter = () => { hoveredContext = contextSide; highlight(); };
+      group.onmouseleave = () => { hoveredContext = null; highlight(); };
+      group.onfocus = () => { hoveredContext = null; focusedContext = contextSide; highlight(); };
+      group.onblur = () => { focusedContext = null; highlight(); };
+    }
     accessibleClick(group, () => {
       if (contextSide) {
         toggleContext(contextSide);
@@ -258,10 +279,11 @@ function draw() {
         });
       } else { selection = {node: box.id}; inspect(); highlight(); }
     }); graph.append(group);
-    if (contextSide) {
-      const remove = svg('g', {class: 'context-remove', 'data-remove-context': contextSide, 'aria-label': `Remove ${name(box.id)} from view`, transform: `translate(${box.x + box.width - 22},${box.y + 14})`});
-      remove.append(svg('rect', {x: -12, y: -10, width: 24, height: 20, rx: 4}), svg('text', {x: 0, y: 5, 'text-anchor': 'middle'}, '×'), svg('title', {}, 'Remove from view · Undo to restore'));
-      accessibleClick(remove, () => dismissContext(contextSide));
+    if (!contextNode) {
+      const removable = canRemoveComponent(box.id);
+      const remove = svg('g', {class: 'component-remove', 'data-remove-node': box.id, 'aria-label': `Remove ${name(box.id)} from view`, 'aria-disabled': String(!removable), transform: `translate(${box.x + box.width - 22},${box.y + 14})`});
+      remove.append(svg('rect', {x: -12, y: -10, width: 24, height: 20, rx: 4}), svg('text', {x: 0, y: 5, 'text-anchor': 'middle'}, '×'), svg('title', {}, removable ? 'Remove from view · Undo to restore' : 'Contains the current focus; focus its parent to remove it.'));
+      accessibleClick(remove, () => removeComponent(box.id));
       graph.append(remove);
     }
   }
@@ -279,8 +301,16 @@ function draw() {
 }
 
 function highlight() {
-  for (const node of $('graph').querySelectorAll('.node')) node.classList.toggle('selected', node.dataset.node === selection?.node);
-  for (const edge of $('graph').querySelectorAll('.relationship')) edge.classList.toggle('selected', edge.dataset.edge === selection?.edge);
+  const selectedSide = ['@incoming', '@outgoing'].includes(selection?.node) ? selection.node.slice(1) : null;
+  const related = contextHighlights[hoveredContext || focusedContext || selectedSide];
+  for (const node of $('graph').querySelectorAll('.node')) {
+    node.classList.toggle('selected', node.dataset.node === selection?.node);
+    node.classList.toggle('context-related', related?.nodes.has(node.dataset.node) || false);
+  }
+  for (const edge of $('graph').querySelectorAll('.relationship')) {
+    edge.classList.toggle('selected', edge.dataset.edge === selection?.edge);
+    edge.classList.toggle('context-related', related?.edges.has(edge.dataset.edge) || false);
+  }
 }
 function focus(id) {
   change(`Focused on ${name(id)}.`, () => {
@@ -308,13 +338,13 @@ function inspect() {
     evidenceList(panel, view.unresolved);
   } else if (selection?.node?.startsWith('@')) {
     const id = selection.node;
-    panel.append(element('h2', name(id)), element('p', id === '@incoming' ? 'External components that use this focused component. Reveal neighbors or remove this direction from the view.' : id === '@outgoing' ? 'External components used by this focused component. Reveal neighbors or remove this direction from the view.' : 'Uses owned by the focused component, including contents removed from view.'));
+    panel.append(element('h2', `${name(id)} for ${name(view.scope)}`), element('p', id === '@incoming' ? `Components outside ${name(view.scope)} that use its contents.` : id === '@outgoing' ? `Components outside ${name(view.scope)} used by its contents.` : `Uses owned by ${name(view.scope)}, including contents removed from view.`));
+    panel.append(element('p', 'This pair belongs to the focused scope. Expanding a neighbor opens its code contents; Focus here on that neighbor switches to its context.', 'muted'));
     const actions = element('div', undefined, 'actions');
     if (id === '@incoming' || id === '@outgoing') {
       const side = id.slice(1);
       if (state.context.open.includes(side)) actions.append(button('Collapse context', () => toggleContext(side, true)));
       if (!state.context.open.includes(side) || OverarcherModel.contextRemovalRoots(model, state, side).length) actions.append(button('Reveal components', () => toggleContext(side), 'primary'));
-      actions.append(button('Remove from view', () => dismissContext(side)));
     } else if (ownRemovalRoots().length) actions.append(button('Restore removed contents', restoreContents, 'primary'));
     panel.append(actions);
     for (const link of view.pairs.filter(p => p.from === id || p.to === id)) {
@@ -326,14 +356,7 @@ function inspect() {
     if (node.source) panel.append(element('p', `${node.source.file}:${node.source.line}`, 'path'));
     const actions = element('div', undefined, 'actions');
     actions.append(button('Focus here', () => focus(node.id), 'primary'));
-    if (view.visible.has(node.id)) {
-      const remove = button('Remove from view', () => change(`${node.name} removed from view; its uses remain in the surrounding boxes or context.`, () => {
-        state.viewRemoved.add(node.id); selection = null;
-      }));
-      remove.disabled = model.ancestors.get(view.scope)?.includes(node.id) || false;
-      actions.append(remove);
-      if (remove.disabled) panel.append(element('p', 'This box contains the current focus. Focus on its parent to remove it from that view.', 'muted'));
-    }
+    if (view.visible.has(node.id)) panel.append(element('p', canRemoveComponent(node.id) ? 'Use × on this box to fold it back into the surrounding boxes or context.' : 'This box contains the current focus. Focus on its parent to remove it from that view.', 'muted'));
     panel.append(actions);
     panel.append(element('p', `${view.activeChildren(node.id).length} immediate components.`, 'muted'));
     const related = view.pairs.filter(p => p.from === node.id || p.to === node.id);
@@ -366,6 +389,8 @@ function render(message = '') {
   view = OverarcherModel.project(model, state);
   if (view.scope !== state.scope) message = 'The focused component was hidden; showing its nearest visible parent.';
   state.scope = view.scope; state.expanded = new Set(view.expanded); state.context = view.context; state.viewRemoved = new Set(view.removalRoots);
+  hoveredContext = null; focusedContext = null;
+  contextHighlights = Object.fromEntries(['incoming', 'outgoing'].map(side => [side, contextDetails(side)]));
   $('breadcrumbs').replaceChildren();
   const chain = [...(model.ancestors.get(view.scope) || [])].reverse();
   for (const id of chain) {
@@ -375,11 +400,12 @@ function render(message = '') {
     $('breadcrumbs').append(crumb);
   }
   $('view-summary').textContent = `${view.visible.size} components · ${view.pairs.length} relationships · ${view.expanded.size} expanded`;
-  const dismissed = state.context.dismissed || [];
+  $('context-owner').textContent = `Context for ${name(view.scope)}`;
+  $('context-owner').title = view.scope;
   $('undo').disabled = !undoHistory.length;
-  $('restore-removed').hidden = !state.viewRemoved.size && !dismissed.length;
+  $('restore-removed').hidden = !state.viewRemoved.size;
   $('removal-summary').hidden = $('restore-removed').hidden;
-  $('removal-summary').textContent = [`${count(state.viewRemoved.size)} ${state.viewRemoved.size === 1 ? 'box' : 'boxes'} removed from view`, ...dismissed.map(side => `${name('@' + side)} removed`)].join(' · ') + '. Undo or Restore removed brings them back.';
+  $('removal-summary').textContent = `${count(state.viewRemoved.size)} ${state.viewRemoved.size === 1 ? 'box' : 'boxes'} removed from view. Undo or Restore removed brings them back.`;
   $('initial-exclusions').hidden = !state.patterns.length;
   $('exclusion-summary').textContent = `This file starts with ${count(view.removed.size)} elements and ${count(view.removedObservations)} observations excluded.`;
   for (const input of $('kinds').querySelectorAll('input')) input.checked = state.kinds == null || state.kinds.includes(input.value);
@@ -394,8 +420,8 @@ function render(message = '') {
     const nodes = [...$('graph').querySelectorAll('[data-node]')];
     const target = candidates.map(id => nodes.find(node => node.dataset.node === id)).find(Boolean);
     (target || $('breadcrumbs').lastElementChild)?.focus({preventScroll: true});
-  } else if (focused?.dataset.removeContext) {
-    const control = $('graph').querySelector(`[data-remove-context="${focused.dataset.removeContext}"]`);
+  } else if (focused?.dataset.removeNode) {
+    const control = [...$('graph').querySelectorAll('[data-remove-node]')].find(node => node.dataset.removeNode === focused.dataset.removeNode);
     const recovery = !$('restore-removed').hidden ? $('restore-removed') : $('breadcrumbs').lastElementChild;
     (control || recovery)?.focus({preventScroll: true});
   } else if (restoreNavigation || (focused && (focused.disabled || !focused.getClientRects().length))) $('breadcrumbs').lastElementChild?.focus({preventScroll: true});
@@ -436,7 +462,7 @@ window.addEventListener('pointercancel', () => { drag = null; });
 $('fit').onclick = fit; $('zoom-in').onclick = () => zoom(.8); $('zoom-out').onclick = () => zoom(1.25);
 $('undo').onclick = undo;
 $('undo').title = 'Undo the last diagram change (Ctrl+Z / ⌘Z)';
-$('restore-removed').onclick = () => change('Removed components and context restored.', () => { state.viewRemoved.clear(); state.context.dismissed = []; selection = null; });
+$('restore-removed').onclick = () => change('Removed components restored.', () => { state.viewRemoved.clear(); selection = null; });
 $('collapse').onclick = () => change('All components and contexts collapsed.', () => { state.expanded.clear(); state.context.open = []; });
 $('reset').onclick = () => change('Initial view restored.', () => { state = initialState(); selection = null; $('search').value = ''; });
 $('restore-excluded').onclick = () => change('Initially excluded components and observations restored.', () => { state.patterns = []; selection = null; });

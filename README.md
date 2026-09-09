@@ -49,14 +49,14 @@ Exclusions apply to focused and expanded views and to `--all`. The workspace roo
 
 Use `--kinds struct` to display structs with their containing hierarchy, or choose several kinds, such as `--kinds struct enum trait`. Available kinds are `struct`, `enum`, `trait`, `type_alias`, `function`, `method`, and `field`; `all` restores every kind and `none` leaves the hierarchy. Packages, crates, modules, and ancestors needed to reach selected kinds stay available. Hidden functions and members still contribute their observations to the nearest displayed ancestor. Wildcard exclusions continue to remove both subtrees and their uses. `--kinds` selects a view and cannot filter a complete `--all` snapshot.
 
-Use **Remove from view** on a selected box to fold its connections into surrounding boxes or context. **Undo** recovers the preceding diagram. Context boxes have a **×** action to dismiss a direction, and **Restore removed** restores removed boxes and context controls. These actions replace the browser's Hide components pattern field; Show element kinds remains available. `--remove BLOCK...` and `--dismiss-context incoming|outgoing|both|none` reproduce these selections in CLI output. See [direct diagram manipulation](docs/direct-manipulation.md).
+Use **×** on a component box to fold its connections into surrounding boxes or context. **Undo** recovers the preceding diagram, and **Restore removed** restores removed components. Context boxes only expand and collapse. These actions replace the browser's Hide components pattern field; Show element kinds remains available. `--remove BLOCK...` reproduces component removals in CLI output. See [direct diagram manipulation](docs/direct-manipulation.md).
 
 ```sh
 cargo run -- fixtures/catalog --level catalog:lib:catalog --expand search storage --kinds struct
 cargo run -- ~/priv/glassdb-rs --format html --level glassdb_storage --kinds struct > /tmp/glassdb-structs.html
 ```
 
-Focused views have separate **Incoming context** and **Outgoing context** nodes. Click either to reveal that direction's directly connected external components, using the component boundaries visible before focus. Each side opens and closes independently. A shared neighbor is displayed once; closing one side groups its arrows again while the other side can keep that neighbor visible. The context nodes remain available as collapse controls after opening.
+Focused views have one **Incoming context** and **Outgoing context** pair for the focused scope. Each context names its owner; hover or keyboard focus highlights its revealed neighbors and crossing arrows. Click either to reveal that direction's directly connected external components, using the component boundaries visible before focus. Each side opens and closes independently. A shared neighbor is displayed once; closing one side groups its arrows again while the other side can keep that neighbor visible. The context nodes remain available as collapse controls after opening.
 
 ```sh
 # Focus here from a module view, then disclose outgoing neighbors.
@@ -87,14 +87,14 @@ cargo run --quiet -- ~/priv/glassdb-rs --format html --exclude 'glassdb-bench-*'
 - Click a component to expand or collapse it. Its siblings stay visible.
 - Open **Incoming context** or **Outgoing context** independently to disclose direct neighbors; click the same context node again to group that direction.
 - Use **Focus here** in the component panel to explore its contents, then the breadcrumbs to return to a parent.
-- Select a box and choose **Remove from view** to regroup its connections into context. Reveal it again through context, or use **Undo** / **Restore removed**. Use **×** on a context box to dismiss that direction. Files generated with CLI exclusions offer **Restore excluded components**.
+- Use **×** on a component box to regroup its connections into context. Reveal it again through context, or use **Undo** / **Restore removed**. Context boxes remain available and only expand/collapse. Files generated with CLI exclusions offer **Restore excluded components**.
 - Choose **Show element kinds** or **Structs only** to hide boxes while retaining their uses; **All kinds** restores them. Containers stay available, and hidden focused elements move to a visible ancestor.
 - Use **Find a component** to locate a module or type directly, including inside collapsed components.
 - Click an arrow to inspect counts, use kinds, and source locations. Widths and the min/median/max legend update with the current view.
 - Drag the diagram to pan; scroll or use the buttons to zoom. **Fit** frames the whole view.
 - **Export view JSON** downloads the current selection and its evidence for agents or automation.
 
-`--level`, `--expand`, `--exclude`, `--kinds`, `--focus`, `--context`, and `--context-expand` set the initial view; **Reset view** restores it. HTML always includes the complete snapshot and evidence, so `--details` is unnecessary and `--all` is rejected. Filters hide data in the view; they do not remove it from the file. The file does not watch source changes or save browser state. Re-run the command to refresh the snapshot.
+`--level`, `--expand`, `--exclude`, `--kinds`, `--focus`, `--context`, `--context-expand`, and `--remove` set the initial view; **Reset view** restores it. HTML always includes the complete snapshot and evidence, so `--details` is unnecessary and `--all` is rejected. Filters hide data in the view; they do not remove it from the file. The file does not watch source changes or save browser state. Re-run the command to refresh the snapshot.
 
 This iteration explores whether direct expansion and filtering make real projects easier to navigate. Large expansions can still become crowded; focusing and zooming provide ways to explore them. See the [design and open questions](docs/design.md#interactive-html-exploration).
 

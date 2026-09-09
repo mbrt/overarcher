@@ -10,17 +10,17 @@ flowchart LR
     Q --> O["Outgoing context +"]
 ```
 
-Context boxes use pale blue fills, dashed outlines and rounder corners; actual code components retain solid green styling. The context appearance persists when expanded, hovered or selected. Contexts also offer removal and restoration through the [direct diagram controls](direct-manipulation.md); removing a real neighbor folds its crossing uses back into context.
+Context boxes use pale blue fills, dashed outlines and rounder corners; actual code components retain solid green styling. The context appearance persists when expanded, hovered or selected. Contexts only expand and contract. The [direct diagram controls](direct-manipulation.md) put × on real components; removing a neighbor folds its crossing uses back into context.
 
 **Incoming context** contains components that use the focused code. **Outgoing context** contains components used by the focused code. Open either node to reveal one level of direct neighboring components, initially collapsed. Each direction expands and collapses independently; the context control remains available after opening it. This follows the [selective-context decision](design.md#selective-focused-context-2026-09-07).
 
-The context uses the component boundaries from the view before focusing. In the demo, start at the module view, select `search`, and choose **Focus here**. `Query` is inside the focused module. Open outgoing context to reveal `storage`; incoming uses stay grouped. Expanding `storage` reveals `Store`, without introducing transitive-only `telemetry`. To explore storage's own neighborhood, focus it and open its context.
+The context uses the component boundaries from the view before focusing. In the demo, start at the module view, select `search`, and choose **Focus here**. `Query` is inside the focused module. Open outgoing context to reveal `storage`; incoming uses stay grouped. Expanding `storage` reveals `Store`, without introducing transitive-only `telemetry`. Both context boxes still belong to `search`: expanding code contents does not create another context pair. To explore storage's own neighborhood, focus it and open its context. The current [diagram demo](../artifacts/demos/b16/index.html) labels each context's owner and highlights its revealed neighbors on hover or keyboard focus.
 
 Open incoming context too. `consumer` appears, and the shared `storage` component is shown once: `Query` uses `Store`, while `Store::notify` accepts a `Query`. Click arrows to inspect the actual observations and source locations. Collapsing incoming context regroups incoming relationships while storage stays visible through outgoing context; collapsing outgoing works symmetrically. A real component's identity and evidence are not duplicated just because both directions expose it.
 
 Breadcrumbs navigate to enclosing scopes. **Focus here** on a revealed component explores that component's contents and context. There is no separate **Direct dependencies** mode or **Exit dependencies** control. Reset restores the generated file's initial selection.
 
-Kind filters hide boxes while retaining their observations. Wildcard exclusions remove matching subtrees and connected observations; clearing filters restores them. Opening or expanding a context does not turn unused imports, unrelated code, or transitive-only relationships into direct neighbors.
+Kind filters hide boxes while retaining their observations. CLI wildcard exclusions remove matching subtrees and connected observations; **Restore excluded components** restores them in the browser. Opening or expanding a context does not turn unused imports, unrelated code, or transitive-only relationships into direct neighbors.
 
 ## Command line
 

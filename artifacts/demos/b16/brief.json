@@ -1,14 +1,13 @@
 {
-  "title": "Shape the diagram with Remove and Undo",
-  "changed": "Remove from view replaces the Hide components field. Removed boxes fold their connections into context. Context boxes have a remove action, and Undo / Restore removed recover the view. Show element kinds stays available.",
-  "before": "Hide excluded both a component and its observations from the selected view.",
-  "after": "Removing a real box keeps its uses in the surrounding component or blue context box. Removing a whole direction hides that direction until restored.",
+  "title": "Component \u00d7 and context with a clear owner",
+  "changed": "Real component boxes now have \u00d7 controls. Context boxes only expand and contract. Each context names its focused owner and highlights the neighbors it controls.",
+  "before": "Removal lived in the side panel, context could be dismissed, and expanded context controls did not show which component they belonged to.",
+  "after": "\u00d7 folds a real box into context. Context stays available, labels show \u201cContext for search\u201d, and hover or keyboard focus highlights its revealed neighbors and crossing arrows.",
   "steps": [
-    "This page starts focused on search with both contexts open. Select storage, then Remove from view. Storage disappears; its uses remain grouped into the blue context boxes.",
-    "Click + on Outgoing context to reveal storage again. Use Undo to step back through the diagram changes.",
-    "Click \u00d7 on Incoming context. Its arrows disappear while storage remains exposed through outgoing context. Restore removed brings the incoming control back.",
-    "Remove Query. Its uses move into This component; click that context to restore Query. Try Show element kinds and inspect an arrow to check its original source evidence.",
-    "Use the breadcrumbs to return to the module view, then Focus here on a component. Each focus starts a fresh view; Undo returns to the previous one."
+    "Hover Incoming context, then Outgoing context. Both belong to search. Incoming highlights consumer and storage; outgoing highlights storage. The shared storage box appears once.",
+    "Click \u00d7 on storage without opening it first. Its connections fold into context. Click + on Outgoing context to reveal it again, or Undo the removal.",
+    "Contract Incoming context. Storage remains through outgoing context, while incoming arrows return to the incoming context box. Context itself has no \u00d7.",
+    "Open storage to see Store: the context still belongs to search. Choose Focus here on storage to replace the pair with storage\u2019s context; open outgoing to reveal telemetry. Undo returns to search."
   ],
-  "feedback": "Does removing and revealing boxes feel predictable? Check context dismissal, Undo and restoration, and identify any controls or behavior to change."
+  "feedback": "Are the component \u00d7 controls and expanded-context ownership clear? This version keeps one pair for the focused scope; let me know if you want each visible component to expose its own context instead."
 }

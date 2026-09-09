@@ -39,10 +39,15 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 14px; pa
 .node.context .kind { fill: #536780; }
 .node:hover > rect, .node.selected > rect { stroke: var(--accent); stroke-width: 2.5; }
 .node.context:hover > rect, .node.context.selected > rect { fill: #e4ebfb; stroke: #425c8d; stroke-width: 2.5; }
-.context-remove { cursor: pointer; }
-.context-remove rect { fill: #e4ebfb; stroke: #a2aec4; }
-.context-remove text { fill: #30466c; font: 17px system-ui, sans-serif; pointer-events: none; }
-.context-remove:hover rect { fill: #d5e0f5; stroke: #425c8d; }
+.component-remove { cursor: pointer; }
+.component-remove rect { fill: #e5efea; stroke: #a8bdb4; }
+.component-remove text { fill: #213f38; font: 17px system-ui, sans-serif; pointer-events: none; }
+.component-remove:hover rect { fill: #d6e7df; stroke: #137d73; }
+.component-remove[aria-disabled=true] { opacity: .4; cursor: default; }
+.node.context-related > rect { stroke: #496cbd; stroke-width: 3; }
+.relationship.context-related .edge { stroke: #425c8d; opacity: 1; }
+#context-owner { font-weight: 600; }
+.context-help { margin: 5px 0 0; font-size: 12px; color: #61736e; max-width: 640px; }
 .edge { fill: none; stroke: #668b80; opacity: .65; pointer-events: none; }
 .edge-hit { fill: none; stroke: transparent; stroke-width: 10; cursor: pointer; }
 .relationship:hover .edge, .relationship.selected .edge { stroke: #075f54; opacity: 1; }
@@ -86,7 +91,7 @@ summary { cursor: pointer; }
 </div>
 <main>
   <section class="canvas" aria-label="Dependency diagram">
-    <div class="canvas-head"><span id="view-summary" aria-live="polite"></span><span><button id="zoom-out" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="zoom-in" aria-label="Zoom in">+</button></span></div>
+    <div class="canvas-head"><div><div id="context-owner"></div><span id="view-summary" aria-live="polite"></span><p class="context-help">One incoming/outgoing pair for this focus. Hover or focus a context box to highlight its revealed neighbors. Use Focus here on a neighbor to explore its context.</p></div><span><button id="zoom-out" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="zoom-in" aria-label="Zoom in">+</button></span></div>
     <svg id="graph" aria-label="Interactive project structure"></svg>
     <div class="graph-footer"><div id="legend"></div><p class="muted">Arrow direction: user → dependency. Width: observed uses, logarithmic, scaled to this view.</p><span class="muted">Click a component to expand or collapse · click an arrow for evidence · drag to pan · scroll to zoom</span></div>
   </section>
