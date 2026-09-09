@@ -75,7 +75,7 @@ The arrow-width scale and legend are recalculated after exclusions, using only t
 
 ## Interactive HTML prototype
 
-Generate one file and open it in your browser. It works offline, with no server, browser extension, or JavaScript build step:
+Open the [prepared explorer example](docs/examples/explorer/index.html), or generate one file and open it in your browser. It works offline, with no server, browser extension, or JavaScript build step:
 
 ```sh
 cargo run --quiet -- ~/priv/glassdb-rs --format html > /tmp/glassdb.html

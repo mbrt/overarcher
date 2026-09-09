@@ -144,9 +144,9 @@ This is partial syntactic resolution, not full Rust name resolution. Private/res
 
 ## Interactive HTML exploration
 
-The user accepted the first version on 2026-09-07: “The first version looks good.” Follow-up requests are element-kind filtering (such as structs without functions) and a view of one component with only its direct observed dependencies. These are recorded separately in TODO.
+The user accepted the first version on 2026-09-07: “The first version looks good.” Subsequent accepted work added element-kind selection, independent incoming/outgoing context, and component removal with Undo. The [navigation guide](direct-manipulation.md) describes the current behavior; the paragraphs below record the original prototype.
 
-The next prototype asks whether clicking components and filtering immediately makes the existing hierarchy easier to explore on GlassDB. The runnable CLI now accepts `--format html`, emitting one file with the source snapshot, styling, and browser code embedded. It opens locally without a server, network access, or a separate frontend build. This follows the latest direction in the discussion to explore interactive HTML as a project output.
+The initial prototype explored whether clicking components and filtering immediately made the existing hierarchy easier to explore on GlassDB. The runnable CLI now accepts `--format html`, emitting one file with the source snapshot, styling, and browser code embedded. It opens locally without a server, network access, or a separate frontend build. This follows the latest direction in the discussion to explore interactive HTML as a project output.
 
 The interaction state consists of a focus scope, expanded components, and wildcard exclusion patterns. The first view shows the workspace's immediate children. Clicking a component opens or closes its children in place. The component panel offers a focus action, and breadcrumbs return to enclosing scopes. Search locates components inside collapsed parts of the hierarchy. Pan, zoom, and fit help with larger views; arrow clicks show underlying observations and source locations. Exporting the view produces JSON with evidence for automation.
 
@@ -186,7 +186,7 @@ The user chose “keep their uses when functions are hidden” for element-kind 
 
 For one-hop focus, the user confirmed “yes, selected + outgoing”: initially show the selected component and its outgoing observed dependency components collapsed, with expansion available. Hide incoming-only consumers, unrelated components, and transitive-only dependencies. Imports and declarations alone do not establish an observed dependency. Dependency selection is separate from hierarchy expansion.
 
-These answers authorize implementation of the two requested filters. Final human acceptance of each implemented feature remains pending.
+The user accepted kind filtering on 2026-09-07 (reviewed `7e7b666`, integrated `8a7bc4b`). The outgoing-only proposal was subsequently replaced by the accepted [selective focused context](#selective-focused-context-2026-09-07) interaction; it is retained here as decision history, not a pending feature request.
 
 ## Direct-dependency component boundaries (2026-09-07)
 
@@ -194,7 +194,7 @@ The user chose “keep current component boundaries” for Q13. A direct-depende
 
 Capture the starting projection before collapsing the selected component and its outgoing dependency components. Use the existing nearest-displayed-ancestor mapping for observations from the selected component's subtree, retaining only the selected component and the boundaries reached by those outgoing observations. Hidden function/member boxes retain their observations; exclusions continue to remove excluded uses. Later expansion reveals contents within the captured components without selecting another dependency hop. Incoming-only consumers, unrelated components and transitive-only dependencies remain outside the selection. Source identities and evidence remain unchanged.
 
-This settles the grouping choice alongside the earlier outgoing-only and initially-collapsed decisions. The implemented dependency-view feature still requires independent technical review and human acceptance.
+This settles the grouping choice alongside the earlier outgoing-only and initially-collapsed decisions. The subsequent selective-context implementation received independent review and human acceptance as recorded below.
 
 ## Selective focused context (2026-09-07)
 
@@ -204,9 +204,9 @@ Focus continues to show the selected component's contents. Initially, incoming b
 
 Arrows retain their actual direction and source evidence. Hidden function/member kinds retain their observations; exclusions remove excluded subtrees and connected observations. Opening context introduces no unused-import, unrelated, or transitive-only neighbors. Expanding a revealed component exposes its Rust contents without adding a dependency hop; focusing that component and opening its context explores its own neighborhood. Breadcrumbs keep their ordinary scope-navigation role, with no separate **Exit dependencies** action.
 
-A component connected in both directions retains its real identity and must not render twice or duplicate evidence when both contexts expose it. Collapsing one direction regroups that direction's relationships; the component stays visible if the other open direction still exposes it. The prototype will make this overlap behavior and the reversible controls reviewable.
+A component connected in both directions retains its real identity and must not render twice or duplicate evidence when both contexts expose it. Collapsing one direction regroups that direction's relationships; the component stays visible if the other open direction still exposes it. The accepted implementation preserves this overlap behavior and its reversible controls.
 
-The answer authorizes implementation of this interaction, not acceptance of the old dependency-view candidate or the upcoming revision. A refreshed runnable demo, appropriate checks, independent review, and human feature acceptance remain required.
+At that stage the answer authorized a revised implementation. The refreshed demo subsequently passed checks, independent review and the human acceptance recorded below.
 
 The user subsequently said the revised interaction “looks good” and requested that context boxes look different from regular components. The presentation refinement distinguishes synthetic context boxes with pale blue fills, dashed outlines and rounder corners while code components remain solid green. This visual choice changes no identity, evidence or navigation semantics; the refreshed demo makes the requested distinction reviewable.
 
@@ -216,7 +216,7 @@ The user approved the refreshed demo on 2026-09-07 (“approved”), accepting t
 
 During the package-depth discussion, the user proposed removing the filter in favor of removing boxes and expanding context. They suggested that focusing one element expose context boxes that can be expanded or removed, and said the filter feels redundant. This supersedes the proposed package-overview-filter recommendation; neither option in that earlier comparison was accepted.
 
-The direction to explore is direct manipulation of the visible diagram using focus, context disclosure and removal. Exact removal semantics, recovery controls and the scope of “filter” remain unresolved. In particular, the user has not said whether to remove the existing element-kind controls or whether a removed box's connections should regroup into context. No decision has yet changed the previously accepted preservation of hidden-kind observations. The relationship to numeric dependency depth and multiple starting packages also needs reconciliation before implementing the earlier depth request. These remaining questions stay in TODO; this record captures the human's direction without treating a proposed interaction as final acceptance.
+The direction explored was direct manipulation of the visible diagram using focus, context disclosure and removal. Exact removal semantics, recovery controls and the scope of “filter” were initially unresolved. At that point the user had not said whether to remove the existing element-kind controls or whether a removed box's connections should regroup into context. The previously accepted preservation of hidden-kind observations remained in force. The subsequent decisions below settled removal/filter scope, accepted the implementation, and retired the older numeric-depth/multiple-root request.
 
 ## Direct diagram manipulation decision (2026-09-09)
 
@@ -224,15 +224,15 @@ The user answered “ok, do that” to the proposed focus/context/removal flow. 
 
 Replace the browser's Hide components pattern field with these diagram actions, keep Show element kinds, and do not add the proposed package/depth filter. Existing CLI exclusions remain available, including a way to restore initially excluded components in HTML. Dismissing a directional context hides that direction from the current view; as with directional collapse, shared neighbors remain when exposed by the other direction. Restoration and Undo make dismissal reversible. These are view operations, not source or analysis deletion.
 
-This authorizes a bounded implementation of direct diagram manipulation (B16) on the accepted one-component focus model. It does not authorize a combined multi-package focused scope or repeated dependency expansion while preserving the initial focus. The older package-depth/multiple-roots request (B05) will be reassessed after the direct interaction is demonstrated. Feature acceptance of the resulting runnable demo remains a separate step.
+This authorized a bounded implementation of direct diagram manipulation on the accepted one-component focus model. It does not authorize a combined multi-package focused scope or repeated dependency expansion while preserving the initial focus. The resulting demo was later accepted; the older package-depth/multiple-roots request was subsequently retired, as recorded below.
 
 ## Component removal and context ownership refinement (2026-09-09)
 
 Reviewing the B16 demo, the user requested × directly on component boxes instead of the Remove from view action, and suggested context boxes should only expand and contract. Implement these revisions: real boxes can be removed reversibly; incoming/outgoing context remains available as disclosure controls. The earlier unaccepted directional-dismissal feature and its CLI state are withdrawn.
 
-The user also asked what expanded context refers to when several components are visible. The existing model has one pair owned by the focused scope; revealing or expanding other components does not give them independent context. Owner labels and highlighting clarify that existing relationship. A question in TODO asks whether a future view should support separate context for each visible component; the user's question is not treated as authorization to add that different navigation model.
+The user also asked what expanded context refers to when several components are visible. The existing model has one pair owned by the focused scope; revealing or expanding other components does not give them independent context. Owner labels and highlighting clarify that existing relationship. The ownership choice was resolved by acceptance of the demonstrated single-focus model below; separate context per visible component was not selected.
 
-The user accepted the revised runnable demo on 2026-09-09 (“looks great, approved”), covering reviewed candidate `3faf5b1`: × on real component boxes, context expansion/contraction without dismissal, owner labels and neighbor/arrow highlights, and one incoming/outgoing pair per focused scope. This resolves the ownership question in favor of the demonstrated single-focus model. Expanding several components keeps that pair; focusing another component replaces it. Shared neighbors retain one identity and remain visible while either direction exposes them. The original numeric package-depth/multiple-roots proposal remains separate; acceptance does not add those capabilities.
+The user accepted the revised runnable demo on 2026-09-09 (“looks great, approved”), covering reviewed candidate `3faf5b1`: × on real component boxes, context expansion/contraction without dismissal, owner labels and neighbor/arrow highlights, and one incoming/outgoing pair per focused scope. This resolves the ownership question in favor of the demonstrated single-focus model. Expanding several components keeps that pair; focusing another component replaces it. Shared neighbors retain one identity and remain visible while either direction exposes them. Acceptance did not add numeric-depth/multiple-root selection; that earlier request was subsequently retired as recorded below.
 
 ## Package-depth request retired (2026-09-09)
 

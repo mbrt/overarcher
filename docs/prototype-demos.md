@@ -36,3 +36,5 @@ Before presenting the link, open the annotated page at desktop and narrow widths
 Commit and integrate artifact-only updates through a coordination branch while feature acceptance is pending, then present links from the durable integration checkout. This publishes review evidence without accepting or merging the feature implementation. `/tmp` is for disposable intermediate files and build caches, never the only copy of a pending review demo.
 
 Retain artifacts while review or acceptance is pending or another retained ticket references them. At ticket cleanup, preserve reusable demos and lasting evidence in project docs/assets, repair links, then commit deletion of disposable artifact directories through the existing cleanup procedure. Git history retains previous versions.
+
+The [maintained explorer example](examples/explorer/README.md) shows the accepted controls and provides a reusable fixture and browser checks. Its optional feedback prompt does not request acceptance again.

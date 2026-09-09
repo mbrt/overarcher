@@ -27,11 +27,11 @@ The browser has no Hide components pattern field. CLI `--exclude` remains a sepa
 ## Reproduce a selected view
 
 ```sh
-cargo run --offline -- artifacts/demos/b16/fixture \
+cargo run --offline -- docs/examples/explorer/fixture \
   --level dep_demo:lib:dep_demo --focus search --context both \
   --remove storage --format json --details
 ```
 
 `--remove` takes real component selectors and retains observations. It selects a view and cannot be combined with `--all`. JSON records explicit removed IDs in `view_removed`; `context.open` records which directions are expanded. Browser export records the same selection and original evidence. These CLI/JSON fields belong to the provisional prototype contract.
 
-The [live demo and review guide](../artifacts/demos/b16/README.md) provide a prepared fixture, before/after examples and regeneration instructions. This feature changes diagram selection; extraction remains partial syntax analysis. It does not implement automatic multi-hop package traversal or a combined multi-package focus.
+The [explorer example and guide](examples/explorer/README.md) provide a prepared fixture, before/after examples and regeneration instructions. This feature changes diagram selection; extraction remains partial syntax analysis. It does not implement automatic multi-hop package traversal or a combined multi-package focus.

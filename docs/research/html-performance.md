@@ -1,6 +1,6 @@
 # GlassDB HTML performance and expansion evidence
 
-The current fit-to-view layout loses readable scale before interactive computation becomes expensive. Opening the storage library reduces 16-unit component titles from **12.04 CSS pixels** in the package overview to **5.17 CSS pixels**. A dense but bounded selection has 395 components, 1,397 relationships, and **0.67-pixel** titles. In that dense view, repeated edge routing is a measurable computation bottleneck. These findings establish a baseline; they do not choose a navigation policy or change the generated snapshot contract.
+In the measured 2026-09-07 baseline, the fit-to-view layout lost readable scale before interactive computation became expensive. Opening the storage library reduces 16-unit component titles from **12.04 CSS pixels** in the package overview to **5.17 CSS pixels**. A dense but bounded selection has 395 components, 1,397 relationships, and **0.67-pixel** titles. Repeated edge routing was a measurable bottleneck and was subsequently optimized, as recorded below. These historical measurements establish a baseline; they do not choose a navigation policy or change the generated snapshot contract.
 
 ## Reproducible baseline
 
@@ -64,7 +64,7 @@ The screenshots and measured title sizes show a scale problem even with only one
 
 ## Layout stability
 
-The current [layout implementation](../../src/html_explorer.js) recomputes sibling ranks and nested sizes from scratch. Each draw then calls `fit()`, even after a user expansion. For the nine workspace packages outside storage and trans, median screen-center displacement relative to the initial overview is 43.6 pixels after storage-package expansion, 111.2 pixels after library expansion, and 166.5 pixels in the dense selection; maxima are 53.8, 200.2, and 295.1 pixels. These measurements combine layout movement and camera refitting, because both affect users' visual context. Per-package screen and layout positions are retained in the raw results. This is expansion stability, not stability across source revisions or a browser cumulative-layout-shift score.
+The measured [layout implementation](../../src/html_explorer.js) recomputes sibling ranks and nested sizes from scratch. Each draw then calls `fit()`, even after a user expansion. For the nine workspace packages outside storage and trans, median screen-center displacement relative to the initial overview is 43.6 pixels after storage-package expansion, 111.2 pixels after library expansion, and 166.5 pixels in the dense selection; maxima are 53.8, 200.2, and 295.1 pixels. These measurements combine layout movement and camera refitting, because both affect users' visual context. Per-package screen and layout positions are retained in the raw results. This is expansion stability, not stability across source revisions or a browser cumulative-layout-shift score.
 
 A real keyboard expansion handler was also exercised after manually zooming the overview by 2×. The camera width changed from 814.88 to 2,039.03 layout units when opening the storage package, losing that manually selected zoom. Stable anchoring or preserving the camera would improve continuity at the cost of leaving some newly revealed content offscreen; choosing this behavior requires human feedback.
 
@@ -72,29 +72,41 @@ A real keyboard expansion handler was also exercised after manually zooming the 
 
 The following observations are grounded in local source and the measured file, rather than assumptions about a replacement library:
 
-- [Edge routing](../../src/html_explorer.js), `edgePath`, performs two full relationship filters and a reciprocal search for each drawn relationship, plus adjacency-list index searches. Its two filters alone inspect `2 × P²` pairs per draw: 3,903,218 visits for 1,397 relationships. The separate route batch grows from 2.4 ms at 352 relationships to 37.5 ms at 1,397. Pre-indexing outgoing/incoming relationships, endpoint slots, and reciprocal pairs is a concrete candidate that can preserve routes and evidence. No speedup for such an implementation has yet been measured.
+- Edge routing was optimized after this baseline. The per-draw index preserves route geometry and evidence; the controlled result is recorded in [Completed routing optimization](#completed-routing-optimization). Remaining large-view work should start from that implementation rather than repeat the completed optimization.
 - [Projection](../../src/html_model.js), `project`, constructs element-name suffixes and recomputes exclusion matches each render, then scans all observations. The same overview with one `glassdb-bench-*` wildcard takes 34.0 ms to project instead of 7.4 ms, despite showing fewer nodes. Caching immutable name candidates and exclusions keyed by patterns, plus avoiding exclusion work for no patterns, are candidates whose semantics need conformance checks.
 - Layout rescans relationship endpoints for each expanded sibling group. The dense view's separate layout batch is 6.3 ms. Drawing also replaces every SVG node and measures `getBBox`; layout and routing timings do not isolate the remaining DOM, text, style, or paint cost. A profiler or controlled implementation comparison is needed before attributing the remainder or replacing the rendering backend.
 - Snapshot parsing is a one-time cost; projection and routing recur during navigation. Removing evidence from HTML would alter reversible filtering, offline navigation, and exports. The payload is highly compressible, but an encoding or loading change is a separate contract/distribution decision. No evidence-dropping proposal is needed to address the demonstrated recurring work.
 
-Important unresolved navigation choice: should the next prototype make focus the primary action for large components while retaining optional expansion, or keep expansion primary and invest in readable scale plus camera/sibling stability? Focus trades simultaneous sibling context for more screen space; in-place expansion retains that context but needs a way to explore content larger than the viewport. **Recommendation for human discussion:** test focus as the default large-component navigation while retaining explicit expansion, because even one expanded library loses readable scale, while separately removing redundant routing/filter work without changing evidence. This is a proposal, not an accepted decision. No cutoff for “large,” automatic hiding/capping, new layout backend, performance budget, or source-evidence encoding has been selected. Present those choices with a focused project demo before implementing them.
+Important unresolved navigation choice: should the next prototype make focus the primary action for large components while retaining optional expansion, or keep expansion primary and invest in readable scale plus camera/sibling stability? Focus trades simultaneous sibling context for more screen space; in-place expansion retains that context but needs a way to explore content larger than the viewport. **Recommendation for human discussion:** test focus as the default large-component navigation while retaining explicit expansion, because even one expanded library loses readable scale, while profiling remaining projection and drawing work without changing evidence. This is a proposal, not an accepted decision. No cutoff for “large,” automatic hiding/capping, new layout backend, performance budget, or source-evidence encoding has been selected. Present those choices with a focused project demo before implementing them.
+
+## Completed routing optimization
+
+A controlled comparison on 2026-09-07 reduced the dense selection's route batch from **38.3 ms to 0.8 ms** median, including index construction, and synchronous rendering from **87.1 ms to 57.8 ms**. The candidate was `c3180805d4ac530cab12fdd6170311207efdfa05`, against baseline `e09d7729b55e655f4e78ed22e99bb9344f146558`, with GlassDB at the same `8a3ff3695c0b094d5421329d07a8e94fe467c2f6` revision.
+
+Chrome 152.0.7977.82 ran headless at 1600 × 1050 on the same Intel Core Ultra 9 185H, using Node 24.8.0. Trials used three warmups and 15 samples per page, alternating baseline/candidate order. Exact SVG paths, ordering, widths, camera and evidence matched across six catalog and eleven GlassDB selections. The two pages shared a browser process, so these timings should not be directly compared with the earlier single-page baseline table. They do not establish a frame-rate guarantee; projection, drawing and readable scale remain separate concerns.
+
+The active [routing regression](../../tests/edge_routing.mjs) and its [original routing oracle](../../tests/fixtures/edge-routing-baseline.js) retain the 178 exact-path cases, including reciprocal/self edges and repeated pair references. The completed investigation's full report, raw JSON and comparison script are preserved in Git at candidate `c3180805`; they are no longer needed as separate current research artifacts. For its exact historical reproduction recipe, read `git show c3180805:docs/research/edge-routing.md` and run it from that revision, whose model/template still match its script-swapping assumptions.
 
 ## Rerun and inspect
 
-From the integration checkout (or the B04a item checkout before integration):
+These measurements describe historical HTML, before the accepted context/removal controls. The [baseline harness](../../scripts/benchmark-html.cjs) uses that older page interface, including its former filter field. It is not a benchmark for today's generated explorer. Reproduce the recorded baseline from source/instrumentation revision `9a7b0a417483b34351c9c82d8835cf2358961469` (production source unchanged from the measured `822d40d`), rather than running the old harness against current HTML.
+
+From the current integration checkout, export the pinned source and GlassDB input into a disposable directory:
 
 ```sh
-cargo build --offline --target-dir /tmp/overarcher-build-b04
-mkdir -p /tmp/overarcher-b04-artifacts
-/tmp/overarcher-build-b04/debug/overarcher /home/mbrt/priv/glassdb-rs --format html > /tmp/overarcher-b04-artifacts/glassdb.html
-node --check scripts/benchmark-html.cjs
+baseline_dir=$(mktemp -d /tmp/overarcher-html-baseline-XXXXXX)
+git archive 9a7b0a417483b34351c9c82d8835cf2358961469 | tar -x -C "$baseline_dir"
+mkdir "$baseline_dir/glassdb"
+git -C /home/mbrt/priv/glassdb-rs archive 8a3ff3695c0b094d5421329d07a8e94fe467c2f6 | tar -x -C "$baseline_dir/glassdb"
+cd "$baseline_dir"
+cargo build --locked --offline --target-dir /tmp/overarcher-baseline-build
+mkdir output
+/tmp/overarcher-baseline-build/debug/overarcher "$baseline_dir/glassdb" --format html > output/glassdb.html
 node scripts/benchmark-html.cjs \
-  /tmp/overarcher-b04-artifacts/glassdb.html \
-  /tmp/overarcher-b04-artifacts \
-  /home/mbrt/.cache/uv/archive-v0/7uFqsjwMKmd5LsArqANg9/lib/python3.13/site-packages/playwright/driver/package \
-  /opt/google/chrome/chrome
+  output/glassdb.html output \
+  /path/to/playwright /path/to/chrome
 ```
 
-The final two arguments locate this machine's installed Playwright package and Chrome binary; substitute local installations elsewhere. The benchmark launches a disposable headless browser with `--no-sandbox`; in this environment browser launch needed tool sandbox escalation. It writes metrics, screenshots, and an export in the specified output directory. It asserts unique GlassDB scenario selectors and is intentionally tied to this project's names. The benchmark depends on the current prototype's page globals; update it if those interfaces change. The recorded source revisions and HTML hash, rather than the moving checkout paths, identify the measured input.
+Use local installed Playwright/Chrome paths for the last two arguments. The historical harness launches a disposable headless browser with `--no-sandbox`, writes metrics/screenshots/export under `output`, and checks unique GlassDB scenario selectors. Preserve the recorded tool versions and environment when comparing timings; output paths and tool versions can change generated hashes or measurements.
 
-For manual inspection, open `/tmp/overarcher-b04-artifacts/glassdb.html`. Expand `glassdb-storage`, then `glassdb_storage`; observe title scale and movement of other packages. Choose **Focus here** in the selected library's panel; compare the same library with surrounding uses grouped into a context component. Click an arrow and verify file/line evidence, then **Export view JSON**. All observations remain in the original HTML. The recorded report, raw measurements, four selected screenshots, and source references are the lasting research evidence; the larger generated HTML, complete export, and additional screenshots can be regenerated in `/tmp`.
+For manual inspection, open the generated `output/glassdb.html`. Expand `glassdb-storage`, then `glassdb_storage`; observe title scale and movement of other packages. Choose **Focus here** and compare the same library with surrounding uses grouped into context. Inspect an arrow's source evidence and export the view JSON. This older file intentionally demonstrates the measured baseline. The report, raw measurements, four screenshots and pinned reproduction recipe retain the useful evidence; full generated snapshots, exports and intermediate screenshots are disposable.

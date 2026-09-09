@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Read-only GlassDB experiment against a generated page; production scripts are unchanged.
+// Historical GlassDB baseline harness, not compatible with the current explorer UI.
+// See docs/research/html-performance.md for pinned source/input reproduction.
 // Usage: node scripts/benchmark-html.cjs HTML OUTPUT_DIR PLAYWRIGHT_PACKAGE CHROME
 const fs = require('node:fs');
 const path = require('node:path');

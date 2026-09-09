@@ -8,7 +8,7 @@ const {tmpdir} = require('node:os');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 assert.ok(process.argv[2], 'Usage: node tests/diagram_actions_browser.cjs PATH_TO_BINARY [PATH_TO_DEMO]');
 const root = resolve(__dirname, '..'), binary = resolve(process.argv[2]);
-const demo = resolve(process.argv[3] || resolve(root, 'artifacts/demos/b16/index.html'));
+const demo = resolve(process.argv[3] || resolve(root, 'docs/examples/explorer/index.html'));
 const base = 'dep_demo:lib:dep_demo', scope = base+'::search';
 const query = scope+'::Query', storage = base+'::storage', consumer = base+'::consumer';
 const node = id => '[data-node="'+id+'"]', remove = id => '[data-remove-node="'+id+'"]';
@@ -16,7 +16,7 @@ const node = id => '[data-node="'+id+'"]', remove = id => '[data-remove-node="'+
 (async () => {
   const scratch = mkdtempSync(join(tmpdir(),'overarcher-diagram-actions-'));
   for (const [file,options] of [['exclusions.html',['--exclude','storage']],['initial-removals.html',['--remove','Query']]]) {
-    writeFileSync(join(scratch,file),execFileSync(binary,['artifacts/demos/b16/fixture','--level',base,'--focus','search','--context','both',...options,'--format','html'],{cwd:root}));
+    writeFileSync(join(scratch,file),execFileSync(binary,['docs/examples/explorer/fixture','--level',base,'--focus','search','--context','both',...options,'--format','html'],{cwd:root}));
   }
   writeFileSync(join(scratch,'ancestor.html'),execFileSync(binary,['tests/fixtures/projection','--level','reader:lib:reader::nested','--context','both','--kinds','none','--format','html'],{cwd:root}));
   const browser = await chromium.launch({executablePath:process.env.CHROME_PATH || '/opt/google/chrome/chrome',headless:true,args:['--no-sandbox']});
@@ -51,7 +51,7 @@ const node = id => '[data-node="'+id+'"]', remove = id => '[data-remove-node="'+
       assert.equal(await page.evaluate(()=>view.removedObservations),0);
       assert.equal(await page.evaluate(()=>document.activeElement.id),'restore-removed','Direct × has recovery focus');
       assert.ok((await page.locator(node('@outgoing')).textContent()).includes('0 shown'));
-      await page.screenshot({path:'/tmp/overarcher-b16-removed-'+width+'.png',fullPage:true});
+      await page.screenshot({path:'/tmp/overarcher-explorer-removed-'+width+'.png',fullPage:true});
       await page.locator('#undo').click();
       assert.deepEqual(await project(),initial,'Undo restores direct removal without expanding first');
       await page.locator(remove(storage)).click();
@@ -103,7 +103,7 @@ const node = id => '[data-node="'+id+'"]', remove = id => '[data-remove-node="'+
       assert.equal(await page.evaluate(()=>document.activeElement.dataset.removeNode),consumer,'Undo preserves a surviving component ×');
       await page.locator(remove(storage)).click();
       const current=await page.evaluate(()=>({context:state.context,removed:[...state.viewRemoved],links:view.links,evidence:payload.snapshot.uses}));
-      const cli=JSON.parse(execFileSync(binary,['artifacts/demos/b16/fixture','--level',base,'--focus','search','--context','both','--remove','storage','--format','json','--details'],{cwd:root,encoding:'utf8'}));
+      const cli=JSON.parse(execFileSync(binary,['docs/examples/explorer/fixture','--level',base,'--focus','search','--context','both','--remove','storage','--format','json','--details'],{cwd:root,encoding:'utf8'}));
       const evidenceLinks=(links,evidence)=>links.map(l=>({from:l.from,to:l.to,kind:l.kind,evidence:l.evidence.map(i=>evidence[i])})).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)));
       assert.deepEqual(evidenceLinks(current.links,current.evidence),evidenceLinks(cli.relationships,cli.evidence));
       const downloadPromise=page.waitForEvent('download'); await page.locator('#export').click();
@@ -118,7 +118,7 @@ const node = id => '[data-node="'+id+'"]', remove = id => '[data-remove-node="'+
       await page.locator('#undo').click();assert.deepEqual((await project()).removed,[storage]);
       await page.locator('#reset').click();
       await page.locator(node('@outgoing')).hover();
-      await page.screenshot({path:'/tmp/overarcher-b16-context-owner-'+width+'.png',fullPage:true});
+      await page.screenshot({path:'/tmp/overarcher-explorer-context-owner-'+width+'.png',fullPage:true});
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       assert.deepEqual(errors,[]);await page.close();
     }

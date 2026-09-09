@@ -1,0 +1,28 @@
+# Explorer example
+
+Open [the standalone explorer](index.html). It uses the current viewer and a small source fixture to demonstrate approved focus, incoming/outgoing context, component ×, Undo and retained source evidence. No server or network assets are needed.
+
+The page starts focused on `search`, with both contexts open. Hover or tab to a context to highlight its neighbors. Remove `storage` with ×, then reveal it through context or Undo. Contract incoming context: the shared storage component remains visible through outgoing context. Expanding storage shows `Store`; **Focus here** on storage changes the context owner and can reveal `telemetry` through its outgoing context.
+
+The fixture is shared with [browser regression checks](../../../tests/diagram_actions_browser.cjs). Its observed relationships are consumer → search, search → storage, storage → search and storage → telemetry. The unused import creates no use. Query's field/call evidence is at `src/search.rs:6/:11`; the reciprocal signature is at `src/storage.rs:8`.
+
+## Regenerate
+
+From the repository root:
+
+```sh
+cargo build --locked --offline --target-dir /tmp/overarcher-example-build
+/tmp/overarcher-example-build/debug/overarcher docs/examples/explorer/fixture \
+  --level dep_demo:lib:dep_demo --focus search --context both \
+  --format html > docs/examples/explorer/index.html
+python3 scripts/annotate-demo.py docs/examples/explorer/index.html docs/examples/explorer/brief.json
+```
+
+The fixture has no build scripts or external dependencies. To exercise the example and additional initial-state cases with installed Playwright and Chrome:
+
+```sh
+PLAYWRIGHT_MODULE=/path/to/playwright CHROME_PATH=/path/to/chrome \
+  node tests/diagram_actions_browser.cjs /tmp/overarcher-example-build/debug/overarcher
+```
+
+The [navigation guide](../../direct-manipulation.md) explains the controls and limits. The user accepted the interaction on 2026-09-09 (reviewed `3faf5b1`, integrated `42b06e3`); the [lasting decision](../../design.md#component-removal-and-context-ownership-refinement-2026-09-09) records the scope. This maintained example needs no new acceptance; its introduction invites optional bug feedback. Historical review demos and acceptance records remain in Git history.
