@@ -39,10 +39,15 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 14px; pa
 .node.context .kind { fill: #536780; }
 .node:hover > rect, .node.selected > rect { stroke: var(--accent); stroke-width: 2.5; }
 .node.context:hover > rect, .node.context.selected > rect { fill: #e4ebfb; stroke: #425c8d; stroke-width: 2.5; }
-.context-remove { cursor: pointer; }
-.context-remove rect { fill: #e4ebfb; stroke: #a2aec4; }
-.context-remove text { fill: #30466c; font: 17px system-ui, sans-serif; pointer-events: none; }
-.context-remove:hover rect { fill: #d5e0f5; stroke: #425c8d; }
+.component-remove { cursor: pointer; }
+.component-remove rect { fill: #e5efea; stroke: #a8bdb4; }
+.component-remove text { fill: #213f38; font: 17px system-ui, sans-serif; pointer-events: none; }
+.component-remove:hover rect { fill: #d6e7df; stroke: #137d73; }
+.component-remove[aria-disabled=true] { opacity: .4; cursor: default; }
+.node.context-related > rect { stroke: #496cbd; stroke-width: 3; }
+.relationship.context-related .edge { stroke: #425c8d; opacity: 1; }
+#context-owner { font-weight: 600; }
+.context-help { margin: 5px 0 0; font-size: 12px; color: #61736e; max-width: 640px; }
 .edge { fill: none; stroke: #668b80; opacity: .65; pointer-events: none; }
 .edge-hit { fill: none; stroke: transparent; stroke-width: 10; cursor: pointer; }
 .relationship:hover .edge, .relationship.selected .edge { stroke: #075f54; opacity: 1; }
@@ -87,12 +92,12 @@ summary { cursor: pointer; }
 </style>
 <section id="prototype-review" aria-labelledby="prototype-review-title">
   <div class="review-content">
-    <h2 id="prototype-review-title">Shape the diagram with Remove and Undo</h2>
-    <p><strong>What changed:</strong> Remove from view replaces the Hide components field. Removed boxes fold their connections into context. Context boxes have a remove action, and Undo / Restore removed recover the view. Show element kinds stays available.</p>
-    <p><strong>Before:</strong> Hide excluded both a component and its observations from the selected view. <strong>Now:</strong> Removing a real box keeps its uses in the surrounding component or blue context box. Removing a whole direction hides that direction until restored.</p>
+    <h2 id="prototype-review-title">Component × and context with a clear owner</h2>
+    <p><strong>What changed:</strong> Real component boxes now have × controls. Context boxes only expand and contract. Each context names its focused owner and highlights the neighbors it controls.</p>
+    <p><strong>Before:</strong> Removal lived in the side panel, context could be dismissed, and expanded context controls did not show which component they belonged to. <strong>Now:</strong> × folds a real box into context. Context stays available, labels show “Context for search”, and hover or keyboard focus highlights its revealed neighbors and crossing arrows.</p>
     <p><strong>Try this:</strong></p>
-    <ol><li>This page starts focused on search with both contexts open. Select storage, then Remove from view. Storage disappears; its uses remain grouped into the blue context boxes.</li><li>Click + on Outgoing context to reveal storage again. Use Undo to step back through the diagram changes.</li><li>Click × on Incoming context. Its arrows disappear while storage remains exposed through outgoing context. Restore removed brings the incoming control back.</li><li>Remove Query. Its uses move into This component; click that context to restore Query. Try Show element kinds and inspect an arrow to check its original source evidence.</li><li>Use the breadcrumbs to return to the module view, then Focus here on a component. Each focus starts a fresh view; Undo returns to the previous one.</li></ol>
-    <p class="review-feedback"><strong>Feedback wanted:</strong> Does removing and revealing boxes feel predictable? Check context dismissal, Undo and restoration, and identify any controls or behavior to change. Reply in the conversation.</p>
+    <ol><li>Hover Incoming context, then Outgoing context. Both belong to search. Incoming highlights consumer and storage; outgoing highlights storage. The shared storage box appears once.</li><li>Click × on storage without opening it first. Its connections fold into context. Click + on Outgoing context to reveal it again, or Undo the removal.</li><li>Contract Incoming context. Storage remains through outgoing context, while incoming arrows return to the incoming context box. Context itself has no ×.</li><li>Open storage to see Store: the context still belongs to search. Choose Focus here on storage to replace the pair with storage’s context; open outgoing to reveal telemetry. Undo returns to search.</li></ol>
+    <p class="review-feedback"><strong>Feedback wanted:</strong> Are the component × controls and expanded-context ownership clear? This version keeps one pair for the focused scope; let me know if you want each visible component to expose its own context instead. Reply in the conversation.</p>
     <p><a href="#graph">Go to the live diagram ↓</a></p>
   </div>
 </section>
@@ -110,7 +115,7 @@ summary { cursor: pointer; }
 </div>
 <main>
   <section class="canvas" aria-label="Dependency diagram">
-    <div class="canvas-head"><span id="view-summary" aria-live="polite"></span><span><button id="zoom-out" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="zoom-in" aria-label="Zoom in">+</button></span></div>
+    <div class="canvas-head"><div><div id="context-owner"></div><span id="view-summary" aria-live="polite"></span><p class="context-help">One incoming/outgoing pair for this focus. Hover or focus a context box to highlight its revealed neighbors. Use Focus here on a neighbor to explore its context.</p></div><span><button id="zoom-out" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="zoom-in" aria-label="Zoom in">+</button></span></div>
     <svg id="graph" aria-label="Interactive project structure"></svg>
     <div class="graph-footer"><div id="legend"></div><p class="muted">Arrow direction: user → dependency. Width: observed uses, logarithmic, scaled to this view.</p><span class="muted">Click a component to expand or collapse · click an arrow for evidence · drag to pan · scroll to zoom</span></div>
   </section>
@@ -134,7 +139,7 @@ summary { cursor: pointer; }
   </aside>
 </main>
 <div id="status" class="muted" aria-live="polite"></div>
-<script id="snapshot" type="application/json">{"initial":{"context":{"boundary_nodes":["dep_demo:lib:dep_demo","dep_demo:lib:dep_demo::consumer","dep_demo:lib:dep_demo::search","dep_demo:lib:dep_demo::storage","dep_demo:lib:dep_demo::telemetry","dep_demo:lib:dep_demo::unrelated"],"dismissed":[],"incoming":["dep_demo:lib:dep_demo::consumer","dep_demo:lib:dep_demo::storage"],"open":["incoming","outgoing"],"outgoing":["dep_demo:lib:dep_demo::storage"],"scope":"dep_demo:lib:dep_demo::search"},"expanded":[],"kinds":null,"patterns":[],"scope":"dep_demo:lib:dep_demo::search","view_removed":[]},"project":"artifacts/demos/b16/fixture","snapshot":{"elements":{"dep_demo:lib:dep_demo":{"id":"dep_demo:lib:dep_demo","kind":"crate","name":"dep_demo","parent":"package:dep_demo","source":null},"dep_demo:lib:dep_demo::consumer":{"id":"dep_demo:lib:dep_demo::consumer","kind":"module","name":"consumer","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":1}},"dep_demo:lib:dep_demo::consumer::Consumer":{"id":"dep_demo:lib:dep_demo::consumer::Consumer","kind":"struct","name":"Consumer","parent":"dep_demo:lib:dep_demo::consumer","source":{"file":"src/consumer.rs","line":1}},"dep_demo:lib:dep_demo::consumer::Consumer::query":{"id":"dep_demo:lib:dep_demo::consumer::Consumer::query","kind":"field","name":"query","parent":"dep_demo:lib:dep_demo::consumer::Consumer","source":{"file":"src/consumer.rs","line":2}},"dep_demo:lib:dep_demo::search":{"id":"dep_demo:lib:dep_demo::search","kind":"module","name":"search","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":2}},"dep_demo:lib:dep_demo::search::Query":{"id":"dep_demo:lib:dep_demo::search::Query","kind":"struct","name":"Query","parent":"dep_demo:lib:dep_demo::search","source":{"file":"src/search.rs","line":5}},"dep_demo:lib:dep_demo::search::Query::run":{"id":"dep_demo:lib:dep_demo::search::Query::run","kind":"method","name":"run","parent":"dep_demo:lib:dep_demo::search::Query","source":{"file":"src/search.rs","line":10}},"dep_demo:lib:dep_demo::search::Query::store":{"id":"dep_demo:lib:dep_demo::search::Query::store","kind":"field","name":"store","parent":"dep_demo:lib:dep_demo::search::Query","source":{"file":"src/search.rs","line":6}},"dep_demo:lib:dep_demo::storage":{"id":"dep_demo:lib:dep_demo::storage","kind":"module","name":"storage","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":3}},"dep_demo:lib:dep_demo::storage::Store":{"id":"dep_demo:lib:dep_demo::storage::Store","kind":"struct","name":"Store","parent":"dep_demo:lib:dep_demo::storage","source":{"file":"src/storage.rs","line":1}},"dep_demo:lib:dep_demo::storage::Store::fetch":{"id":"dep_demo:lib:dep_demo::storage::Store::fetch","kind":"method","name":"fetch","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":6}},"dep_demo:lib:dep_demo::storage::Store::log":{"id":"dep_demo:lib:dep_demo::storage::Store::log","kind":"field","name":"log","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":2}},"dep_demo:lib:dep_demo::storage::Store::notify":{"id":"dep_demo:lib:dep_demo::storage::Store::notify","kind":"method","name":"notify","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":8}},"dep_demo:lib:dep_demo::telemetry":{"id":"dep_demo:lib:dep_demo::telemetry","kind":"module","name":"telemetry","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":4}},"dep_demo:lib:dep_demo::telemetry::Log":{"id":"dep_demo:lib:dep_demo::telemetry::Log","kind":"struct","name":"Log","parent":"dep_demo:lib:dep_demo::telemetry","source":{"file":"src/telemetry.rs","line":1}},"dep_demo:lib:dep_demo::unrelated":{"id":"dep_demo:lib:dep_demo::unrelated","kind":"module","name":"unrelated","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":5}},"dep_demo:lib:dep_demo::unrelated::Unused":{"id":"dep_demo:lib:dep_demo::unrelated::Unused","kind":"struct","name":"Unused","parent":"dep_demo:lib:dep_demo::unrelated","source":{"file":"src/unrelated.rs","line":1}},"package:dep_demo":{"id":"package:dep_demo","kind":"package","name":"dep_demo","parent":"workspace","source":null},"workspace":{"id":"workspace","kind":"workspace","name":"workspace","parent":null,"source":null}},"limitations":["Fields and methods are presented under their types; actual uses are aggregated by owning type, with member/source evidence. Free functions retain their own identity.","No type inference, macro expansion, cfg evaluation, external dependency analysis, or runtime call graph. Generic/trait resolution and local shadowing are unsupported.","Observes declared type paths, explicit path calls, construction, method-call and field-access syntax. Imports and visibility alone create no uses.","Public module glob re-exports use known public bindings; private/restricted glob imports and enum globs remain unresolved.","Syntax-only prototype: local name matches are candidates, not compiler-resolved facts. No purity verdict.","Workspace path dependencies and simple re-exports support syntactic matching only; Cargo declarations alone create no actual-use relationships. All discovered targets and cfg alternatives are scanned."],"uses":[{"from":"dep_demo:lib:dep_demo::consumer::Consumer","kind":"field_type","member":"dep_demo:lib:dep_demo::consumer::Consumer::query","resolution":"syntactic_candidate","source":{"file":"src/consumer.rs","line":2},"spelling":"crate::search::Query","target_member":null,"to":"dep_demo:lib:dep_demo::search::Query"},{"from":"dep_demo:lib:dep_demo::search::Query","kind":"field_type","member":"dep_demo:lib:dep_demo::search::Query::store","resolution":"syntactic_candidate","source":{"file":"src/search.rs","line":6},"spelling":"Store","target_member":null,"to":"dep_demo:lib:dep_demo::storage::Store"},{"from":"dep_demo:lib:dep_demo::search::Query","kind":"call","member":"dep_demo:lib:dep_demo::search::Query::run","resolution":"syntactic_candidate","source":{"file":"src/search.rs","line":11},"spelling":"Store::fetch","target_member":"dep_demo:lib:dep_demo::storage::Store::fetch","to":"dep_demo:lib:dep_demo::storage::Store"},{"from":"dep_demo:lib:dep_demo::storage::Store","kind":"field_type","member":"dep_demo:lib:dep_demo::storage::Store::log","resolution":"syntactic_candidate","source":{"file":"src/storage.rs","line":2},"spelling":"crate::telemetry::Log","target_member":null,"to":"dep_demo:lib:dep_demo::telemetry::Log"},{"from":"dep_demo:lib:dep_demo::storage::Store","kind":"signature","member":"dep_demo:lib:dep_demo::storage::Store::notify","resolution":"syntactic_candidate","source":{"file":"src/storage.rs","line":8},"spelling":"crate::search::Query","target_member":null,"to":"dep_demo:lib:dep_demo::search::Query"}]}}</script>
+<script id="snapshot" type="application/json">{"initial":{"context":{"boundary_nodes":["dep_demo:lib:dep_demo","dep_demo:lib:dep_demo::consumer","dep_demo:lib:dep_demo::search","dep_demo:lib:dep_demo::storage","dep_demo:lib:dep_demo::telemetry","dep_demo:lib:dep_demo::unrelated"],"incoming":["dep_demo:lib:dep_demo::consumer","dep_demo:lib:dep_demo::storage"],"open":["incoming","outgoing"],"outgoing":["dep_demo:lib:dep_demo::storage"],"scope":"dep_demo:lib:dep_demo::search"},"expanded":[],"kinds":null,"patterns":[],"scope":"dep_demo:lib:dep_demo::search","view_removed":[]},"project":"artifacts/demos/b16/fixture","snapshot":{"elements":{"dep_demo:lib:dep_demo":{"id":"dep_demo:lib:dep_demo","kind":"crate","name":"dep_demo","parent":"package:dep_demo","source":null},"dep_demo:lib:dep_demo::consumer":{"id":"dep_demo:lib:dep_demo::consumer","kind":"module","name":"consumer","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":1}},"dep_demo:lib:dep_demo::consumer::Consumer":{"id":"dep_demo:lib:dep_demo::consumer::Consumer","kind":"struct","name":"Consumer","parent":"dep_demo:lib:dep_demo::consumer","source":{"file":"src/consumer.rs","line":1}},"dep_demo:lib:dep_demo::consumer::Consumer::query":{"id":"dep_demo:lib:dep_demo::consumer::Consumer::query","kind":"field","name":"query","parent":"dep_demo:lib:dep_demo::consumer::Consumer","source":{"file":"src/consumer.rs","line":2}},"dep_demo:lib:dep_demo::search":{"id":"dep_demo:lib:dep_demo::search","kind":"module","name":"search","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":2}},"dep_demo:lib:dep_demo::search::Query":{"id":"dep_demo:lib:dep_demo::search::Query","kind":"struct","name":"Query","parent":"dep_demo:lib:dep_demo::search","source":{"file":"src/search.rs","line":5}},"dep_demo:lib:dep_demo::search::Query::run":{"id":"dep_demo:lib:dep_demo::search::Query::run","kind":"method","name":"run","parent":"dep_demo:lib:dep_demo::search::Query","source":{"file":"src/search.rs","line":10}},"dep_demo:lib:dep_demo::search::Query::store":{"id":"dep_demo:lib:dep_demo::search::Query::store","kind":"field","name":"store","parent":"dep_demo:lib:dep_demo::search::Query","source":{"file":"src/search.rs","line":6}},"dep_demo:lib:dep_demo::storage":{"id":"dep_demo:lib:dep_demo::storage","kind":"module","name":"storage","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":3}},"dep_demo:lib:dep_demo::storage::Store":{"id":"dep_demo:lib:dep_demo::storage::Store","kind":"struct","name":"Store","parent":"dep_demo:lib:dep_demo::storage","source":{"file":"src/storage.rs","line":1}},"dep_demo:lib:dep_demo::storage::Store::fetch":{"id":"dep_demo:lib:dep_demo::storage::Store::fetch","kind":"method","name":"fetch","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":6}},"dep_demo:lib:dep_demo::storage::Store::log":{"id":"dep_demo:lib:dep_demo::storage::Store::log","kind":"field","name":"log","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":2}},"dep_demo:lib:dep_demo::storage::Store::notify":{"id":"dep_demo:lib:dep_demo::storage::Store::notify","kind":"method","name":"notify","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":8}},"dep_demo:lib:dep_demo::telemetry":{"id":"dep_demo:lib:dep_demo::telemetry","kind":"module","name":"telemetry","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":4}},"dep_demo:lib:dep_demo::telemetry::Log":{"id":"dep_demo:lib:dep_demo::telemetry::Log","kind":"struct","name":"Log","parent":"dep_demo:lib:dep_demo::telemetry","source":{"file":"src/telemetry.rs","line":1}},"dep_demo:lib:dep_demo::unrelated":{"id":"dep_demo:lib:dep_demo::unrelated","kind":"module","name":"unrelated","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":5}},"dep_demo:lib:dep_demo::unrelated::Unused":{"id":"dep_demo:lib:dep_demo::unrelated::Unused","kind":"struct","name":"Unused","parent":"dep_demo:lib:dep_demo::unrelated","source":{"file":"src/unrelated.rs","line":1}},"package:dep_demo":{"id":"package:dep_demo","kind":"package","name":"dep_demo","parent":"workspace","source":null},"workspace":{"id":"workspace","kind":"workspace","name":"workspace","parent":null,"source":null}},"limitations":["Fields and methods are presented under their types; actual uses are aggregated by owning type, with member/source evidence. Free functions retain their own identity.","No type inference, macro expansion, cfg evaluation, external dependency analysis, or runtime call graph. Generic/trait resolution and local shadowing are unsupported.","Observes declared type paths, explicit path calls, construction, method-call and field-access syntax. Imports and visibility alone create no uses.","Public module glob re-exports use known public bindings; private/restricted glob imports and enum globs remain unresolved.","Syntax-only prototype: local name matches are candidates, not compiler-resolved facts. No purity verdict.","Workspace path dependencies and simple re-exports support syntactic matching only; Cargo declarations alone create no actual-use relationships. All discovered targets and cfg alternatives are scanned."],"uses":[{"from":"dep_demo:lib:dep_demo::consumer::Consumer","kind":"field_type","member":"dep_demo:lib:dep_demo::consumer::Consumer::query","resolution":"syntactic_candidate","source":{"file":"src/consumer.rs","line":2},"spelling":"crate::search::Query","target_member":null,"to":"dep_demo:lib:dep_demo::search::Query"},{"from":"dep_demo:lib:dep_demo::search::Query","kind":"field_type","member":"dep_demo:lib:dep_demo::search::Query::store","resolution":"syntactic_candidate","source":{"file":"src/search.rs","line":6},"spelling":"Store","target_member":null,"to":"dep_demo:lib:dep_demo::storage::Store"},{"from":"dep_demo:lib:dep_demo::search::Query","kind":"call","member":"dep_demo:lib:dep_demo::search::Query::run","resolution":"syntactic_candidate","source":{"file":"src/search.rs","line":11},"spelling":"Store::fetch","target_member":"dep_demo:lib:dep_demo::storage::Store::fetch","to":"dep_demo:lib:dep_demo::storage::Store"},{"from":"dep_demo:lib:dep_demo::storage::Store","kind":"field_type","member":"dep_demo:lib:dep_demo::storage::Store::log","resolution":"syntactic_candidate","source":{"file":"src/storage.rs","line":2},"spelling":"crate::telemetry::Log","target_member":null,"to":"dep_demo:lib:dep_demo::telemetry::Log"},{"from":"dep_demo:lib:dep_demo::storage::Store","kind":"signature","member":"dep_demo:lib:dep_demo::storage::Store::notify","resolution":"syntactic_candidate","source":{"file":"src/storage.rs","line":8},"spelling":"crate::search::Query","target_member":null,"to":"dep_demo:lib:dep_demo::search::Query"}]}}</script>
 <script>// Prototype browser projection. Keep these rules aligned with Snapshot in model.rs.
 // Pure functions: no DOM, storage, or layout state.
 const OverarcherModel = (() => {
@@ -187,7 +192,7 @@ const OverarcherModel = (() => {
       (fromInside ? outgoing : incoming).add(boundary(fromInside ? to : from));
     }
     for (const id of [...incoming, ...outgoing]) boundaryNodes.add(id);
-    return {scope, boundary_nodes: [...boundaryNodes].sort(), incoming: [...incoming].sort(), outgoing: [...outgoing].sort(), open: [], dismissed: []};
+    return {scope, boundary_nodes: [...boundaryNodes].sort(), incoming: [...incoming].sort(), outgoing: [...outgoing].sort(), open: []};
   }
 
   function removalRoots(model, state) {
@@ -223,8 +228,7 @@ const OverarcherModel = (() => {
       if (!rawAllowed.has(id) || !chain.includes(scope)) continue;
       for (const ancestor of chain.slice(0, chain.indexOf(scope))) for (const child of children.get(ancestor) || []) if (rawAllowed.has(child)) initialVisible.add(child);
     }
-    const captured = state.context?.scope === scope ? state.context : capture(model, scope, {scope, visible: initialVisible, context: state.context});
-    const context = {...captured, dismissed: captured.dismissed || [], open: captured.open.filter(side => !captured.dismissed?.includes(side))};
+    const context = state.context?.scope === scope ? state.context : capture(model, scope, {scope, visible: initialVisible, context: state.context});
     const external = new Set(context.open.flatMap(side => context[side]).filter(id => !viewRemoved.has(id)));
     const members = new Set([...ancestors].filter(([id, chain]) => !removed.has(id) && (chain.includes(scope) || chain.some(id => external.has(id)))).map(([id]) => id));
     const navigable = new Set(members), externalRoots = new Set();
@@ -257,7 +261,6 @@ const OverarcherModel = (() => {
       if ([use.from, use.to, use.member, use.target_member].some(id => removed.has(id))) { removedObservations++; return; }
       const source = elements[use.member] ? use.member : use.from, target = use.target_member || use.to;
       const fromInside = inside(scope, source), toInside = target && inside(scope, target);
-      if ((!fromInside && toInside && context.dismissed.includes('incoming')) || (fromInside && target && !toInside && context.dismissed.includes('outgoing'))) return;
       if (!fromInside && !toInside && !members.has(source)) return;
       const from = fromInside ? bucket(source) : toInside && !context.open.includes('incoming') ? '@incoming' : outsideBucket(source) || (toInside ? '@incoming' : null);
       if (!from) return;
@@ -276,7 +279,7 @@ const OverarcherModel = (() => {
       const pair = pairs.get(key);
       pair.evidence.push(...link.evidence); pair.kinds[link.kind] = link.evidence.length;
     }
-    for (const side of ['incoming', 'outgoing']) if (!context.dismissed.includes(side) && context[side].some(id => elements[id] && !removed.has(id))) roots.add(`@${side}`);
+    for (const side of ['incoming', 'outgoing']) if (context[side].some(id => elements[id] && !removed.has(id))) roots.add(`@${side}`);
     if ([...links.values()].some(link => link.from === '@self' || link.to === '@self')) roots.add('@self');
     const matchedRoots = [...matched].filter(id => !ancestors.get(id).slice(1).some(parent => matched.has(parent))).sort();
     return {scope, context, roots: [...roots].sort(), expanded, visible, removed, viewRemoved, removalRoots: explicitRemovals, allowed, matchedRoots, activeChildren, links: [...links.values()], pairs: [...pairs.values()], hidden, unresolved, removedObservations};
@@ -310,6 +313,7 @@ const model = OverarcherModel.index(payload.snapshot), elements = payload.snapsh
 const initialState = () => ({scope: payload.initial.scope, expanded: new Set(payload.initial.expanded), patterns: [...payload.initial.patterns], kinds: payload.initial.kinds == null ? null : [...payload.initial.kinds], context: payload.initial.context ? structuredClone(payload.initial.context) : null, viewRemoved: new Set(payload.initial.view_removed || [])});
 let state = initialState(), view, selection = null, camera, bounds;
 const undoHistory = [];
+let hoveredContext = null, focusedContext = null, contextHighlights = {};
 const $ = id => document.getElementById(id);
 const name = id => id === '@incoming' ? 'Incoming context' : id === '@outgoing' ? 'Outgoing context' : id === '@self' ? 'This component' : elements[id]?.name || id;
 const count = n => n.toLocaleString();
@@ -354,12 +358,23 @@ function undo() {
   render('Previous view restored.');
   if (previous.camera) { camera = previous.camera; applyCamera(); }
 }
-function dismissContext(side) {
-  change(`${name('@' + side)} removed from view. Undo or Restore removed brings it back.`, () => {
-    state.context.dismissed = [...new Set([...(state.context.dismissed || []), side])].sort();
-    state.context.open = state.context.open.filter(value => value !== side);
-    selection = null;
+function canRemoveComponent(id) {
+  return view.visible.has(id) && !model.ancestors.get(view.scope)?.includes(id);
+}
+function removeComponent(id) {
+  if (!canRemoveComponent(id)) return;
+  change(`${name(id)} removed from view; its uses remain in surrounding boxes or context.`, () => {
+    state.viewRemoved.add(id); selection = null;
   });
+}
+function contextDetails(side) {
+  const boundaries = new Set(state.context[side]);
+  const parents = new Set([...boundaries].flatMap(id => model.ancestors.get(id) || []));
+  const inside = id => id === '@self' || model.ancestors.get(id)?.includes(view.scope);
+  const nodes = new Set(state.context.open.includes(side) ? [...view.visible].filter(id => !inside(id) && (parents.has(id) || model.ancestors.get(id)?.some(parent => boundaries.has(parent)))) : []);
+  const neighbors = [...nodes].filter(id => !model.ancestors.get(id).slice(1).some(parent => nodes.has(parent)));
+  const edges = new Set(view.pairs.filter(pair => side === 'incoming' ? pair.from === '@incoming' || (inside(pair.to) && !inside(pair.from)) : pair.to === '@outgoing' || (inside(pair.from) && !inside(pair.to))).map(pair => pair.key));
+  return {nodes, edges, count: neighbors.length};
 }
 function toggleContext(side, collapse = false) {
   const removed = OverarcherModel.contextRemovalRoots(model, state, side);
@@ -539,16 +554,25 @@ function draw() {
     const removedContents = box.id === '@self' && ownRemovalRoots().length > 0;
     const expandable = Boolean(contextSide) || removedContents || view.activeChildren(box.id).length > 0;
     const opened = contextSide ? state.context.open.includes(contextSide) : box.inside;
-    const label = `${name(box.id)}${removedNeighbors || removedContents ? ', reveal removed components' : expandable ? (opened ? ', collapse' : ', expand') : ', inspect'}`;
+    const label = `${name(box.id)}${contextNode ? ' for ' + name(view.scope) : ''}${removedNeighbors || removedContents ? ', reveal removed components' : expandable ? (opened ? ', collapse' : ', expand') : ', inspect'}`;
     const group = svg('g', {class: `node${contextNode ? ' context' : ''}${box.inside ? ' group' : ''}`, 'data-node': box.id, 'aria-label': label, transform: `translate(${box.x},${box.y})`});
     if (expandable) group.setAttribute('aria-expanded', Boolean(opened));
     group.append(svg('rect', {width: box.width, height: box.inside ? 46 : box.height, rx: contextNode ? 18 : 7}));
-    group.append(svg('text', {x: 13, y: 18, class: 'kind'}, (elements[box.id]?.kind || 'context').replaceAll('_', ' ').toUpperCase()));
+    const kind = contextNode ? `CONTEXT FOR ${name(view.scope)}` : elements[box.id].kind.replaceAll('_', ' ').toUpperCase();
+    const maxKindChars = Math.floor((box.width - (contextNode ? 28 : 52)) / 6.5);
+    group.append(svg('text', {x: 13, y: 18, class: 'kind'}, kind.length > maxKindChars ? kind.slice(0, maxKindChars - 1) + '…' : kind));
     const maxChars = Math.floor((box.width - 50) / 8.5), title = name(box.id);
     group.append(svg('text', {x: 13, y: 37, class: 'name'}, title.length > maxChars ? title.slice(0, maxChars - 1) + '…' : title));
     if (expandable) group.append(svg('text', {x: box.width - 24, y: 36}, opened && !removedNeighbors ? '−' : '+'));
-    if (!box.inside) group.append(svg('text', {x: 13, y: 59, class: 'kind'}, removedNeighbors || removedContents ? 'Click to reveal removed components' : contextSide ? (opened ? 'Click to collapse context' : 'Click to reveal direct neighbors') : expandable ? `${view.activeChildren(box.id).length} components · click to open` : 'Click to inspect'));
-    group.append(svg('title', {}, elements[box.id]?.id || title));
+    const contextSummary = contextSide ? opened ? `${contextHighlights[contextSide].count} shown · ${removedNeighbors ? '+ reveal hidden' : '− collapse'}` : 'Collapsed · + reveal neighbors' : removedContents ? '+ reveal removed contents' : null;
+    if (!box.inside) group.append(svg('text', {x: 13, y: 59, class: 'kind'}, contextSummary || (expandable ? `${view.activeChildren(box.id).length} components · click to open` : 'Click to inspect')));
+    group.append(svg('title', {}, elements[box.id]?.id || `${title} for ${name(view.scope)} (${view.scope}). Hover or focus to highlight its neighbors and crossing uses.`));
+    if (contextSide) {
+      group.onmouseenter = () => { hoveredContext = contextSide; highlight(); };
+      group.onmouseleave = () => { hoveredContext = null; highlight(); };
+      group.onfocus = () => { hoveredContext = null; focusedContext = contextSide; highlight(); };
+      group.onblur = () => { focusedContext = null; highlight(); };
+    }
     accessibleClick(group, () => {
       if (contextSide) {
         toggleContext(contextSide);
@@ -564,10 +588,11 @@ function draw() {
         });
       } else { selection = {node: box.id}; inspect(); highlight(); }
     }); graph.append(group);
-    if (contextSide) {
-      const remove = svg('g', {class: 'context-remove', 'data-remove-context': contextSide, 'aria-label': `Remove ${name(box.id)} from view`, transform: `translate(${box.x + box.width - 22},${box.y + 14})`});
-      remove.append(svg('rect', {x: -12, y: -10, width: 24, height: 20, rx: 4}), svg('text', {x: 0, y: 5, 'text-anchor': 'middle'}, '×'), svg('title', {}, 'Remove from view · Undo to restore'));
-      accessibleClick(remove, () => dismissContext(contextSide));
+    if (!contextNode) {
+      const removable = canRemoveComponent(box.id);
+      const remove = svg('g', {class: 'component-remove', 'data-remove-node': box.id, 'aria-label': `Remove ${name(box.id)} from view`, 'aria-disabled': String(!removable), transform: `translate(${box.x + box.width - 22},${box.y + 14})`});
+      remove.append(svg('rect', {x: -12, y: -10, width: 24, height: 20, rx: 4}), svg('text', {x: 0, y: 5, 'text-anchor': 'middle'}, '×'), svg('title', {}, removable ? 'Remove from view · Undo to restore' : 'Contains the current focus; focus its parent to remove it.'));
+      accessibleClick(remove, () => removeComponent(box.id));
       graph.append(remove);
     }
   }
@@ -585,8 +610,16 @@ function draw() {
 }
 
 function highlight() {
-  for (const node of $('graph').querySelectorAll('.node')) node.classList.toggle('selected', node.dataset.node === selection?.node);
-  for (const edge of $('graph').querySelectorAll('.relationship')) edge.classList.toggle('selected', edge.dataset.edge === selection?.edge);
+  const selectedSide = ['@incoming', '@outgoing'].includes(selection?.node) ? selection.node.slice(1) : null;
+  const related = contextHighlights[hoveredContext || focusedContext || selectedSide];
+  for (const node of $('graph').querySelectorAll('.node')) {
+    node.classList.toggle('selected', node.dataset.node === selection?.node);
+    node.classList.toggle('context-related', related?.nodes.has(node.dataset.node) || false);
+  }
+  for (const edge of $('graph').querySelectorAll('.relationship')) {
+    edge.classList.toggle('selected', edge.dataset.edge === selection?.edge);
+    edge.classList.toggle('context-related', related?.edges.has(edge.dataset.edge) || false);
+  }
 }
 function focus(id) {
   change(`Focused on ${name(id)}.`, () => {
@@ -614,13 +647,13 @@ function inspect() {
     evidenceList(panel, view.unresolved);
   } else if (selection?.node?.startsWith('@')) {
     const id = selection.node;
-    panel.append(element('h2', name(id)), element('p', id === '@incoming' ? 'External components that use this focused component. Reveal neighbors or remove this direction from the view.' : id === '@outgoing' ? 'External components used by this focused component. Reveal neighbors or remove this direction from the view.' : 'Uses owned by the focused component, including contents removed from view.'));
+    panel.append(element('h2', `${name(id)} for ${name(view.scope)}`), element('p', id === '@incoming' ? `Components outside ${name(view.scope)} that use its contents.` : id === '@outgoing' ? `Components outside ${name(view.scope)} used by its contents.` : `Uses owned by ${name(view.scope)}, including contents removed from view.`));
+    panel.append(element('p', 'This pair belongs to the focused scope. Expanding a neighbor opens its code contents; Focus here on that neighbor switches to its context.', 'muted'));
     const actions = element('div', undefined, 'actions');
     if (id === '@incoming' || id === '@outgoing') {
       const side = id.slice(1);
       if (state.context.open.includes(side)) actions.append(button('Collapse context', () => toggleContext(side, true)));
       if (!state.context.open.includes(side) || OverarcherModel.contextRemovalRoots(model, state, side).length) actions.append(button('Reveal components', () => toggleContext(side), 'primary'));
-      actions.append(button('Remove from view', () => dismissContext(side)));
     } else if (ownRemovalRoots().length) actions.append(button('Restore removed contents', restoreContents, 'primary'));
     panel.append(actions);
     for (const link of view.pairs.filter(p => p.from === id || p.to === id)) {
@@ -632,14 +665,7 @@ function inspect() {
     if (node.source) panel.append(element('p', `${node.source.file}:${node.source.line}`, 'path'));
     const actions = element('div', undefined, 'actions');
     actions.append(button('Focus here', () => focus(node.id), 'primary'));
-    if (view.visible.has(node.id)) {
-      const remove = button('Remove from view', () => change(`${node.name} removed from view; its uses remain in the surrounding boxes or context.`, () => {
-        state.viewRemoved.add(node.id); selection = null;
-      }));
-      remove.disabled = model.ancestors.get(view.scope)?.includes(node.id) || false;
-      actions.append(remove);
-      if (remove.disabled) panel.append(element('p', 'This box contains the current focus. Focus on its parent to remove it from that view.', 'muted'));
-    }
+    if (view.visible.has(node.id)) panel.append(element('p', canRemoveComponent(node.id) ? 'Use × on this box to fold it back into the surrounding boxes or context.' : 'This box contains the current focus. Focus on its parent to remove it from that view.', 'muted'));
     panel.append(actions);
     panel.append(element('p', `${view.activeChildren(node.id).length} immediate components.`, 'muted'));
     const related = view.pairs.filter(p => p.from === node.id || p.to === node.id);
@@ -672,6 +698,8 @@ function render(message = '') {
   view = OverarcherModel.project(model, state);
   if (view.scope !== state.scope) message = 'The focused component was hidden; showing its nearest visible parent.';
   state.scope = view.scope; state.expanded = new Set(view.expanded); state.context = view.context; state.viewRemoved = new Set(view.removalRoots);
+  hoveredContext = null; focusedContext = null;
+  contextHighlights = Object.fromEntries(['incoming', 'outgoing'].map(side => [side, contextDetails(side)]));
   $('breadcrumbs').replaceChildren();
   const chain = [...(model.ancestors.get(view.scope) || [])].reverse();
   for (const id of chain) {
@@ -681,11 +709,12 @@ function render(message = '') {
     $('breadcrumbs').append(crumb);
   }
   $('view-summary').textContent = `${view.visible.size} components · ${view.pairs.length} relationships · ${view.expanded.size} expanded`;
-  const dismissed = state.context.dismissed || [];
+  $('context-owner').textContent = `Context for ${name(view.scope)}`;
+  $('context-owner').title = view.scope;
   $('undo').disabled = !undoHistory.length;
-  $('restore-removed').hidden = !state.viewRemoved.size && !dismissed.length;
+  $('restore-removed').hidden = !state.viewRemoved.size;
   $('removal-summary').hidden = $('restore-removed').hidden;
-  $('removal-summary').textContent = [`${count(state.viewRemoved.size)} ${state.viewRemoved.size === 1 ? 'box' : 'boxes'} removed from view`, ...dismissed.map(side => `${name('@' + side)} removed`)].join(' · ') + '. Undo or Restore removed brings them back.';
+  $('removal-summary').textContent = `${count(state.viewRemoved.size)} ${state.viewRemoved.size === 1 ? 'box' : 'boxes'} removed from view. Undo or Restore removed brings them back.`;
   $('initial-exclusions').hidden = !state.patterns.length;
   $('exclusion-summary').textContent = `This file starts with ${count(view.removed.size)} elements and ${count(view.removedObservations)} observations excluded.`;
   for (const input of $('kinds').querySelectorAll('input')) input.checked = state.kinds == null || state.kinds.includes(input.value);
@@ -700,8 +729,8 @@ function render(message = '') {
     const nodes = [...$('graph').querySelectorAll('[data-node]')];
     const target = candidates.map(id => nodes.find(node => node.dataset.node === id)).find(Boolean);
     (target || $('breadcrumbs').lastElementChild)?.focus({preventScroll: true});
-  } else if (focused?.dataset.removeContext) {
-    const control = $('graph').querySelector(`[data-remove-context="${focused.dataset.removeContext}"]`);
+  } else if (focused?.dataset.removeNode) {
+    const control = [...$('graph').querySelectorAll('[data-remove-node]')].find(node => node.dataset.removeNode === focused.dataset.removeNode);
     const recovery = !$('restore-removed').hidden ? $('restore-removed') : $('breadcrumbs').lastElementChild;
     (control || recovery)?.focus({preventScroll: true});
   } else if (restoreNavigation || (focused && (focused.disabled || !focused.getClientRects().length))) $('breadcrumbs').lastElementChild?.focus({preventScroll: true});
@@ -742,7 +771,7 @@ window.addEventListener('pointercancel', () => { drag = null; });
 $('fit').onclick = fit; $('zoom-in').onclick = () => zoom(.8); $('zoom-out').onclick = () => zoom(1.25);
 $('undo').onclick = undo;
 $('undo').title = 'Undo the last diagram change (Ctrl+Z / ⌘Z)';
-$('restore-removed').onclick = () => change('Removed components and context restored.', () => { state.viewRemoved.clear(); state.context.dismissed = []; selection = null; });
+$('restore-removed').onclick = () => change('Removed components restored.', () => { state.viewRemoved.clear(); selection = null; });
 $('collapse').onclick = () => change('All components and contexts collapsed.', () => { state.expanded.clear(); state.context.open = []; });
 $('reset').onclick = () => change('Initial view restored.', () => { state = initialState(); selection = null; $('search').value = ''; });
 $('restore-excluded').onclick = () => change('Initially excluded components and observations restored.', () => { state.patterns = []; selection = null; });
