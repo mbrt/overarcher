@@ -11,14 +11,14 @@ The page begins focused on `search`, with incoming and outgoing context open. Co
 
 To try focused contents, remove `Query` with ×. Its uses regroup into **This component**, which can reveal those contents again. Kind controls retain their observation-preserving behavior. Focus here and breadcrumbs establish a fresh scope; Undo can recover the previous view. CLI exclusions continue to remove subtrees and observations from the selected view; pages generated with exclusions offer **Restore excluded components**.
 
-Feedback needed: are component × and expanded-context ownership clear? This version keeps one context pair for the focused scope. Giving each visible component its own pair would allow growing several neighborhoods without refocusing; that broader alternative remains a question, not implemented behavior. Accept this interaction or identify what should change. The numeric-depth/multiple-root proposal remains separate.
+Human accepted this demo on 2026-09-09 (“looks great, approved”), including component ×, expand/collapse-only contexts, owner labels/highlights and one context pair for the focused scope. Independent context per visible component is not selected. The numeric-depth/multiple-root proposal remains separate. The introduction preserves the original review prompts as part of the exact accepted page.
 
 ## Regenerate
 
-Implementation worktree: `/tmp/overarcher-b16`, branch `backlog/b16-diagram-actions`, baseline `23569d2`. Source remains there until independent review and human feature acceptance permit integration. The [requirements and review record](../../../docs/tasks/b16.md) identify the committed candidate and current review status.
+Run from the integration checkout after B16 source integration. The implementation branch `backlog/b16-diagram-actions` preserves the reviewed candidate, based on `23569d2`; the [requirements and acceptance record](../../../docs/tasks/b16.md#human-acceptance-and-final-integration) identify the source integration and cleanup outcome.
 
 ```sh
-cd /tmp/overarcher-b16
+cd /home/mbrt/priv/overarcher
 CARGO_TARGET_DIR=/tmp/overarcher-build-b16 cargo build --locked --offline
 /tmp/overarcher-build-b16/debug/overarcher artifacts/demos/b16/fixture \
   --level dep_demo:lib:dep_demo --focus search --context both \
@@ -39,4 +39,4 @@ PLAYWRIGHT_MODULE=/path/to/playwright CHROME_PATH=/path/to/chrome \
   node tests/diagram_actions_browser.cjs /tmp/overarcher-build-b16/debug/overarcher
 ```
 
-The script opens the saved demo and generates its own temporary initial-state cases from the current binary. No package installation or external service is needed. All 178 route comparisons, formatting, syntax and whitespace checks passed. The regenerated demo embeds the exact model/viewer source, and local guide links resolve. Independent review passed the complete revised candidate `3faf5b14ba32ee4704156c2e5d1de014f21eb364` with no material findings. The reviewer independently ran the browser suite and 5,200 additional removal/disclosure projections, checked evidence and valid endpoints, and inspected screenshots. This revised demo now awaits human feature acceptance; the earlier `db5c009` demonstration was returned with the feedback implemented here.
+The script opens the saved demo and generates its own temporary initial-state cases from the current binary. No package installation or external service is needed. All 178 route comparisons, formatting, syntax and whitespace checks passed. The regenerated demo embeds the exact model/viewer source, and local guide links resolve. Independent review passed the complete revised candidate `3faf5b14ba32ee4704156c2e5d1de014f21eb364` with no material findings. The reviewer independently ran the browser suite and 5,200 additional removal/disclosure projections, checked evidence and valid endpoints, and inspected screenshots. The user accepted this revised demo on 2026-09-09; the earlier `db5c009` demonstration was returned with the feedback implemented here.
