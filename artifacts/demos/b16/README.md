@@ -15,7 +15,7 @@ Human accepted this demo on 2026-09-09 (“looks great, approved”), including 
 
 ## Regenerate
 
-Run from the integration checkout after B16 source integration. The implementation branch `backlog/b16-diagram-actions` preserves the reviewed candidate, based on `23569d2`; the [requirements and acceptance record](../../../docs/tasks/b16.md#human-acceptance-and-final-integration) identify the source integration and cleanup outcome.
+Source integrated at `42b06e3`; run from the integration checkout. The implementation branch `backlog/b16-diagram-actions` preserves the reviewed candidate, based on `23569d2`; the [requirements and acceptance record](../../../docs/tasks/b16.md#human-acceptance-and-final-integration) identify the source integration and cleanup outcome.
 
 ```sh
 cd /home/mbrt/priv/overarcher
