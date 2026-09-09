@@ -50,7 +50,7 @@ const OverarcherModel = (() => {
       (fromInside ? outgoing : incoming).add(boundary(fromInside ? to : from));
     }
     for (const id of [...incoming, ...outgoing]) boundaryNodes.add(id);
-    return {scope, boundary_nodes: [...boundaryNodes].sort(), incoming: [...incoming].sort(), outgoing: [...outgoing].sort(), open: [], dismissed: []};
+    return {scope, boundary_nodes: [...boundaryNodes].sort(), incoming: [...incoming].sort(), outgoing: [...outgoing].sort(), open: []};
   }
 
   function removalRoots(model, state) {
@@ -86,8 +86,7 @@ const OverarcherModel = (() => {
       if (!rawAllowed.has(id) || !chain.includes(scope)) continue;
       for (const ancestor of chain.slice(0, chain.indexOf(scope))) for (const child of children.get(ancestor) || []) if (rawAllowed.has(child)) initialVisible.add(child);
     }
-    const captured = state.context?.scope === scope ? state.context : capture(model, scope, {scope, visible: initialVisible, context: state.context});
-    const context = {...captured, dismissed: captured.dismissed || [], open: captured.open.filter(side => !captured.dismissed?.includes(side))};
+    const context = state.context?.scope === scope ? state.context : capture(model, scope, {scope, visible: initialVisible, context: state.context});
     const external = new Set(context.open.flatMap(side => context[side]).filter(id => !viewRemoved.has(id)));
     const members = new Set([...ancestors].filter(([id, chain]) => !removed.has(id) && (chain.includes(scope) || chain.some(id => external.has(id)))).map(([id]) => id));
     const navigable = new Set(members), externalRoots = new Set();
@@ -120,7 +119,6 @@ const OverarcherModel = (() => {
       if ([use.from, use.to, use.member, use.target_member].some(id => removed.has(id))) { removedObservations++; return; }
       const source = elements[use.member] ? use.member : use.from, target = use.target_member || use.to;
       const fromInside = inside(scope, source), toInside = target && inside(scope, target);
-      if ((!fromInside && toInside && context.dismissed.includes('incoming')) || (fromInside && target && !toInside && context.dismissed.includes('outgoing'))) return;
       if (!fromInside && !toInside && !members.has(source)) return;
       const from = fromInside ? bucket(source) : toInside && !context.open.includes('incoming') ? '@incoming' : outsideBucket(source) || (toInside ? '@incoming' : null);
       if (!from) return;
@@ -139,7 +137,7 @@ const OverarcherModel = (() => {
       const pair = pairs.get(key);
       pair.evidence.push(...link.evidence); pair.kinds[link.kind] = link.evidence.length;
     }
-    for (const side of ['incoming', 'outgoing']) if (!context.dismissed.includes(side) && context[side].some(id => elements[id] && !removed.has(id))) roots.add(`@${side}`);
+    for (const side of ['incoming', 'outgoing']) if (context[side].some(id => elements[id] && !removed.has(id))) roots.add(`@${side}`);
     if ([...links.values()].some(link => link.from === '@self' || link.to === '@self')) roots.add('@self');
     const matchedRoots = [...matched].filter(id => !ancestors.get(id).slice(1).some(parent => matched.has(parent))).sort();
     return {scope, context, roots: [...roots].sort(), expanded, visible, removed, viewRemoved, removalRoots: explicitRemovals, allowed, matchedRoots, activeChildren, links: [...links.values()], pairs: [...pairs.values()], hidden, unresolved, removedObservations};

@@ -106,73 +106,6 @@ fn removed_boxes_regroup_original_observations_without_excluding_them() {
 }
 
 #[test]
-fn dismissing_one_direction_keeps_shared_neighbors_and_other_evidence() {
-    let incoming = view(&["--context", "both", "--dismiss-context", "outgoing"]);
-    assert_eq!(incoming["context"]["open"], json!(["incoming"]));
-    assert_eq!(incoming["context"]["dismissed"], json!(["outgoing"]));
-    assert!(has_node(&incoming, "crate::dependency"));
-    assert!(has_link(
-        &incoming,
-        "crate::dependency",
-        "crate::selected::Selected"
-    ));
-    assert!(!has_link(
-        &incoming,
-        "crate::selected::Selected",
-        "crate::dependency"
-    ));
-    assert!(
-        !incoming["roots"]
-            .as_array()
-            .unwrap()
-            .contains(&json!("@outgoing"))
-    );
-    let outgoing = view(&[
-        "--context",
-        "both",
-        "--context-expand",
-        "dependency",
-        "--dismiss-context",
-        "incoming",
-    ]);
-    assert!(has_node(&outgoing, "crate::dependency::Dependency"));
-    assert!(!has_node(&outgoing, "crate::consumer"));
-    assert!(has_link(
-        &outgoing,
-        "crate::selected::Selected",
-        "crate::dependency::Dependency"
-    ));
-    assert!(!has_link(
-        &outgoing,
-        "crate::dependency::Dependency",
-        "crate::selected::Selected"
-    ));
-    let both = view(&[
-        "--context",
-        "both",
-        "--context-expand",
-        "dependency",
-        "--dismiss-context",
-        "both",
-    ]);
-    assert!(!has_node(&both, "crate::dependency"));
-    assert_eq!(both["context"]["open"], json!([]));
-    assert_eq!(
-        both["coverage"]["unresolved_observations"],
-        view(&[])["coverage"]["unresolved_observations"]
-    );
-    let restored = view(&[
-        "--context",
-        "both",
-        "--dismiss-context",
-        "both",
-        "--dismiss-context",
-        "none",
-    ]);
-    assert_eq!(restored, view(&["--context", "both"]));
-}
-
-#[test]
 fn view_action_options_validate_and_html_preserves_the_full_snapshot() {
     for args in [
         vec!["--remove"],
@@ -180,8 +113,8 @@ fn view_action_options_validate_and_html_preserves_the_full_snapshot() {
         vec!["--level", "selected", "--remove", "selected"],
         vec!["--level", "selected", "--remove", "crate"],
         vec!["--all", "--remove", "dependency"],
-        vec!["--all", "--dismiss-context", "both"],
-        vec!["--dismiss-context", "wrong"],
+        vec!["--remove", "@incoming"],
+        vec!["--remove", "@outgoing"],
     ] {
         for format in ["html", "json"] {
             assert!(
@@ -203,8 +136,6 @@ fn view_action_options_validate_and_html_preserves_the_full_snapshot() {
         "both",
         "--remove",
         "dependency",
-        "--dismiss-context",
-        "incoming",
     ]);
     assert!(output.status.success());
     let text = String::from_utf8(output.stdout).unwrap();
@@ -219,10 +150,6 @@ fn view_action_options_validate_and_html_preserves_the_full_snapshot() {
     assert_eq!(
         payload["initial"]["view_removed"],
         json!(["crate::dependency"])
-    );
-    assert_eq!(
-        payload["initial"]["context"]["dismissed"],
-        json!(["incoming"])
     );
     assert!(
         payload["snapshot"]["elements"]

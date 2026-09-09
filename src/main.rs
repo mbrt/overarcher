@@ -26,7 +26,6 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut focus = None;
     let mut context_expand = Vec::new();
     let mut context_open = BTreeSet::new();
-    let mut context_dismissed = BTreeSet::new();
     let mut kinds = None;
     let mut details = false;
     let mut all = false;
@@ -36,26 +35,21 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         match arg.as_str() {
             "--help" | "-h" => {
                 println!(
-                    "overarcher [PROJECT | FILE.rs] [OPTIONS]\n\nDefault: the workspace's first level, with aggregate actual uses.\n\n  --expand BLOCK...               Open blocks, keeping siblings collapsed\n  --exclude PATTERN...            Exclude blocks, descendants, and connected uses\n  --level BLOCK                   Focus on a block's immediate children\n  --focus BLOCK                  Focus here after the starting level/expansion\n  --context incoming|outgoing|both  Reveal direct external neighbors\n  --context-expand BLOCK...       Open revealed neighbors without another hop\n  --remove BLOCK...               Remove boxes from view, retaining their uses\n  --dismiss-context SIDE          Hide incoming, outgoing, both, or none\n  --kinds KIND...                 Show selected kinds; retain hidden kinds' uses\n  --format text|json|mermaid|html  Select output (default: text)\n  --details                      Include source evidence and coverage notes\n  --all                          Dump all remaining elements and observations\n\nBlocks accept exact IDs, package names, or unambiguous names/module paths.\nDeep expansion opens its ancestors too. --expand and --exclude can be repeated.\nExclusions match names, IDs, or module paths; * spans any characters and ? one.\nQuote wildcard patterns to keep your shell from expanding them.\nKinds: struct, enum, trait, type_alias, function, method, field; all resets, none keeps hierarchy.\nPackages, crates, modules, and ancestors of selected kinds remain navigable.\nHTML embeds the complete snapshot; options set its initial, reversible view.\nOpen the generated file locally to remove boxes, reveal context, and inspect evidence.\n\nExamples:\n  cargo run -- ~/priv/glassdb-rs\n  cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*'\n  cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans\n  cargo run -- ~/priv/glassdb-rs --level glassdb_storage\n  cargo run -- ~/priv/glassdb-rs --format html > /tmp/glassdb.html\n\nPrototype: syntax-based observations, not compiler resolution or a purity verdict."
+                    "overarcher [PROJECT | FILE.rs] [OPTIONS]\n\nDefault: the workspace's first level, with aggregate actual uses.\n\n  --expand BLOCK...               Open blocks, keeping siblings collapsed\n  --exclude PATTERN...            Exclude blocks, descendants, and connected uses\n  --level BLOCK                   Focus on a block's immediate children\n  --focus BLOCK                  Focus here after the starting level/expansion\n  --context incoming|outgoing|both  Reveal direct external neighbors\n  --context-expand BLOCK...       Open revealed neighbors without another hop\n  --remove BLOCK...               Remove boxes from view, retaining their uses\n  --kinds KIND...                 Show selected kinds; retain hidden kinds' uses\n  --format text|json|mermaid|html  Select output (default: text)\n  --details                      Include source evidence and coverage notes\n  --all                          Dump all remaining elements and observations\n\nBlocks accept exact IDs, package names, or unambiguous names/module paths.\nDeep expansion opens its ancestors too. --expand and --exclude can be repeated.\nExclusions match names, IDs, or module paths; * spans any characters and ? one.\nQuote wildcard patterns to keep your shell from expanding them.\nKinds: struct, enum, trait, type_alias, function, method, field; all resets, none keeps hierarchy.\nPackages, crates, modules, and ancestors of selected kinds remain navigable.\nHTML embeds the complete snapshot; options set its initial, reversible view.\nOpen the generated file locally to remove boxes, reveal context, and inspect evidence.\n\nExamples:\n  cargo run -- ~/priv/glassdb-rs\n  cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*'\n  cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans\n  cargo run -- ~/priv/glassdb-rs --level glassdb_storage\n  cargo run -- ~/priv/glassdb-rs --format html > /tmp/glassdb.html\n\nPrototype: syntax-based observations, not compiler resolution or a purity verdict."
                 );
                 return Ok(());
             }
-            "--context" | "--dismiss-context" => {
+            "--context" => {
                 let message = format!("{arg} needs incoming, outgoing, both, or none");
                 let side = args.next().ok_or_else(|| message.clone())?;
-                let sides = if arg == "--context" {
-                    &mut context_open
-                } else {
-                    &mut context_dismissed
-                };
                 match side.as_str() {
                     "incoming" | "outgoing" => {
-                        sides.insert(side);
+                        context_open.insert(side);
                     }
                     "both" => {
-                        sides.extend(["incoming".into(), "outgoing".into()]);
+                        context_open.extend(["incoming".into(), "outgoing".into()]);
                     }
-                    "none" => sides.clear(),
+                    "none" => context_open.clear(),
                     _ => return Err(message.into()),
                 }
             }
@@ -140,10 +134,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if all && (focus.is_some() || !context_open.is_empty()) {
         return Err("--focus and --context select a view and cannot be combined with --all".into());
     }
-    if all && (!remove.is_empty() || !context_dismissed.is_empty()) {
-        return Err(
-            "--remove and --dismiss-context select a view and cannot be combined with --all".into(),
-        );
+    if all && !remove.is_empty() {
+        return Err("--remove selects a view and cannot be combined with --all".into());
     }
     if all && kinds.is_some() {
         return Err(
@@ -216,10 +208,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if format == "html" {
         // Validate selectors before view actions can hide their target boxes.
         let validated = snapshot.context_level(context.clone(), &final_expand, None)?;
-        let level = if view_removed.is_empty() && context_dismissed.is_empty() {
+        let level = if view_removed.is_empty() {
             validated
         } else {
-            context.dismissed = context_dismissed;
             snapshot.context_level_with_removals(
                 context,
                 &validated.expanded.into_iter().collect::<Vec<_>>(),
@@ -247,10 +238,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     // Keep ordinary CLI selector rejection when an initial expansion is excluded.
     snapshot.level_with_kinds(&scope, &expand, kinds.as_deref())?;
     let validated = snapshot.context_level(context.clone(), &final_expand, kinds.as_deref())?;
-    let level = if view_removed.is_empty() && context_dismissed.is_empty() {
+    let level = if view_removed.is_empty() {
         validated
     } else {
-        context.dismissed = context_dismissed;
         snapshot.context_level_with_removals(
             context,
             &validated.expanded.into_iter().collect::<Vec<_>>(),

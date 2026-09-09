@@ -324,27 +324,27 @@ try {
     {name: 'exclusion remains separate', remove: [dependency], patterns: [`${selected}::helper`]},
     {name: 'excluded removed root', remove: [dependency], patterns: [dependency]},
   ];
-  for (const scenario of removalCases) for (const dismissed of [[], ['incoming'], ['outgoing'], ['incoming', 'outgoing']]) {
+  for (const scenario of removalCases) for (const open of [[], ['incoming'], ['outgoing'], ['incoming', 'outgoing']]) {
     const {name, remove, expand = [], later = [], kinds = null, patterns = []} = scenario;
-    const args = ['--level', 'crate', '--focus', selected, '--context', 'both', '--remove', ...remove];
+    const args = ['--level', 'crate', '--focus', selected, '--remove', ...remove];
+    for (const side of open) args.push('--context', side);
+    const disclosedExpansion = open.length ? later : [];
     if (expand.length) args.push('--expand', ...expand);
-    if (later.length) args.push('--context-expand', ...later);
+    if (disclosedExpansion.length) args.push('--context-expand', ...disclosedExpansion);
     if (kinds) args.push('--kinds', ...kinds);
     if (patterns.length) args.push('--exclude', ...patterns);
-    for (const side of dismissed) args.push('--dismiss-context', side);
-    const label = `${name}, dismissed ${dismissed.join('+') || 'none'}`;
+    const label = `${name}, context ${open.join('+') || 'collapsed'}`;
     const cli = json([...args, '--details']), generated = html(args);
     const pageState = {...generated.payload.initial, expanded: new Set(generated.payload.initial.expanded)};
     compare(cli, generated.model.project(sharedIndex, pageState), sharedSnapshot, patterns, label);
     equal(generated.payload.snapshot, sharedSnapshot, `${label}: view actions retain snapshot`);
     const start = {...seed, expanded: new Set(expand), patterns, kinds};
     const captured = sharedModel.captureContext(sharedIndex, start, selected);
-    const interaction = {...start, scope: selected, context: {...captured, open: ['incoming', 'outgoing'], dismissed}, expanded: new Set([...expand, ...later]), viewRemoved: new Set(remove)};
+    const interaction = {...start, scope: selected, context: {...captured, open}, expanded: new Set([...expand, ...disclosedExpansion]), viewRemoved: new Set(remove)};
     const projected = sharedModel.project(sharedIndex, interaction);
     compare(cli, projected, sharedSnapshot, patterns, `${label}, direct interaction`);
-    equal(projected.context, cli.context, `${label}: dismissal metadata`);
+    equal(projected.context, cli.context, `${label}: context metadata`);
     equal(json(args).view_removed, cli.view_removed, `${label}: compact removal metadata`);
-    for (const side of dismissed) assert.ok(!projected.roots.includes(`@${side}`), `${label}: dismissed direction has no node`);
     assert.ok(!projected.visible.has('crate::transitive'), `${label}: removal follows no extra hop`);
   }
   const partial = {...bothState, viewRemoved: new Set([dependency, `${selected}::Selected::value`])};
@@ -362,13 +362,12 @@ try {
   equal(sharedModel.contextRemovalRoots(sharedIndex, removedKindAncestor, 'outgoing'), [dependency], 'context restoration reaches kind-fallback ancestor');
   const removedNested = {...typeState, context: {...typeContext, open: ['outgoing']}, viewRemoved: new Set([`${dependency}::Dependency::read`])};
   equal(sharedModel.contextRemovalRoots(sharedIndex, removedNested, 'outgoing'), [`${dependency}::Dependency::read`], 'context can restore removed disclosed contents');
-  const newFocus = sharedModel.captureContext(sharedIndex, {...partial, context: {...partial.context, dismissed: ['incoming']}}, dependency);
-  equal(newFocus.dismissed, [], 'fresh focus starts with both contexts available');
+  const newFocus = sharedModel.captureContext(sharedIndex, partial, dependency);
   equal(newFocus.open, [], 'fresh focus starts with collapsed context');
-  const restoredAll = {...bothState, viewRemoved: new Set(), context: {...bothState.context, dismissed: []}};
+  const restoredAll = {...bothState, viewRemoved: new Set()};
   compare(json(['--level', 'crate', '--focus', selected, '--context', 'both', '--context-expand', dependency, '--details']), sharedModel.project(sharedIndex, restoredAll), sharedSnapshot, [], 'restoring view state returns original projection');
   equal(sharedSnapshot, sharedPage.payload.snapshot, 'all direct actions leave indexed snapshot unchanged');
-  console.log(`${removalCases.length * 4} removal/dismissal conformance scenarios and context restoration checks passed.`);
+  console.log(`${removalCases.length * 4} removal/disclosure conformance scenarios and context restoration checks passed.`);
   console.log('PASS shared neighbor, independent collapse, filters/kinds and focus navigation');
   console.log(`PASS intentional selection differences and reversible filters\n${scenarios.length} conformance scenarios passed; no projection drift detected.`);
 } finally {
