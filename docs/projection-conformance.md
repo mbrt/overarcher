@@ -22,6 +22,7 @@ node tests/projection_conformance.mjs /tmp/overarcher-build-b03/debug/overarcher
 Node check. The conformance process exits nonzero on the first mismatch and names
 the scenario and field. A successful run reports `13 focused-context conformance scenarios passed` and
 ends with `25 conformance scenarios passed; no projection drift detected`.
+It also reports `36 removal/dismissal conformance scenarios and context restoration checks passed`.
 Additional checks cover kind changes, capture restoration, shared neighbors, independent directional collapse, focus navigation and deep expansion.
 
 The [fixture](../tests/fixtures/projection/Cargo.toml) has three workspace packages,
@@ -81,6 +82,33 @@ The script checks these differences explicitly against the existing behavior:
 These are input-handling and representation differences. For the surviving
 selection, the check compares the same projection and evidence. The existing
 design describes [reversible browser filters and focus recovery](design.md#interactive-html-exploration).
+
+## Direct diagram actions
+
+The removal scenarios compare `--remove BLOCK...` and `--dismiss-context incoming|outgoing|both|none`
+against both generated HTML initial state and direct browser interaction state.
+`view_removed` records normalized real component IDs; `context.dismissed` records
+unavailable directions, which are removed from `context.open`. These are view
+choices: exclusions alone delete source observations from CLI snapshots.
+
+The 36 cases cross whole shared-neighbor removal, focused contents and members,
+expanded neighbor contents, overlapping roots, every focused child removed,
+kind selection and CLI exclusions with all four dismissal combinations. They
+compare the complete visible evidence, including repeated calls, source locations,
+unresolved observations, context metadata and exclusion counts. Additional checks
+verify that reopening a partial context restores the right removed neighbors,
+kind-hidden boundaries remain restorable, new focus starts with available collapsed
+contexts, and clearing removal state recovers the original projection. Removing a
+whole neighbor regroups its focus-crossing observations; its internal detail
+becomes unavailable until that neighbor is disclosed again, as for closed context.
+
+The Rust [direct-manipulation regression](../tests/direct_manipulation.rs) separately
+checks regrouped source evidence, focused-own aggregation, independent dismissal,
+shared-neighbor retention, option validation and full-snapshot HTML embedding.
+The CLI rejects removing its focused scope or an ancestor; the diagram exposes
+Remove from view on displayed contents and neighbors, with focus/navigation as
+separate actions. `--remove` resolves ordinary element selectors, without wildcard
+matching; `--exclude` retains its existing wildcard and evidence-removal semantics.
 
 ## Evaluation and limits
 

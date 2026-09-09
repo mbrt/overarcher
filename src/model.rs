@@ -60,6 +60,7 @@ pub struct Context {
     pub incoming: BTreeSet<String>,
     pub outgoing: BTreeSet<String>,
     pub open: BTreeSet<String>,
+    pub dismissed: BTreeSet<String>,
 }
 
 #[derive(Serialize)]
@@ -67,6 +68,7 @@ pub struct Level {
     pub scope: String,
     pub kinds: Option<Vec<String>>,
     pub context: Option<Context>,
+    pub view_removed: BTreeSet<String>,
     pub roots: Vec<String>,
     pub nodes: Vec<String>,
     pub expanded: BTreeSet<String>,
@@ -299,6 +301,7 @@ impl Snapshot {
             scope: scope.into(),
             kinds: kinds.map(<[String]>::to_vec),
             context: None,
+            view_removed: BTreeSet::new(),
             roots: children(scope),
             nodes: visible.iter().cloned().collect(),
             expanded,
@@ -426,6 +429,7 @@ impl Snapshot {
             incoming,
             outgoing,
             open: BTreeSet::new(),
+            dismissed: BTreeSet::new(),
         }
     }
 
@@ -435,7 +439,22 @@ impl Snapshot {
         expand: &[String],
         kinds: Option<&[String]>,
     ) -> Result<Level, String> {
+        self.context_level_with_removals(context, expand, kinds, &BTreeSet::new())
+    }
+
+    /// Remove displayed subtrees without deleting their source observations.
+    pub fn context_level_with_removals(
+        &self,
+        mut context: Context,
+        expand: &[String],
+        kinds: Option<&[String]>,
+        view_removed: &BTreeSet<String>,
+    ) -> Result<Level, String> {
+        context
+            .open
+            .retain(|side| !context.dismissed.contains(side));
         let scope = &context.scope;
+        let omitted = |id: &str| view_removed.iter().any(|root| self.contains(root, id));
         let allowed = self.kind_elements(kinds);
         if !self.elements.contains_key(scope) {
             return Err(format!("selected level {scope:?} was excluded"));
@@ -453,6 +472,7 @@ impl Snapshot {
                     .iter()
                     .filter(|_| context.open.contains("outgoing")),
             )
+            .filter(|id| !omitted(id))
             .cloned()
             .collect();
         let members: BTreeSet<_> = self
@@ -468,7 +488,7 @@ impl Snapshot {
         for root in &external {
             let mut current = self.elements.get(root).map(|node| node.id.as_str());
             while let Some(id) = current {
-                if id == scope {
+                if id == scope || omitted(id) {
                     break;
                 }
                 navigable.insert(id.to_string());
@@ -484,6 +504,7 @@ impl Snapshot {
                 .into_iter()
                 .filter(|child| {
                     child != scope
+                        && !omitted(child)
                         && allowed.contains(child)
                         && navigable.contains(child)
                         && !external_roots.contains(child)
@@ -493,6 +514,18 @@ impl Snapshot {
         let mut expanded = BTreeSet::new();
         for selector in expand {
             let id = self.select(selector, "workspace")?;
+            if omitted(&id)
+                || context.dismissed.iter().any(|side| {
+                    let roots = if side == "incoming" {
+                        &context.incoming
+                    } else {
+                        &context.outgoing
+                    };
+                    roots.iter().any(|root| self.contains(root, &id)) && !navigable.contains(&id)
+                })
+            {
+                continue;
+            }
             if !allowed.contains(&id) || !navigable.contains(&id) {
                 return Err(format!(
                     "expanded element {id:?} is hidden or outside the focused contents and open context"
@@ -525,6 +558,7 @@ impl Snapshot {
             scope: scope.clone(),
             kinds: kinds.map(<[String]>::to_vec),
             context: Some(context.clone()),
+            view_removed: view_removed.clone(),
             roots: Vec::new(),
             nodes: visible.iter().cloned().collect(),
             expanded,
@@ -555,6 +589,14 @@ impl Snapshot {
             let inside_from = self.contains(scope, source);
             let target = usage.target_member.as_deref().or(usage.to.as_deref());
             let inside_to = target.is_some_and(|id| self.contains(scope, id));
+            if (!inside_from && inside_to && context.dismissed.contains("incoming"))
+                || (inside_from
+                    && !inside_to
+                    && target.is_some()
+                    && context.dismissed.contains("outgoing"))
+            {
+                continue;
+            }
             if !inside_from && !inside_to && !members.contains(source) {
                 continue;
             }
@@ -611,7 +653,9 @@ impl Snapshot {
             ("incoming", &context.incoming),
             ("outgoing", &context.outgoing),
         ] {
-            if ids.iter().any(|id| self.elements.contains_key(id)) {
+            if !context.dismissed.contains(side)
+                && ids.iter().any(|id| self.elements.contains_key(id))
+            {
                 roots.insert(format!("@{side}"));
             }
         }

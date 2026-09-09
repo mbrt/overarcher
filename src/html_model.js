@@ -50,7 +50,12 @@ const OverarcherModel = (() => {
       (fromInside ? outgoing : incoming).add(boundary(fromInside ? to : from));
     }
     for (const id of [...incoming, ...outgoing]) boundaryNodes.add(id);
-    return {scope, boundary_nodes: [...boundaryNodes].sort(), incoming: [...incoming].sort(), outgoing: [...outgoing].sort(), open: []};
+    return {scope, boundary_nodes: [...boundaryNodes].sort(), incoming: [...incoming].sort(), outgoing: [...outgoing].sort(), open: [], dismissed: []};
+  }
+
+  function removalRoots(model, state) {
+    const inside = (scope, id) => model.ancestors.get(id)?.includes(scope) || false;
+    return [...new Set(state.viewRemoved || state.view_removed || [])].filter(id => model.snapshot.elements[id] && !inside(id, state.scope)).filter((id, _, ids) => !ids.some(parent => parent !== id && inside(parent, id))).sort();
   }
 
   function project(model, state) {
@@ -63,6 +68,8 @@ const OverarcherModel = (() => {
       if (element.id !== 'workspace' && state.patterns.some(p => names.some(n => wildcard(p, n)))) matched.add(element.id);
     }
     const removed = new Set([...ancestors].filter(([, chain]) => chain.some(id => matched.has(id))).map(([id]) => id));
+    const explicitRemovals = removalRoots(model, state);
+    const viewRemoved = new Set([...ancestors].filter(([, chain]) => chain.some(id => explicitRemovals.includes(id))).map(([id]) => id));
     const rawAllowed = new Set(), allowed = new Set();
     for (const element of Object.values(elements)) {
       if (state.kinds == null || ['workspace', 'package', 'crate', 'module'].includes(element.kind) || state.kinds.includes(element.kind)) {
@@ -79,24 +86,25 @@ const OverarcherModel = (() => {
       if (!rawAllowed.has(id) || !chain.includes(scope)) continue;
       for (const ancestor of chain.slice(0, chain.indexOf(scope))) for (const child of children.get(ancestor) || []) if (rawAllowed.has(child)) initialVisible.add(child);
     }
-    const context = state.context?.scope === scope ? state.context : capture(model, scope, {scope, visible: initialVisible, context: state.context});
-    const external = new Set(context.open.flatMap(side => context[side]));
+    const captured = state.context?.scope === scope ? state.context : capture(model, scope, {scope, visible: initialVisible, context: state.context});
+    const context = {...captured, dismissed: captured.dismissed || [], open: captured.open.filter(side => !captured.dismissed?.includes(side))};
+    const external = new Set(context.open.flatMap(side => context[side]).filter(id => !viewRemoved.has(id)));
     const members = new Set([...ancestors].filter(([id, chain]) => !removed.has(id) && (chain.includes(scope) || chain.some(id => external.has(id)))).map(([id]) => id));
     const navigable = new Set(members), externalRoots = new Set();
     for (const root of external) {
       if (removed.has(root)) continue;
       for (const id of ancestors.get(root) || []) {
-        if (id === scope) break;
+        if (id === scope || viewRemoved.has(id)) break;
         navigable.add(id);
         if (allowed.has(id)) { externalRoots.add(id); break; }
       }
     }
-    const activeChildren = id => (children.get(id) || []).filter(child => child !== scope && allowed.has(child) && navigable.has(child) && !externalRoots.has(child));
+    const activeChildren = id => (children.get(id) || []).filter(child => child !== scope && !viewRemoved.has(child) && allowed.has(child) && navigable.has(child) && !externalRoots.has(child));
     const expanded = new Set();
     for (const id of state.expanded) {
       const chain = ancestors.get(id) || [];
       const own = chain.indexOf(scope), boundary = own >= 0 ? own : chain.findIndex(id => externalRoots.has(id));
-      if (!allowed.has(id) || !navigable.has(id) || boundary < 0 || !(children.get(id) || []).length) continue;
+      if (viewRemoved.has(id) || !allowed.has(id) || !navigable.has(id) || boundary < 0 || !(children.get(id) || []).length) continue;
       for (const ancestor of chain.slice(0, boundary + (own < 0 ? 1 : 0))) if (activeChildren(ancestor).length) expanded.add(ancestor);
     }
     const roots = new Set([...activeChildren(scope), ...externalRoots]), visible = new Set(roots);
@@ -112,6 +120,7 @@ const OverarcherModel = (() => {
       if ([use.from, use.to, use.member, use.target_member].some(id => removed.has(id))) { removedObservations++; return; }
       const source = elements[use.member] ? use.member : use.from, target = use.target_member || use.to;
       const fromInside = inside(scope, source), toInside = target && inside(scope, target);
+      if ((!fromInside && toInside && context.dismissed.includes('incoming')) || (fromInside && target && !toInside && context.dismissed.includes('outgoing'))) return;
       if (!fromInside && !toInside && !members.has(source)) return;
       const from = fromInside ? bucket(source) : toInside && !context.open.includes('incoming') ? '@incoming' : outsideBucket(source) || (toInside ? '@incoming' : null);
       if (!from) return;
@@ -130,10 +139,10 @@ const OverarcherModel = (() => {
       const pair = pairs.get(key);
       pair.evidence.push(...link.evidence); pair.kinds[link.kind] = link.evidence.length;
     }
-    for (const side of ['incoming', 'outgoing']) if (context[side].some(id => elements[id] && !removed.has(id))) roots.add(`@${side}`);
+    for (const side of ['incoming', 'outgoing']) if (!context.dismissed.includes(side) && context[side].some(id => elements[id] && !removed.has(id))) roots.add(`@${side}`);
     if ([...links.values()].some(link => link.from === '@self' || link.to === '@self')) roots.add('@self');
     const matchedRoots = [...matched].filter(id => !ancestors.get(id).slice(1).some(parent => matched.has(parent))).sort();
-    return {scope, context, roots: [...roots].sort(), expanded, visible, removed, allowed, matchedRoots, activeChildren, links: [...links.values()], pairs: [...pairs.values()], hidden, unresolved, removedObservations};
+    return {scope, context, roots: [...roots].sort(), expanded, visible, removed, viewRemoved, removalRoots: explicitRemovals, allowed, matchedRoots, activeChildren, links: [...links.values()], pairs: [...pairs.values()], hidden, unresolved, removedObservations};
   }
 
   function captureContext(model, state, scope) {
@@ -142,11 +151,18 @@ const OverarcherModel = (() => {
     return capture(model, scope, project(model, {...state, patterns: []}));
   }
 
+  // Opening a partially disclosed direction restores its removed boundaries and
+  // contents. Overlap also covers a captured member represented by a kind-visible ancestor.
+  function contextRemovalRoots(model, state, side) {
+    const context = state.context?.scope === state.scope ? state.context : project(model, state).context;
+    return removalRoots(model, state).filter(id => (context[side] || []).some(boundary => model.ancestors.get(id)?.includes(boundary) || model.ancestors.get(boundary)?.includes(id)));
+  }
+
   function scale(pairs) {
     const counts = pairs.map(p => p.evidence.length).sort((a, b) => a - b);
     const min = counts[0] || 0, max = counts.at(-1) || 0;
     const median = counts.length ? (counts[Math.floor((counts.length - 1) / 2)] + counts[Math.floor(counts.length / 2)]) / 2 : 0;
     return {min, median, max, width: count => min === max ? 3 : 1.5 + 4.5 * (Math.log(count) - Math.log(min)) / (Math.log(max) - Math.log(min))};
   }
-  return {wildcard, index, project, captureContext, scale};
+  return {wildcard, index, project, captureContext, contextRemovalRoots, scale};
 })();
