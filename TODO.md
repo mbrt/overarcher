@@ -23,7 +23,7 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## Open questions
 
-- [ ] **Q15 — Direct diagram manipulation** — `active (integration)`, owner `coordinator`, worktree `/tmp/overarcher-q15`, branch `backlog/q15-package-depth-navigation`, decision baseline `9973b24`. Human said “ok, do that”: accept folding removed boxes into context, replacing Hide components, retaining element kinds, and Undo. B16 implements this flow; broader B05 scope stays separate. [Decision](docs/design.md#direct-diagram-manipulation-decision-2026-09-09) · [Record](docs/tasks/q15.md).
+- [ ] **Q15 — Direct diagram manipulation** — `active (cleanup)`, owner `coordinator`, worktree `/tmp/overarcher-q15`, branch `backlog/q15-package-depth-navigation`, decision baseline `9973b24`. Human said “ok, do that”: accept folding removed boxes into context, replacing Hide components, retaining element kinds, and Undo. B16 implements this flow; broader B05 scope stays separate. [Decision](docs/design.md#direct-diagram-manipulation-decision-2026-09-09) · [Record](docs/tasks/q15.md).
 
 - [x] **Q14 — Expand focused surrounding context** — `done`, owner `coordinator`, removed worktree `/tmp/overarcher-q14`, branch `backlog/q14-dependency-navigation`, review base `4819cac`. User accepted focus/context flow and refined it to independently expandable **Incoming context** and **Outgoing context** nodes. [Decision](docs/design.md#selective-focused-context-2026-09-07) · [Record](docs/tasks/q14.md). Reviewed `b35c530`, integrated `9c5ffe3`, checked and question worktree removed. B02 can implement the refined interaction; no feature acceptance is inferred.
 
