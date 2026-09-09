@@ -23,7 +23,7 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## Open questions
 
-- [ ] **Q17 — Remaining package-depth scope** — `active (adversarial review)`, owner `coordinator`, worktree `/tmp/overarcher-q17`, branch `backlog/q17-depth-scope`, base `0909839`. B16 is done. Does the approved navigation replace the old numeric-depth/multiple-root request (recommended), or does either capability remain needed? Preparing a reviewed comparison; keep B05 paused until the actual scope answer. [Comparison](docs/tasks/q17.md).
+- [ ] **Q17 — Remaining package-depth scope** — `waiting-human (decision)`, owner `coordinator`, worktree `/tmp/overarcher-q17`, branch `backlog/q17-depth-scope`, base `0909839`. B16 is done. Does the approved navigation replace the old numeric-depth/multiple-root request (recommended), or does either capability remain needed? Comparison `43897e6` passed independent review; keep B05 paused until the actual scope answer. [Comparison](docs/tasks/q17.md).
 
 - [x] **Q16 — Context ownership across visible components** — `done`, recorded and integrated with B16 at `42b06e3`; shared item worktree removed. Human approved the demo explicitly showing one incoming/outgoing pair per focused scope, including owner labels/highlights. This settles the present ownership choice; independent context per visible component is not selected. [Accepted decision](docs/design.md#component-removal-and-context-ownership-refinement-2026-09-09) · [Acceptance record](docs/tasks/b16.md#human-acceptance-and-final-integration).
 
