@@ -10,7 +10,7 @@ flowchart LR
     Q --> O["Outgoing context +"]
 ```
 
-Context boxes use pale blue fills, dashed outlines and rounder corners; actual code components retain solid green styling. The context appearance persists when expanded, hovered or selected.
+Context boxes use pale blue fills, dashed outlines and rounder corners; actual code components retain solid green styling. The context appearance persists when expanded, hovered or selected. Contexts also offer removal and restoration through the [direct diagram controls](direct-manipulation.md); removing a real neighbor folds its crossing uses back into context.
 
 **Incoming context** contains components that use the focused code. **Outgoing context** contains components used by the focused code. Open either node to reveal one level of direct neighboring components, initially collapsed. Each direction expands and collapses independently; the context control remains available after opening it. This follows the [selective-context decision](design.md#selective-focused-context-2026-09-07).
 

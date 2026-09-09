@@ -1,0 +1,14 @@
+{
+  "title": "Shape the diagram with Remove and Undo",
+  "changed": "Remove from view replaces the Hide components field. Removed boxes fold their connections into context. Context boxes have a remove action, and Undo / Restore removed recover the view. Show element kinds stays available.",
+  "before": "Hide excluded both a component and its observations from the selected view.",
+  "after": "Removing a real box keeps its uses in the surrounding component or blue context box. Removing a whole direction hides that direction until restored.",
+  "steps": [
+    "This page starts focused on search with both contexts open. Select storage, then Remove from view. Storage disappears; its uses remain grouped into the blue context boxes.",
+    "Click + on Outgoing context to reveal storage again. Use Undo to step back through the diagram changes.",
+    "Click \u00d7 on Incoming context. Its arrows disappear while storage remains exposed through outgoing context. Restore removed brings the incoming control back.",
+    "Remove Query. Its uses move into This component; click that context to restore Query. Try Show element kinds and inspect an arrow to check its original source evidence.",
+    "Use the breadcrumbs to return to the module view, then Focus here on a component. Each focus starts a fresh view; Undo returns to the previous one."
+  ],
+  "feedback": "Does removing and revealing boxes feel predictable? Check context dismissal, Undo and restoration, and identify any controls or behavior to change."
+}

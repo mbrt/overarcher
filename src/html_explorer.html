@@ -39,6 +39,10 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 14px; pa
 .node.context .kind { fill: #536780; }
 .node:hover > rect, .node.selected > rect { stroke: var(--accent); stroke-width: 2.5; }
 .node.context:hover > rect, .node.context.selected > rect { fill: #e4ebfb; stroke: #425c8d; stroke-width: 2.5; }
+.context-remove { cursor: pointer; }
+.context-remove rect { fill: #e4ebfb; stroke: #a2aec4; }
+.context-remove text { fill: #30466c; font: 17px system-ui, sans-serif; pointer-events: none; }
+.context-remove:hover rect { fill: #d5e0f5; stroke: #425c8d; }
 .edge { fill: none; stroke: #668b80; opacity: .65; pointer-events: none; }
 .edge-hit { fill: none; stroke: transparent; stroke-width: 10; cursor: pointer; }
 .relationship:hover .edge, .relationship.selected .edge { stroke: #075f54; opacity: 1; }
@@ -71,11 +75,12 @@ summary { cursor: pointer; }
 <body>
 <header>
   <div class="brand"><h1>Overarcher</h1><span class="badge">Exploration prototype</span></div>
-  <p>Explore a project one level at a time. Click components to open them, filter the view, and follow the uses between them.</p>
+  <p>Focus on a component, reveal its context, and remove boxes to shape the view.</p>
   <div id="project" class="muted"></div>
 </header>
 <div class="toolbar">
   <nav id="breadcrumbs" aria-label="Current scope"></nav>
+  <button id="undo" disabled>Undo</button><button id="restore-removed" hidden>Restore removed</button>
   <button id="collapse">Collapse all</button><button id="reset">Reset view</button>
   <button id="export">Export view JSON</button>
 </div>
@@ -87,11 +92,11 @@ summary { cursor: pointer; }
   </section>
   <aside>
     <section class="panel">
-      <label for="filters">Hide components</label>
-      <textarea id="filters" placeholder="glassdb-bench-*" spellcheck="false"></textarea>
-      <small>One pattern per line. * matches any text; ? matches one character. Descendants and connected uses are hidden too.</small>
-      <div class="actions"><button id="clear-filters">Clear filters</button></div>
-      <div id="filter-summary" class="muted" aria-live="polite"></div>
+      <div id="initial-exclusions" hidden>
+        <p id="exclusion-summary" class="muted" aria-live="polite"></p>
+        <button id="restore-excluded">Restore excluded components</button>
+      </div>
+      <p id="removal-summary" class="muted" aria-live="polite" hidden></p>
       <fieldset><legend>Show element kinds</legend><div id="kinds"></div>
       <div class="actions"><button id="all-kinds">All kinds</button><button id="struct-kinds">Structs only</button></div>
       <small>Hierarchy stays available. Hidden kinds keep their uses in visible ancestors.</small>
