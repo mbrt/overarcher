@@ -20,6 +20,7 @@ const canonical = value => JSON.parse(JSON.stringify(value));
   const scratch = mkdtempSync(join(tmpdir(), 'overarcher-diagram-actions-'));
   const auxiliary = [['exclusions.html', ['--exclude', 'storage']], ['initial-removals.html', ['--remove', 'Query', '--dismiss-context', 'incoming']]];
   for (const [file, options] of auxiliary) writeFileSync(join(scratch, file), execFileSync(binary, ['artifacts/demos/b16/fixture', '--level', base, '--focus', 'search', '--context', 'both', ...options, '--format', 'html'], {cwd:root}));
+  writeFileSync(join(scratch, 'ancestor.html'), execFileSync(binary, ['tests/fixtures/projection', '--level', 'reader:lib:reader::nested', '--context', 'both', '--kinds', 'none', '--format', 'html'], {cwd:root}));
   const browser = await chromium.launch({executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome', headless:true, args:['--no-sandbox']});
   try {
     for (const width of [1600, 390]) {
@@ -57,6 +58,7 @@ const canonical = value => JSON.parse(JSON.stringify(value));
       await page.locator('#restore-removed').click();
       await page.locator('[data-remove-context="incoming"]').focus();
       await page.keyboard.press('Enter');
+      assert.equal(await page.evaluate(()=>document.activeElement.id),'restore-removed','Context dismissal keeps keyboard focus on recovery');
       const dismissed = await project();
       assert.deepEqual(dismissed.context.dismissed,['incoming']);
       assert.equal(await page.locator(node('@incoming')).count(),0);
@@ -67,6 +69,7 @@ const canonical = value => JSON.parse(JSON.stringify(value));
       await page.locator('[data-remove-context="outgoing"]').click();
       assert.equal(await page.locator('.context-remove').count(),0);
       await page.locator('#restore-removed').click();
+      assert.equal(await page.evaluate(()=>document.activeElement.parentElement.id),'breadcrumbs','Hidden restore control returns focus to scope');
       assert.deepEqual((await project()).context.open,[]);
       assert.equal(await page.locator('.context-remove').count(),2);
       await page.locator('#undo').click();
@@ -132,12 +135,27 @@ const canonical = value => JSON.parse(JSON.stringify(value));
       [join(scratch, 'exclusions.html'),async page=>{
         assert.equal(await page.locator('#initial-exclusions').isVisible(),true);
         assert.equal(await page.locator(node(storage)).count(),0);
-        await page.locator('#restore-excluded').click();
+        await page.locator('#restore-excluded').focus();
+        await page.keyboard.press('Enter');
+        assert.equal(await page.evaluate(()=>document.activeElement.parentElement.id),'breadcrumbs','Exclusion recovery keeps keyboard navigation usable');
         assert.equal(await page.locator(node(storage)).count(),1);
         await page.locator('#undo').click();
         assert.equal(await page.locator(node(storage)).count(),0);
         await page.locator('#reset').click();
         assert.equal(await page.locator('#initial-exclusions').isVisible(),true);
+      }],
+      [join(scratch, 'ancestor.html'),async page=>{
+        await page.locator(node('reader:lib:reader')).click();
+        const remove=page.locator('#inspector').getByRole('button',{name:'Remove from view',exact:true});
+        assert.equal(await remove.isDisabled(),true,'Containing focus ancestor cannot offer a no-op removal');
+        assert.ok((await page.locator('#inspector').textContent()).includes('contains the current focus'));
+        assert.equal(await page.locator(node('reader:lib:reader')).count(),1);
+        await page.locator('[data-remove-context="outgoing"]').focus();
+        await page.keyboard.press('Enter');
+        await page.locator('#undo').focus();
+        await page.keyboard.press('Enter');
+        assert.equal(await page.locator('#undo').isDisabled(),true);
+        assert.equal(await page.evaluate(()=>document.activeElement.parentElement.id),'breadcrumbs','Last Undo preserves keyboard focus');
       }],
       [join(scratch, 'initial-removals.html'),async page=>{
         assert.equal(await page.locator(node(query)).count(),0);

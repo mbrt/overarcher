@@ -326,9 +326,14 @@ function inspect() {
     if (node.source) panel.append(element('p', `${node.source.file}:${node.source.line}`, 'path'));
     const actions = element('div', undefined, 'actions');
     actions.append(button('Focus here', () => focus(node.id), 'primary'));
-    if (view.visible.has(node.id)) actions.append(button('Remove from view', () => change(`${node.name} removed from view; its uses remain in the surrounding boxes or context.`, () => {
-      state.viewRemoved.add(node.id); selection = null;
-    })));
+    if (view.visible.has(node.id)) {
+      const remove = button('Remove from view', () => change(`${node.name} removed from view; its uses remain in the surrounding boxes or context.`, () => {
+        state.viewRemoved.add(node.id); selection = null;
+      }));
+      remove.disabled = model.ancestors.get(view.scope)?.includes(node.id) || false;
+      actions.append(remove);
+      if (remove.disabled) panel.append(element('p', 'This box contains the current focus. Focus on its parent to remove it from that view.', 'muted'));
+    }
     panel.append(actions);
     panel.append(element('p', `${view.activeChildren(node.id).length} immediate components.`, 'muted'));
     const related = view.pairs.filter(p => p.from === node.id || p.to === node.id);
@@ -389,7 +394,8 @@ function render(message = '') {
     const nodes = [...$('graph').querySelectorAll('[data-node]')];
     const target = candidates.map(id => nodes.find(node => node.dataset.node === id)).find(Boolean);
     (target || $('breadcrumbs').lastElementChild)?.focus({preventScroll: true});
-  } else if (restoreNavigation) $('breadcrumbs').lastElementChild?.focus({preventScroll: true});
+  } else if (focused?.dataset.removeContext) $('restore-removed').focus({preventScroll: true});
+  else if (restoreNavigation || (focused && (focused.disabled || !focused.getClientRects().length))) $('breadcrumbs').lastElementChild?.focus({preventScroll: true});
 }
 
 function applyCamera() { $('graph').setAttribute('viewBox', `${camera.x} ${camera.y} ${camera.width} ${camera.height}`); }

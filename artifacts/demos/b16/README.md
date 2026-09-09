@@ -33,3 +33,5 @@ PLAYWRIGHT_MODULE=/path/to/playwright CHROME_PATH=/path/to/chrome \
 ```
 
 The script opens the saved demo and generates its own temporary initial-state cases from the current binary. No package installation or external service is needed. All 178 route comparisons, formatting, JavaScript syntax and whitespace checks passed. The regenerated demo embeds the exact model/viewer source. Independent review of the complete committed candidate follows. Acceptance concerns the implemented removal/context/Undo interaction. The older numeric-depth/multiple-root proposal remains separate. [Requirements and review record](../../../docs/tasks/b16.md).
+
+Initial independent review found two edge cases: a containing ancestor could offer a removal that did nothing, and new removal/recovery controls could lose keyboard focus. Both are corrected. The browser harness now checks the containing-ancestor guard and keyboard recovery after ×, restoration and final Undo; all cases passed. Targeted re-review follows before feature acceptance.
