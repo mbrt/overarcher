@@ -11,7 +11,7 @@ The page begins focused on `search`, with incoming and outgoing context open. Co
 
 To try focused contents, remove `Query` with ×. Its uses regroup into **This component**, which can reveal those contents again. Kind controls retain their observation-preserving behavior. Focus here and breadcrumbs establish a fresh scope; Undo can recover the previous view. CLI exclusions continue to remove subtrees and observations from the selected view; pages generated with exclusions offer **Restore excluded components**.
 
-Human accepted this demo on 2026-09-09 (“looks great, approved”), including component ×, expand/collapse-only contexts, owner labels/highlights and one context pair for the focused scope. Independent context per visible component is not selected. The numeric-depth/multiple-root proposal remains separate. The introduction preserves the original review prompts as part of the exact accepted page.
+Human accepted this demo on 2026-09-09 (“looks great, approved”), including component ×, expand/collapse-only contexts, owner labels/highlights and one context pair for the focused scope. Independent context per visible component is not selected. The older numeric-depth/multiple-root request was subsequently retired in favor of this navigation; see the [scope decision](../../../docs/design.md#package-depth-request-retired-2026-09-09). The introduction preserves the original review prompts as part of the exact accepted page.
 
 ## Regenerate
 
