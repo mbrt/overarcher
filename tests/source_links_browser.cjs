@@ -29,10 +29,13 @@ const base = 'dep_demo:lib:dep_demo', query = base + '::search::Query', storage 
       await page.locator(`.relationship[data-from="${query}"][data-to="${storage}"]`).focus();
       await page.keyboard.press('Enter');
       const sourceRoot = await page.evaluate(() => payload.source_root);
-      const href = editor => `${editor}://file${sourceRoot.split('/').map(encodeURIComponent).join('/')}/src/search.rs:6:1`;
+      const href = (editor, line = 6) => `${editor}://file${sourceRoot.split('/').map(encodeURIComponent).join('/')}/src/search.rs:${line}:1`;
       const source = page.locator('#inspector .source-link').filter({hasText: 'src/search.rs:6'});
+      const callSource = page.locator('#inspector .source-link').filter({hasText: 'src/search.rs:11'});
       assert.equal(await source.count(), 1);
+      assert.equal(await callSource.count(), 1);
       assert.equal(await source.getAttribute('href'), href('vscode'), 'Link points to the concrete use site at line 6');
+      assert.equal(await callSource.getAttribute('href'), href('vscode', 11), 'Call use points to its own line 11');
       assert.ok((await source.getAttribute('title')).endsWith('in VS Code'));
       // Listen at the document level: the real anchor receives normal pointer/keyboard activation.
       await page.evaluate(() => {
@@ -46,8 +49,9 @@ const base = 'dep_demo:lib:dep_demo', query = base + '::search::Query', storage 
       await source.click();
       await page.locator('#source-editor').selectOption('zed');
       assert.equal(await source.getAttribute('href'), href('zed'));
-      await source.focus(); await page.keyboard.press('Enter');
-      assert.deepEqual(await page.evaluate(() => window.openedSources), [href('vscode'), href('zed')]);
+      assert.equal(await callSource.getAttribute('href'), href('zed', 11));
+      await callSource.focus(); await page.keyboard.press('Enter');
+      assert.deepEqual(await page.evaluate(() => window.openedSources), [href('vscode'), href('zed', 11)]);
       assert.equal(await viewState(), selected, 'Source links and editor changes preserve selection/history/camera');
       await page.locator('#source-editor').selectOption('vscode');
       await page.locator(`[data-node="${storage}"]`).click();
