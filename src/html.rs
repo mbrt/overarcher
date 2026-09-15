@@ -1,5 +1,6 @@
 //! Standalone exploration prototype. Assets are embedded; no server or CDN is needed.
 use crate::model::{Level, Snapshot};
+use sha2::{Digest, Sha256};
 use std::path::Path;
 
 #[derive(serde::Serialize)]
@@ -17,8 +18,12 @@ pub fn render(
     source_root: &Path,
     source_navigation: Option<&SourceNavigation>,
 ) -> Result<String, serde_json::Error> {
+    // Identify source facts independently of the generated starting view and the
+    // ephemeral source-navigation session. This is private to HTML view URLs.
+    let snapshot_id = format!("{:x}", Sha256::digest(serde_json::to_vec(snapshot)?));
     let data = serde_json::to_string(&serde_json::json!({
         "snapshot": snapshot,
+        "snapshot_id": snapshot_id,
         "project": project,
         "source_root": source_root.display().to_string(),
         "source_path_style": if cfg!(windows) { "windows" } else { "unix" },
@@ -29,6 +34,7 @@ pub fn render(
     .replace('<', "\\u003c");
     let page = include_str!("html_explorer.html")
         .replace("/* MODEL */", include_str!("html_model.js"))
+        .replace("/* VIEW_URL */", include_str!("html_view_url.js"))
         .replace("/* EXPLORER */", include_str!("html_explorer.js"));
     let (before, after) = page.split_once("__SNAPSHOT__").unwrap();
     Ok(format!("{before}{data}{after}"))
