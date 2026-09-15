@@ -1,6 +1,6 @@
 # Backlog resumption
 
-Canonical queue: [TODO.md](../../TODO.md), in `/home/mbrt/priv/overarcher` on `main`. The queue owns statuses and unanswered choices; [design.md](../design.md) holds lasting decisions. Owner for pending coordination: `coordinator`. The current pass commits and closes the demonstrated component arrow highlighting; its [review notes](b17.md) track the remaining review and integration. The user's commit instruction follows the demonstrated behavior; no new acceptance request is pending.
+Canonical queue: [TODO.md](../../TODO.md), in `/home/mbrt/priv/overarcher` on `main`. The queue owns statuses and unanswered choices; [design.md](../design.md) holds lasting decisions. Owner for pending coordination: `coordinator`. Component arrow highlighting is committed, independently reviewed, accepted through the user's commit instruction, and integrated; its item worktree has been removed. See the [lasting behavior and decision](../design.md#component-arrow-highlighting-2026-09-15). No feature currently awaits acceptance.
 
 Next implementation: **B15 — Repeatable view URLs**, the only ready implementation item. Preserve filters, removed components, expansion, context, focus, camera and inspected selection in the URL so refreshing restores the same view. This pass records the item without starting implementation. Other implementation items remain blocked on the listed design questions or prerequisites.
 
