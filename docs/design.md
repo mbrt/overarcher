@@ -237,3 +237,7 @@ The user accepted the revised runnable demo on 2026-09-09 (“looks great, appro
 ## Package-depth request retired (2026-09-09)
 
 The user answered “yes, use the approved navigation” to the choice between retiring the earlier numeric-depth/multiple-root request and keeping those capabilities as separate work. B05 is retired in favor of the accepted focus/context/removal interaction implemented by B16. This is a scope replacement, not a claim that numeric depth or multiple starting-package selection was implemented. Keep the approved navigation and its one incoming/outgoing context pair per focused scope. No additional B05 prototype, implementation or human acceptance is needed; the user's answer resolves Q17.
+
+## Component arrow highlighting (2026-09-15)
+
+The user requested highlighting incoming and outgoing arrows when hovering over a component. After receiving the implemented GlassDB view and screenshot, they instructed the agent to commit the work and update its status; this accepts the demonstrated behavior. Hover or keyboard focus emphasizes the arrows attached to that displayed box and their arrowheads, including self-loops and `This component`. Moving over the box's × control retains the highlight. Expanded children have their own attached arrows. Existing context highlighting remains available; hover temporarily takes precedence over prior focus or selected context. Arrow widths, evidence and the diagram state stay unchanged. See the [navigation guide](direct-manipulation.md) and [maintained example](examples/explorer/index.html).

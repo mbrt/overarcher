@@ -45,12 +45,12 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 14px; pa
 .component-remove:hover rect { fill: #d6e7df; stroke: #137d73; }
 .component-remove[aria-disabled=true] { opacity: .4; cursor: default; }
 .node.context-related > rect { stroke: #496cbd; stroke-width: 3; }
-.relationship.context-related .edge { stroke: #425c8d; opacity: 1; }
+.relationship.context-related .edge { stroke: #425c8d; opacity: 1; marker-end: url(#arrow-context); }
 #context-owner { font-weight: 600; }
 .context-help { margin: 5px 0 0; font-size: 12px; color: #61736e; max-width: 640px; }
 .edge { fill: none; stroke: #668b80; opacity: .65; pointer-events: none; }
 .edge-hit { fill: none; stroke: transparent; stroke-width: 10; cursor: pointer; }
-.relationship:hover .edge, .relationship.selected .edge { stroke: #075f54; opacity: 1; }
+.relationship:hover .edge, .relationship.selected .edge, .relationship.component-related .edge { stroke: #075f54; opacity: 1; marker-end: url(#arrow-highlight); }
 .graph-footer { padding: 10px 16px; border-top: 1px solid var(--border); font-size: 12px; }
 #legend { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 .legend-item { display: inline-flex; align-items: center; gap: 6px; }
@@ -96,7 +96,7 @@ summary { cursor: pointer; }
     <p><strong>What changed:</strong> Real component boxes now have × controls. Context boxes only expand and contract. Each context names its focused owner and highlights the neighbors it controls.</p>
     <p><strong>Before:</strong> Removal lived in the side panel, context could be dismissed, and expanded context controls did not show which component they belonged to. <strong>Now:</strong> × folds a real box into context. Context stays available, labels show “Context for search”, and hover or keyboard focus highlights its revealed neighbors and crossing arrows.</p>
     <p><strong>Try this:</strong></p>
-    <ol><li>Hover Incoming context, then Outgoing context. Both belong to search. Incoming highlights consumer and storage; outgoing highlights storage. The shared storage box appears once.</li><li>Click × on storage without opening it first. Its connections fold into context. Click + on Outgoing context to reveal it again, or Undo the removal.</li><li>Contract Incoming context. Storage remains through outgoing context, while incoming arrows return to the incoming context box. Context itself has no ×.</li><li>Open storage to see Store: the context still belongs to search. Choose Focus here on storage to replace the pair with storage’s context; open outgoing to reveal telemetry. Undo returns to search.</li></ol>
+    <ol><li>Hover Query or storage to highlight every incoming and outgoing arrow attached to that box. Tab to a component for the same highlight; arrowheads change color with their lines.</li><li>Hover Incoming context, then Outgoing context. Both belong to search. Incoming highlights consumer and storage; outgoing highlights storage. The shared storage box appears once.</li><li>Click × on storage without opening it first. Its connections fold into context. Click + on Outgoing context to reveal it again, or Undo the removal.</li><li>Contract Incoming context. Storage remains through outgoing context, while incoming arrows return to the incoming context box. Context itself has no ×.</li><li>Open storage to see Store: the context still belongs to search. Choose Focus here on storage to replace the pair with storage’s context; open outgoing to reveal telemetry. Undo returns to search.</li></ol>
     <p class="review-feedback"><strong>Feedback wanted:</strong> This navigation is already approved. If you find a problem, describe the action and unexpected result; no further acceptance is requested. Reply in the conversation.</p>
     <p><a href="#graph">Go to the live diagram ↓</a></p>
   </div>
@@ -117,7 +117,7 @@ summary { cursor: pointer; }
   <section class="canvas" aria-label="Dependency diagram">
     <div class="canvas-head"><div><div id="context-owner"></div><span id="view-summary" aria-live="polite"></span><p class="context-help">One incoming/outgoing pair for this focus. Hover or focus a context box to highlight its revealed neighbors. Use Focus here on a neighbor to explore its context.</p></div><span><button id="zoom-out" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="zoom-in" aria-label="Zoom in">+</button></span></div>
     <svg id="graph" aria-label="Interactive project structure"></svg>
-    <div class="graph-footer"><div id="legend"></div><p class="muted">Arrow direction: user → dependency. Width: observed uses, logarithmic, scaled to this view.</p><span class="muted">Click a component to expand or collapse · click an arrow for evidence · drag to pan · scroll to zoom</span></div>
+    <div class="graph-footer"><div id="legend"></div><p class="muted">Arrow direction: user → dependency. Width: observed uses, logarithmic, scaled to this view.</p><span class="muted">Hover or focus a component to highlight its arrows · click a component to expand or collapse · click an arrow for evidence · drag to pan · scroll to zoom</span></div>
   </section>
   <aside>
     <section class="panel">
@@ -313,7 +313,7 @@ const model = OverarcherModel.index(payload.snapshot), elements = payload.snapsh
 const initialState = () => ({scope: payload.initial.scope, expanded: new Set(payload.initial.expanded), patterns: [...payload.initial.patterns], kinds: payload.initial.kinds == null ? null : [...payload.initial.kinds], context: payload.initial.context ? structuredClone(payload.initial.context) : null, viewRemoved: new Set(payload.initial.view_removed || [])});
 let state = initialState(), view, selection = null, camera, bounds;
 const undoHistory = [];
-let hoveredContext = null, focusedContext = null, contextHighlights = {};
+let hoveredNode = null, focusedNode = null, contextHighlights = {};
 const $ = id => document.getElementById(id);
 const name = id => id === '@incoming' ? 'Incoming context' : id === '@outgoing' ? 'Outgoing context' : id === '@self' ? 'This component' : elements[id]?.name || id;
 const count = n => n.toLocaleString();
@@ -530,8 +530,12 @@ function edgePath(from, to, pair, route, slots) {
 
 function draw() {
   const graph = $('graph'); graph.replaceChildren();
-  const defs = svg('defs'), marker = svg('marker', {id: 'arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto', markerUnits: 'userSpaceOnUse'});
-  marker.append(svg('path', {d: 'M 0 0 L 10 5 L 0 10 z', fill: '#477d6e'})); defs.append(marker); graph.append(defs);
+  const defs = svg('defs');
+  for (const [id, fill] of [['arrow', '#477d6e'], ['arrow-highlight', '#075f54'], ['arrow-context', '#425c8d']]) {
+    const marker = svg('marker', {id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto', markerUnits: 'userSpaceOnUse'});
+    marker.append(svg('path', {d: 'M 0 0 L 10 5 L 0 10 z', fill})); defs.append(marker);
+  }
+  graph.append(defs);
   const arranged = layout(), scale = OverarcherModel.scale(view.pairs);
   bounds = {x: 0, y: 0, width: Math.max(400, arranged.width + 60), height: Math.max(230, arranged.height)};
   for (const box of arranged.positions.values()) if (box.inside) {
@@ -541,7 +545,7 @@ function draw() {
   for (const [route, pair] of view.pairs.entries()) {
     const from = arranged.positions.get(pair.from), to = arranged.positions.get(pair.to);
     if (!from || !to) continue;
-    const group = svg('g', {class: 'relationship', 'data-edge': pair.key, 'aria-label': `${name(pair.from)} uses ${name(pair.to)}, ${pair.evidence.length} observations`});
+    const group = svg('g', {class: 'relationship', 'data-edge': pair.key, 'data-from': pair.from, 'data-to': pair.to, 'aria-label': `${name(pair.from)} uses ${name(pair.to)}, ${pair.evidence.length} observations`});
     const d = edgePath(from, to, pair, route, routes.get(pair));
     group.append(svg('path', {d, class: 'edge', 'stroke-width': scale.width(pair.evidence.length), 'marker-end': 'url(#arrow)'}), svg('path', {d, class: 'edge-hit'}));
     group.append(svg('title', {}, `${name(pair.from)} → ${name(pair.to)} · ${pair.evidence.length} uses`));
@@ -567,12 +571,7 @@ function draw() {
     const contextSummary = contextSide ? opened ? `${contextHighlights[contextSide].count} shown · ${removedNeighbors ? '+ reveal hidden' : '− collapse'}` : 'Collapsed · + reveal neighbors' : removedContents ? '+ reveal removed contents' : null;
     if (!box.inside) group.append(svg('text', {x: 13, y: 59, class: 'kind'}, contextSummary || (expandable ? `${view.activeChildren(box.id).length} components · click to open` : 'Click to inspect')));
     group.append(svg('title', {}, elements[box.id]?.id || `${title} for ${name(view.scope)} (${view.scope}). Hover or focus to highlight its neighbors and crossing uses.`));
-    if (contextSide) {
-      group.onmouseenter = () => { hoveredContext = contextSide; highlight(); };
-      group.onmouseleave = () => { hoveredContext = null; highlight(); };
-      group.onfocus = () => { hoveredContext = null; focusedContext = contextSide; highlight(); };
-      group.onblur = () => { focusedContext = null; highlight(); };
-    }
+    highlightOnInteraction(group, box.id);
     accessibleClick(group, () => {
       if (contextSide) {
         toggleContext(contextSide);
@@ -593,6 +592,7 @@ function draw() {
       const remove = svg('g', {class: 'component-remove', 'data-remove-node': box.id, 'aria-label': `Remove ${name(box.id)} from view`, 'aria-disabled': String(!removable), transform: `translate(${box.x + box.width - 22},${box.y + 14})`});
       remove.append(svg('rect', {x: -12, y: -10, width: 24, height: 20, rx: 4}), svg('text', {x: 0, y: 5, 'text-anchor': 'middle'}, '×'), svg('title', {}, removable ? 'Remove from view · Undo to restore' : 'Contains the current focus; focus its parent to remove it.'));
       accessibleClick(remove, () => removeComponent(box.id));
+      highlightOnInteraction(remove, box.id);
       graph.append(remove);
     }
   }
@@ -609,9 +609,17 @@ function draw() {
   fit(); highlight();
 }
 
+function highlightOnInteraction(node, id) {
+  node.onmouseenter = () => { hoveredNode = id; highlight(); };
+  node.onmouseleave = () => { hoveredNode = null; highlight(); };
+  node.onfocus = () => { hoveredNode = null; focusedNode = id; highlight(); };
+  node.onblur = () => { focusedNode = null; highlight(); };
+}
 function highlight() {
+  const activeNode = hoveredNode || focusedNode;
   const selectedSide = ['@incoming', '@outgoing'].includes(selection?.node) ? selection.node.slice(1) : null;
-  const related = contextHighlights[hoveredContext || focusedContext || selectedSide];
+  const contextSide = activeNode ? (['@incoming', '@outgoing'].includes(activeNode) ? activeNode.slice(1) : null) : selectedSide;
+  const related = contextHighlights[contextSide];
   for (const node of $('graph').querySelectorAll('.node')) {
     node.classList.toggle('selected', node.dataset.node === selection?.node);
     node.classList.toggle('context-related', related?.nodes.has(node.dataset.node) || false);
@@ -619,6 +627,7 @@ function highlight() {
   for (const edge of $('graph').querySelectorAll('.relationship')) {
     edge.classList.toggle('selected', edge.dataset.edge === selection?.edge);
     edge.classList.toggle('context-related', related?.edges.has(edge.dataset.edge) || false);
+    edge.classList.toggle('component-related', Boolean(activeNode && !contextSide && (edge.dataset.from === activeNode || edge.dataset.to === activeNode)));
   }
 }
 function focus(id) {
@@ -698,7 +707,7 @@ function render(message = '') {
   view = OverarcherModel.project(model, state);
   if (view.scope !== state.scope) message = 'The focused component was hidden; showing its nearest visible parent.';
   state.scope = view.scope; state.expanded = new Set(view.expanded); state.context = view.context; state.viewRemoved = new Set(view.removalRoots);
-  hoveredContext = null; focusedContext = null;
+  hoveredNode = null; focusedNode = null;
   contextHighlights = Object.fromEntries(['incoming', 'outgoing'].map(side => [side, contextDetails(side)]));
   $('breadcrumbs').replaceChildren();
   const chain = [...(model.ancestors.get(view.scope) || [])].reverse();

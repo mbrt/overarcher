@@ -4,6 +4,8 @@ Open [the standalone explorer](index.html). It uses the current viewer and a sma
 
 The page starts focused on `search`, with both contexts open. Hover or tab to a context to highlight its neighbors. Remove `storage` with ×, then reveal it through context or Undo. Contract incoming context: the shared storage component remains visible through outgoing context. Expanding storage shows `Store`; **Focus here** on storage changes the context owner and can reveal `telemetry` through its outgoing context.
 
+Hover or tab to `Query` or `storage` to highlight its incoming and outgoing arrows, including their arrowheads.
+
 The fixture is shared with [browser regression checks](../../../tests/diagram_actions_browser.cjs). Its observed relationships are consumer → search, search → storage, storage → search and storage → telemetry. The unused import creates no use. Query's field/call evidence is at `src/search.rs:6/:11`; the reciprocal signature is at `src/storage.rs:8`.
 
 ## Regenerate

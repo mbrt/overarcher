@@ -2,6 +2,8 @@
 
 Choose **Focus here** on a component to show its contents and separate Incoming context / Outgoing context. Open either context to reveal directly connected neighboring boxes. Code boxes remain solid green and have **×** to remove them from the view. Dashed blue context boxes only expand and contract; they cannot be removed.
 
+Hover or keyboard-focus a component box to highlight every displayed arrow entering or leaving it, including arrowheads and self-loops. The same highlight remains over its × control. Hover takes precedence over earlier keyboard focus; moving away restores that focus or the selected context's highlight. A component highlight follows the arrows attached to its displayed box; expanded children have their own arrows.
+
 ## One context pair for the focused scope
 
 Each context box names its owner, such as **Context for search**, and reports how many neighboring components it reveals. Hover or keyboard focus highlights those components and the direction's crossing arrows. When both directions expose the same neighbor, it appears once. Contracting one direction regroups its arrows into context while the other direction can keep the shared neighbor visible.

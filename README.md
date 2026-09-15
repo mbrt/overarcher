@@ -85,6 +85,7 @@ cargo run --quiet -- ~/priv/glassdb-rs --format html --exclude 'glassdb-bench-*'
 ```
 
 - Click a component to expand or collapse it. Its siblings stay visible.
+- Hover or keyboard-focus a component to highlight its incoming and outgoing arrows.
 - Open **Incoming context** or **Outgoing context** independently to disclose direct neighbors; click the same context node again to group that direction.
 - Use **Focus here** in the component panel to explore its contents, then the breadcrumbs to return to a parent.
 - Use **×** on a component box to regroup its connections into context. Reveal it again through context, or use **Undo** / **Restore removed**. Context boxes remain available and only expand/collapse. Files generated with CLI exclusions offer **Restore excluded components**.

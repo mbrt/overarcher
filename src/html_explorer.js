@@ -4,7 +4,7 @@ const model = OverarcherModel.index(payload.snapshot), elements = payload.snapsh
 const initialState = () => ({scope: payload.initial.scope, expanded: new Set(payload.initial.expanded), patterns: [...payload.initial.patterns], kinds: payload.initial.kinds == null ? null : [...payload.initial.kinds], context: payload.initial.context ? structuredClone(payload.initial.context) : null, viewRemoved: new Set(payload.initial.view_removed || [])});
 let state = initialState(), view, selection = null, camera, bounds;
 const undoHistory = [];
-let hoveredContext = null, focusedContext = null, contextHighlights = {};
+let hoveredNode = null, focusedNode = null, contextHighlights = {};
 const $ = id => document.getElementById(id);
 const name = id => id === '@incoming' ? 'Incoming context' : id === '@outgoing' ? 'Outgoing context' : id === '@self' ? 'This component' : elements[id]?.name || id;
 const count = n => n.toLocaleString();
@@ -221,8 +221,12 @@ function edgePath(from, to, pair, route, slots) {
 
 function draw() {
   const graph = $('graph'); graph.replaceChildren();
-  const defs = svg('defs'), marker = svg('marker', {id: 'arrow', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto', markerUnits: 'userSpaceOnUse'});
-  marker.append(svg('path', {d: 'M 0 0 L 10 5 L 0 10 z', fill: '#477d6e'})); defs.append(marker); graph.append(defs);
+  const defs = svg('defs');
+  for (const [id, fill] of [['arrow', '#477d6e'], ['arrow-highlight', '#075f54'], ['arrow-context', '#425c8d']]) {
+    const marker = svg('marker', {id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto', markerUnits: 'userSpaceOnUse'});
+    marker.append(svg('path', {d: 'M 0 0 L 10 5 L 0 10 z', fill})); defs.append(marker);
+  }
+  graph.append(defs);
   const arranged = layout(), scale = OverarcherModel.scale(view.pairs);
   bounds = {x: 0, y: 0, width: Math.max(400, arranged.width + 60), height: Math.max(230, arranged.height)};
   for (const box of arranged.positions.values()) if (box.inside) {
@@ -232,7 +236,7 @@ function draw() {
   for (const [route, pair] of view.pairs.entries()) {
     const from = arranged.positions.get(pair.from), to = arranged.positions.get(pair.to);
     if (!from || !to) continue;
-    const group = svg('g', {class: 'relationship', 'data-edge': pair.key, 'aria-label': `${name(pair.from)} uses ${name(pair.to)}, ${pair.evidence.length} observations`});
+    const group = svg('g', {class: 'relationship', 'data-edge': pair.key, 'data-from': pair.from, 'data-to': pair.to, 'aria-label': `${name(pair.from)} uses ${name(pair.to)}, ${pair.evidence.length} observations`});
     const d = edgePath(from, to, pair, route, routes.get(pair));
     group.append(svg('path', {d, class: 'edge', 'stroke-width': scale.width(pair.evidence.length), 'marker-end': 'url(#arrow)'}), svg('path', {d, class: 'edge-hit'}));
     group.append(svg('title', {}, `${name(pair.from)} → ${name(pair.to)} · ${pair.evidence.length} uses`));
@@ -258,12 +262,7 @@ function draw() {
     const contextSummary = contextSide ? opened ? `${contextHighlights[contextSide].count} shown · ${removedNeighbors ? '+ reveal hidden' : '− collapse'}` : 'Collapsed · + reveal neighbors' : removedContents ? '+ reveal removed contents' : null;
     if (!box.inside) group.append(svg('text', {x: 13, y: 59, class: 'kind'}, contextSummary || (expandable ? `${view.activeChildren(box.id).length} components · click to open` : 'Click to inspect')));
     group.append(svg('title', {}, elements[box.id]?.id || `${title} for ${name(view.scope)} (${view.scope}). Hover or focus to highlight its neighbors and crossing uses.`));
-    if (contextSide) {
-      group.onmouseenter = () => { hoveredContext = contextSide; highlight(); };
-      group.onmouseleave = () => { hoveredContext = null; highlight(); };
-      group.onfocus = () => { hoveredContext = null; focusedContext = contextSide; highlight(); };
-      group.onblur = () => { focusedContext = null; highlight(); };
-    }
+    highlightOnInteraction(group, box.id);
     accessibleClick(group, () => {
       if (contextSide) {
         toggleContext(contextSide);
@@ -284,6 +283,7 @@ function draw() {
       const remove = svg('g', {class: 'component-remove', 'data-remove-node': box.id, 'aria-label': `Remove ${name(box.id)} from view`, 'aria-disabled': String(!removable), transform: `translate(${box.x + box.width - 22},${box.y + 14})`});
       remove.append(svg('rect', {x: -12, y: -10, width: 24, height: 20, rx: 4}), svg('text', {x: 0, y: 5, 'text-anchor': 'middle'}, '×'), svg('title', {}, removable ? 'Remove from view · Undo to restore' : 'Contains the current focus; focus its parent to remove it.'));
       accessibleClick(remove, () => removeComponent(box.id));
+      highlightOnInteraction(remove, box.id);
       graph.append(remove);
     }
   }
@@ -300,9 +300,17 @@ function draw() {
   fit(); highlight();
 }
 
+function highlightOnInteraction(node, id) {
+  node.onmouseenter = () => { hoveredNode = id; highlight(); };
+  node.onmouseleave = () => { hoveredNode = null; highlight(); };
+  node.onfocus = () => { hoveredNode = null; focusedNode = id; highlight(); };
+  node.onblur = () => { focusedNode = null; highlight(); };
+}
 function highlight() {
+  const activeNode = hoveredNode || focusedNode;
   const selectedSide = ['@incoming', '@outgoing'].includes(selection?.node) ? selection.node.slice(1) : null;
-  const related = contextHighlights[hoveredContext || focusedContext || selectedSide];
+  const contextSide = activeNode ? (['@incoming', '@outgoing'].includes(activeNode) ? activeNode.slice(1) : null) : selectedSide;
+  const related = contextHighlights[contextSide];
   for (const node of $('graph').querySelectorAll('.node')) {
     node.classList.toggle('selected', node.dataset.node === selection?.node);
     node.classList.toggle('context-related', related?.nodes.has(node.dataset.node) || false);
@@ -310,6 +318,7 @@ function highlight() {
   for (const edge of $('graph').querySelectorAll('.relationship')) {
     edge.classList.toggle('selected', edge.dataset.edge === selection?.edge);
     edge.classList.toggle('context-related', related?.edges.has(edge.dataset.edge) || false);
+    edge.classList.toggle('component-related', Boolean(activeNode && !contextSide && (edge.dataset.from === activeNode || edge.dataset.to === activeNode)));
   }
 }
 function focus(id) {
@@ -389,7 +398,7 @@ function render(message = '') {
   view = OverarcherModel.project(model, state);
   if (view.scope !== state.scope) message = 'The focused component was hidden; showing its nearest visible parent.';
   state.scope = view.scope; state.expanded = new Set(view.expanded); state.context = view.context; state.viewRemoved = new Set(view.removalRoots);
-  hoveredContext = null; focusedContext = null;
+  hoveredNode = null; focusedNode = null;
   contextHighlights = Object.fromEntries(['incoming', 'outgoing'].map(side => [side, contextDetails(side)]));
   $('breadcrumbs').replaceChildren();
   const chain = [...(model.ancestors.get(view.scope) || [])].reverse();

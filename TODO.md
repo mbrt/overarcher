@@ -4,6 +4,7 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## Implementation
 
+- [ ] **B17 — Component arrow highlighting** — `active (adversarial review)`, owner `coordinator`, worktree `/tmp/overarcher-hover-arrows`, branch `backlog/component-arrow-highlighting`, base `b80fdd9`. Highlight incoming/outgoing arrows and arrowheads on component hover or keyboard focus. The user requested committing the demonstrated behavior on 2026-09-15; finish independent review, integration and cleanup. [Review and closure notes](docs/tasks/b17.md).
 - [ ] **B04b — Improve large expanded diagrams** — `blocked (Q01)`. Improve readability and performance using measured bottlenecks and an agreed navigation direction. The [measured baseline](docs/research/html-performance.md) supplies evidence; Q01 settles consequential UX choices. Mechanically equivalent optimizations may be split out if evidence supports them.
 - [ ] **B07 — Broader import resolution** — `blocked (Q05)`. Extend beyond known public module globs to private/restricted globs, enum globs, and named exports/glob sources that depend on other globs. Use the [semantic/glob evidence](docs/research/semantic-extraction.md#expanded-glob-resolution-cases); implementation follows Q05's extraction decision.
 - [ ] **B08 — Analysis configuration** — `blocked (Q12)`. Select and record Cargo targets, features, conditional compilation, and inclusion of tests/benchmarks. Unblocks with an agreed configuration policy; see the [configuration evidence](docs/research/semantic-extraction.md#configuration-generated-code-and-unresolved-evidence).
@@ -13,6 +14,7 @@ Implementation work and open questions from the ongoing design discussion. See [
 - [ ] **B12 — Element roles and interfaces** — `blocked (Q04)`. Explain roles and interfaces at each level, distinguishing source facts from authored/inferred explanations.
 - [ ] **B13 — Refactoring and encapsulation findings** — `blocked (Q03, Q04)`. Identify refactoring targets from observed uses after agreeing how purity and intended interfaces can be assessed.
 - [ ] **B14 — Regenerate documentation** — `blocked (B10, B12)`. Regenerate from recorded snapshots, preserve authored explanations, and flag source disagreements. Requires the snapshot contract and explanation model.
+- [ ] **B15 — Repeatable view URLs** — `ready`. Update the URL as the explorer view changes, including filters, removed/restored components, component expansion/collapse, incoming/outgoing context, and focused scope. Refreshing or reopening that URL against the same HTML snapshot must restore the exact view, including pan/zoom and the inspected component or relationship. URLs without saved view state retain the generated initial view.
 
 ## Open questions
 
