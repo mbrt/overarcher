@@ -2,7 +2,7 @@
 
 Canonical queue: [TODO.md](../../TODO.md), in `/home/mbrt/priv/overarcher` on `main`. The queue owns statuses and unanswered choices; [design.md](../design.md) holds lasting decisions. Owner for pending coordination: `coordinator`. The user answered “Accept B18” for candidate `3931554`, after the Rust/browser checks and independent review passed. The accepted feature was integrated as `7ebe08c`, with no product changes from the reviewed candidate. All 20 Rust integration tests and served browser checks passed on main. Review server `31697` is stopped, and `/tmp/overarcher-b18` was removed after clean-state and process checks. B18 is done; its branch remains preserved. B18 and Q13 remain linked to each other, so both tickets and the example are retained under the skill's cleanup rule. See the [acceptance record](b18.md) and [lasting behavior](../design.md#project-context-requested-during-source-link-review-2026-09-15).
 
-**B15 — Repeatable view URLs** remains ready and is the next implementation item. It is outside this B18 acceptance/integration request. Other implementation items remain blocked on the listed design questions or prerequisites.
+**B15 — Repeatable view URLs** is now the user-authorized item, in `/tmp/overarcher-b15` on `backlog/b15-view-urls`, based on `b8b1190`. Its [brief](b15.md) records the known state/restoration requirements. The implementation awaits the [browser-history choice](q18.md), in `/tmp/overarcher-q18` on `backlog/q18-url-history`. Read-only investigation continues while that answer is pending. Other implementation items remain blocked on the listed design questions or prerequisites.
 
 ## Pending decision worktrees
 
