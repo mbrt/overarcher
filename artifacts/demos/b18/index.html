@@ -101,7 +101,7 @@ summary { cursor: pointer; }
     <p><strong>Before:</strong> The report displayed file:line as plain text, requiring you to locate it manually. <strong>Now:</strong> A source location invokes a direct editor file URL. It does not also open the project. The project-aware replacement is not implemented.</p>
     <p><strong>Try this:</strong></p>
     <ol><li>Click the arrow from Query to storage. The inspector lists uses at src/search.rs:6 and src/search.rs:11. You can also tab to the arrow and press Enter.</li><li>Choose Zed, then click src/search.rs:6. Allow the browser to open Zed if prompted; it should open the Query.store field at line 6 of this fixture&#x27;s search.rs.</li><li>Return to this page, choose VS Code, and activate src/search.rs:11 with a click or Tab then Enter. It should open the Store::fetch call on line 11. Switching editors keeps the same arrow and diagram.</li></ol>
-    <p class="review-feedback"><strong>Feedback wanted:</strong> The next decision is local serve mode, an installed protocol helper, or opening the project first; see docs/tasks/q13.md. This earlier prototype is not awaiting acceptance. Reply in the conversation. Reply in the conversation.</p>
+    <p class="review-feedback"><strong>Feedback wanted:</strong> The user selected optional local serve mode to open each file within its project. That revision is not implemented yet. This earlier prototype is retained for reference and is not awaiting acceptance. Reply in the conversation.</p>
     <p><a href="#graph">Go to the live diagram ↓</a></p>
   </div>
 </section>
