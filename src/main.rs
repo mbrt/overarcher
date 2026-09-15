@@ -148,7 +148,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     if all && (scope.is_some() || !expand.is_empty()) {
         return Err("--all cannot be combined with --level or --expand".into());
     }
-    let mut snapshot = extract::analyze(&input)?;
+    let extract::Analysis {
+        mut snapshot,
+        source_root,
+    } = extract::analyze(&input)?;
     let scope = scope
         .as_deref()
         .map(|s| snapshot.select(s, "workspace"))
@@ -224,6 +227,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             &exclude,
             kinds.as_deref(),
             &input.display().to_string(),
+            &source_root,
         )?;
         return Ok(());
     }

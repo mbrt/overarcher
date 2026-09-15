@@ -38,7 +38,13 @@ struct Scanner {
     root: PathBuf,
 }
 
-pub fn analyze(input: &Path) -> Result<Snapshot, Box<dyn Error>> {
+pub struct Analysis {
+    pub snapshot: Snapshot,
+    // The same root used to make Source.file relative during extraction.
+    pub source_root: PathBuf,
+}
+
+pub fn analyze(input: &Path) -> Result<Analysis, Box<dyn Error>> {
     let input = fs::canonicalize(input)?;
     let mut scanner = Scanner {
         snapshot: Snapshot::default(),
@@ -199,7 +205,10 @@ pub fn analyze(input: &Path) -> Result<Snapshot, Box<dyn Error>> {
             &b.spelling,
         ))
     });
-    Ok(scanner.snapshot)
+    Ok(Analysis {
+        snapshot: scanner.snapshot,
+        source_root: scanner.root,
+    })
 }
 
 // cfg_attr can select a different file even when a direct #[path] is present.
