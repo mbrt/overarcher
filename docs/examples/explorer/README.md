@@ -19,7 +19,7 @@ The fixture is shared with [browser regression checks](../../../tests/diagram_ac
 
 ## Saved view URLs
 
-Changes to filters, context, expansion, removal, focus, selection and camera update the address bar. Refresh or open that URL in another tab to restore the same view. Browser Back leaves diagram steps to **Undo**; the Undo history starts empty on reload. View links require the same snapshot, and served links require the originating server to keep running.
+Changes to filters, context, expansion, removal, focus, selection and camera update the address bar. Refresh or open that URL in another tab to restore the same view. Browser Back leaves diagram steps to **Undo**; the Undo history starts empty on reload. View links require the same snapshot, and served links require the originating server to keep running. The user accepted this behavior on 2026-09-15 (reviewed `e481acd`).
 
 ## Regenerate
 

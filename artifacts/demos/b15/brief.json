@@ -1,5 +1,5 @@
 {
-  "title": "Keep your place in the graph · B15 review",
+  "title": "Keep your place in the graph · B15 accepted",
   "changed": "The address bar now saves your graph view automatically, including filters, removed boxes, focus, context, expansion, inspected evidence and pan/zoom.",
   "before": "Refreshing discarded diagram changes and returned to the generated starting view.",
   "after": "Refreshing or opening the full URL in another tab restores the same view. Browser Back keeps page navigation; Undo handles diagram steps and starts empty after reload.",
@@ -10,5 +10,5 @@
     "Expand storage, choose Focus here, and reveal its outgoing context. Refresh: storage should still own the context, with the same neighbors expanded.",
     "Make another diagram change, then Undo it. Refresh to check that the undone view was saved. Reset view should restore the original search view."
   ],
-  "feedback": "Do refresh, copied links and Undo preserve the view you expect? Reply “Accept B15” or describe the behavior to change. This demo runs the candidate viewer."
+  "feedback": "The user accepted B15 on 2026-09-15. If you find a problem, describe the action and unexpected result; no further acceptance is requested."
 }

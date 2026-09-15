@@ -102,12 +102,12 @@ summary { cursor: pointer; }
 </style>
 <section id="prototype-review" aria-labelledby="prototype-review-title">
   <div class="review-content">
-    <h2 id="prototype-review-title">Keep your place in the graph · B15 review</h2>
+    <h2 id="prototype-review-title">Keep your place in the graph · B15 accepted</h2>
     <p><strong>What changed:</strong> The address bar now saves your graph view automatically, including filters, removed boxes, focus, context, expansion, inspected evidence and pan/zoom.</p>
     <p><strong>Before:</strong> Refreshing discarded diagram changes and returned to the generated starting view. <strong>Now:</strong> Refreshing or opening the full URL in another tab restores the same view. Browser Back keeps page navigation; Undo handles diagram steps and starts empty after reload.</p>
     <p><strong>Try this:</strong></p>
     <ol><li>Remove storage with ×. Check that the address changes, then refresh: storage should remain removed.</li><li>Choose Restore removed, click the Query → storage arrow, zoom in and drag the diagram. Refresh: the camera and inspected source evidence should return.</li><li>Copy the full address into another tab. Both tabs should show the same graph and evidence.</li><li>Expand storage, choose Focus here, and reveal its outgoing context. Refresh: storage should still own the context, with the same neighbors expanded.</li><li>Make another diagram change, then Undo it. Refresh to check that the undone view was saved. Reset view should restore the original search view.</li></ol>
-    <p class="review-feedback"><strong>Feedback wanted:</strong> Do refresh, copied links and Undo preserve the view you expect? Reply “Accept B15” or describe the behavior to change. This demo runs the candidate viewer. Reply in the conversation.</p>
+    <p class="review-feedback"><strong>Feedback wanted:</strong> The user accepted B15 on 2026-09-15. If you find a problem, describe the action and unexpected result; no further acceptance is requested. Reply in the conversation.</p>
     <p><a href="#graph" onclick="document.getElementById('graph').scrollIntoView(); return false">Go to the live diagram ↓</a></p>
   </div>
 </section>
