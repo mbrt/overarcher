@@ -18,11 +18,11 @@ p { margin: 8px 0; }
 #project { font-size: 12px; overflow-wrap: anywhere; }
 .toolbar { display: flex; align-items: center; gap: 8px; padding: 12px 24px; flex-wrap: wrap; }
 #breadcrumbs { display: flex; align-items: center; gap: 5px; flex: 1; flex-wrap: wrap; }
-button, input, textarea { font: inherit; }
+button, input, textarea, select { font: inherit; }
 button { cursor: pointer; color: inherit; background: white; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
 button:hover { background: #eaf3ef; border-color: #7bada0; }
 button:disabled { opacity: .45; cursor: default; }
-button:focus-visible, input:focus, textarea:focus, [role=button]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:focus-visible, input:focus, textarea:focus, select:focus-visible, a:focus-visible, [role=button]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button.primary { color: white; background: var(--accent); border-color: var(--accent); }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 14px; padding: 0 24px 18px; }
 .canvas { min-width: 0; background: white; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
@@ -64,6 +64,10 @@ textarea, input { border: 1px solid #baccc2; border-radius: 6px; width: 100%; pa
 textarea { min-height: 64px; resize: vertical; }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
 .path { font: 11px/1.6 ui-monospace, monospace; overflow-wrap: anywhere; color: #61736e; }
+.source-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.source-editor { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.source-editor label { margin: 0; }
+.source-editor select { padding: 4px 8px; color: inherit; background: white; border: 1px solid var(--border); border-radius: 6px; }
 .evidence { padding: 10px 0; border-bottom: 1px solid #e4ebe7; overflow-wrap: anywhere; font-size: 12px; }
 .result { display: block; text-align: left; width: 100%; margin-top: 6px; }
 .result small { display: block; overflow-wrap: anywhere; }
@@ -110,7 +114,10 @@ summary { cursor: pointer; }
       <input id="search" type="search" placeholder="Module, type, or package" autocomplete="off">
       <div id="search-results"></div>
     </section>
-    <section id="inspector" class="panel"></section>
+    <section class="panel">
+      <div class="source-editor"><label for="source-editor">Open source in</label><select id="source-editor"><option value="zed">Zed</option><option value="vscode">VS Code</option></select></div>
+      <div id="inspector"></div>
+    </section>
     <section class="panel"><h2>Analysis coverage</h2><div id="coverage"></div><details><summary>Limitations</summary><div id="limitations"></div></details></section>
   </aside>
 </main>

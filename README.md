@@ -92,6 +92,7 @@ cargo run --quiet -- ~/priv/glassdb-rs --format html --exclude 'glassdb-bench-*'
 - Choose **Show element kinds** or **Structs only** to hide boxes while retaining their uses; **All kinds** restores them. Containers stay available, and hidden focused elements move to a visible ancestor.
 - Use **Find a component** to locate a module or type directly, including inside collapsed components.
 - Click an arrow to inspect counts, use kinds, and source locations. Widths and the min/median/max legend update with the current view.
+- Choose **Open source in → Zed / VS Code**, then click a use's `file:line` to open that location in your editor. The editor choice stays with the open page; refreshing starts with Zed. The editor's URL handler must be installed on the machine where you open the report.
 - Drag the diagram to pan; scroll or use the buttons to zoom. **Fit** frames the whole view.
 - **Export view JSON** downloads the current selection and its evidence for agents or automation.
 

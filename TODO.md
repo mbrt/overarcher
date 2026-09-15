@@ -14,6 +14,7 @@ Implementation work and open questions from the ongoing design discussion. See [
 - [ ] **B13 — Refactoring and encapsulation findings** — `blocked (Q03, Q04)`. Identify refactoring targets from observed uses after agreeing how purity and intended interfaces can be assessed.
 - [ ] **B14 — Regenerate documentation** — `blocked (B10, B12)`. Regenerate from recorded snapshots, preserve authored explanations, and flag source disagreements. Requires the snapshot contract and explanation model.
 - [ ] **B15 — Repeatable view URLs** — `ready`. Update the URL as the explorer view changes, including filters, removed/restored components, component expansion/collapse, incoming/outgoing context, and focused scope. Refreshing or reopening that URL against the same HTML snapshot must restore the exact view, including pan/zoom and the inspected component or relationship. URLs without saved view state retain the generated initial view.
+- [ ] **B18 — Open source for a concrete use** — `active (adversarial review)`, owner `coordinator`, worktree `/tmp/overarcher-b18`, branch `backlog/b18-source-links`, base `44bb961`. Source links and editor selector implemented; Rust and desktop/narrow browser checks pass. Independently review before requesting acceptance of the [live demo](artifacts/demos/b18/index.html). [Agreed direction](docs/design.md#source-navigation-destination-2026-09-15); [task and review guide](docs/tasks/b18.md).
 
 ## Open questions
 

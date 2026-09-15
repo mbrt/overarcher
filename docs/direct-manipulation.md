@@ -10,6 +10,14 @@ Each context box names its owner, such as **Context for search**, and reports ho
 
 Revealing `storage` while focused on `search` keeps both contexts owned by `search`. Opening storage's code contents reveals `Store`, without adding another dependency hop or another context pair. **Focus here** on storage replaces the pair with storage's own context; its outgoing context can then reveal `telemetry`. Undo returns to the previous focus.
 
+## Open the source of a use
+
+Click a dependency arrow to inspect its concrete uses. Choose **Open source in → Zed / VS Code** above the inspector, then click a use's `file:line` link. Keyboard users can tab to a link and press Enter. The editor opens the current local file at the recorded line, column 1. This is the location where the use occurs. Unresolved observations offer the same source links.
+
+The selected editor remains in effect through focus changes, filters, Undo and Reset; a page reload starts with Zed. Editor selection and source-link activation do not change the diagram or add Undo entries. Links use the editor's registered URL handler; the browser may ask to open the application. Install the selected editor and its URL handler on the viewing machine. Source files must still be available at the generated absolute paths, and line numbers describe the source when the report was generated. Regenerate after moving the checkout or changing the source.
+
+The HTML records the same analysis root used for source evidence. This resolves relative paths correctly even when the CLI starts from a workspace member, a manifest or a standalone Rust file. Absolute external source paths remain absolute. The existing JSON snapshot and evidence keep their original relative/absolute path spelling.
+
 ## Remove components and recover
 
 Click **×** directly on a real box. The box and its displayed descendants disappear, while their observations regroup into a remaining containing box or context. Removing an external neighbor folds its crossing connections into Incoming context / Outgoing context. A displayed containing component that is an ancestor of the current focus has a disabled ×; focus its parent first to remove it there.

@@ -2,7 +2,9 @@
 
 Canonical queue: [TODO.md](../../TODO.md), in `/home/mbrt/priv/overarcher` on `main`. The queue owns statuses and unanswered choices; [design.md](../design.md) holds lasting decisions. Owner for pending coordination: `coordinator`. Component arrow highlighting is committed, independently reviewed, accepted through the user's commit instruction, and integrated; its item worktree has been removed. See the [lasting behavior and decision](../design.md#component-arrow-highlighting-2026-09-15). No feature currently awaits acceptance.
 
-Next implementation: **B15 — Repeatable view URLs**, the only ready implementation item. Preserve filters, removed components, expansion, context, focus, camera and inspected selection in the URL so refreshing restores the same view. This pass records the item without starting implementation. Other implementation items remain blocked on the listed design questions or prerequisites.
+Current authorized item: **B18 — Open source for a concrete use**, in `/tmp/overarcher-b18` on `backlog/b18-source-links`, based on `44bb961`. The coordinator owns the viewer, docs and integration; a delegated worker owns source-root metadata and its Rust checks. See the [task and review guide](b18.md). The agreed destination and editors are recorded in the [design document](../design.md#source-navigation-destination-2026-09-15). Implement, check and independently review before requesting acceptance of a runnable demo.
+
+**B15 — Repeatable view URLs** remains ready but is outside this B18 implementation request. Other implementation items remain blocked on the listed design questions or prerequisites.
 
 ## Pending decision worktrees
 

@@ -326,11 +326,36 @@ function focus(id) {
     state.context = OverarcherModel.captureContext(model, state, id); state.scope = id; state.viewRemoved.clear(); selection = null;
   });
 }
+function sourceUrl(source, editor) {
+  if (!['zed', 'vscode'].includes(editor) || typeof source?.file !== 'string' || !source.file || !Number.isSafeInteger(source.line) || source.line < 1) return null;
+  const windows = payload.source_path_style === 'windows';
+  const normalize = path => {
+    if (!windows) return path;
+    path = path.replaceAll('\\', '/');
+    if (path.startsWith('//?/UNC/')) return '//' + path.slice(8);
+    return path.startsWith('//?/') ? path.slice(4) : path;
+  };
+  const file = normalize(source.file), root = typeof payload.source_root === 'string' ? normalize(payload.source_root) : '';
+  const absolute = path => path.startsWith('/') || (windows && /^[a-z]:\//i.test(path));
+  if (!absolute(file) && !absolute(root)) return null;
+  const path = absolute(file) ? file : root.replace(/\/$/, '') + '/' + file;
+  // Encode each path component so #, ?, %, spaces and Unix backslashes stay in the file name.
+  const encoded = path.split('/').map(encodeURIComponent).join('/').replace(/^([a-z])%3A\//i, '$1:/');
+  return `${editor}://file${encoded.startsWith('/') ? '' : '/'}${encoded}:${source.line}:1`;
+}
+function sourceLink(source) {
+  const label = `${source.file}:${source.line}`, href = sourceUrl(source, $('source-editor').value);
+  if (!href) return element('div', label, 'path');
+  const link = element('a', label, 'path source-link');
+  link.href = href;
+  link.title = `Open ${label} in ${$('source-editor').selectedOptions[0].textContent}`;
+  return link;
+}
 function evidenceList(container, ids) {
   const limit = 50;
   for (const id of ids.slice(0, limit)) {
     const use = payload.snapshot.uses[id], row = element('div', undefined, 'evidence');
-    row.append(element('strong', use.kind.replaceAll('_', ' ')), element('div', use.spelling), element('div', `${use.source.file}:${use.source.line}`, 'path'), element('div', `${use.member || use.from} → ${use.target_member || use.to || 'unresolved'}`, 'path'));
+    row.append(element('strong', use.kind.replaceAll('_', ' ')), element('div', use.spelling), sourceLink(use.source), element('div', `${use.member || use.from} → ${use.target_member || use.to || 'unresolved'}`, 'path'));
     container.append(row);
   }
   if (ids.length > limit) container.append(element('p', `Showing the first ${limit} of ${count(ids.length)} observations. Export view JSON for all evidence.`, 'muted'));
@@ -481,6 +506,7 @@ window.addEventListener('keydown', event => {
   }
 });
 $('search').oninput = search;
+$('source-editor').onchange = inspect;
 $('export').onclick = () => {
   const evidence = [...new Set([...view.links.flatMap(l => l.evidence), ...view.unresolved])].sort((a, b) => a - b);
   const output = {
