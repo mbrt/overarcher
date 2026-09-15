@@ -75,6 +75,14 @@ The arrow-width scale and legend are recalculated after exclusions, using only t
 
 ## Interactive HTML prototype
 
+To navigate from the graph into the surrounding project in Zed or VS Code, run:
+
+```sh
+cargo run -- /path/to/project --serve
+```
+
+Open the local URL printed by the command and leave it running. Choose **Open source in → Zed / VS Code**, then click a use's `file:line` to open the project and source location together. The selected editor's command (`zed` or `code`) must be on your PATH. Launch errors appear above the inspector. Stop the server with Ctrl+C. Analysis happens once at startup; restart the command to reflect source changes.
+
 Open the [prepared explorer example](docs/examples/explorer/index.html), or generate one file and open it in your browser. It works offline, with no server, browser extension, or JavaScript build step:
 
 ```sh
@@ -92,7 +100,7 @@ cargo run --quiet -- ~/priv/glassdb-rs --format html --exclude 'glassdb-bench-*'
 - Choose **Show element kinds** or **Structs only** to hide boxes while retaining their uses; **All kinds** restores them. Containers stay available, and hidden focused elements move to a visible ancestor.
 - Use **Find a component** to locate a module or type directly, including inside collapsed components.
 - Click an arrow to inspect counts, use kinds, and source locations. Widths and the min/median/max legend update with the current view.
-- Choose **Open source in → Zed / VS Code**, then click a use's `file:line` to open that location in your editor. The editor choice stays with the open page; refreshing starts with Zed. The editor's URL handler must be installed on the machine where you open the report.
+- Choose **Open source in → Zed / VS Code**, then click a use's `file:line` to open that location in your editor. The editor choice stays with the open page; refreshing starts with Zed. A standalone HTML report uses the editor's installed URL handler and opens the file; use `--serve` to also open the project.
 - Drag the diagram to pan; scroll or use the buttons to zoom. **Fit** frames the whole view.
 - **Export view JSON** downloads the current selection and its evidence for agents or automation.
 

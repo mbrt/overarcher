@@ -343,19 +343,60 @@ function sourceUrl(source, editor) {
   const encoded = path.split('/').map(encodeURIComponent).join('/').replace(/^([a-z])%3A\//i, '$1:/');
   return `${editor}://file${encoded.startsWith('/') ? '' : '/'}${encoded}:${source.line}:1`;
 }
-function sourceLink(source) {
-  const label = `${source.file}:${source.line}`, href = sourceUrl(source, $('source-editor').value);
+let sourceRequest = 0;
+async function openSource(useId, control) {
+  if (control.getAttribute('aria-disabled') === 'true') return;
+  const request = ++sourceRequest, editor = $('source-editor').value;
+  const editorName = $('source-editor').selectedOptions[0].textContent;
+  const source = payload.snapshot.uses[useId].source, label = `${source.file}:${source.line}`;
+  const status = $('source-status'), controller = new AbortController();
+  status.hidden = false; status.classList.remove('error');
+  status.textContent = `Opening ${label} in ${editorName} with its project…`;
+  control.setAttribute('aria-disabled', 'true');
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(payload.source_navigation.endpoint, {
+      method: 'POST', mode: 'same-origin', credentials: 'omit', redirect: 'error',
+      headers: {'Content-Type': 'application/json', 'X-Overarcher-Token': payload.source_navigation.token},
+      body: JSON.stringify({editor, use: useId}), signal: controller.signal,
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.error || `Could not open the source in ${editorName}.`);
+    if (request === sourceRequest) status.textContent = `Sent ${label} to ${editorName} with its project.`;
+  } catch (error) {
+    if (request === sourceRequest) {
+      status.classList.add('error');
+      status.textContent = error.name === 'AbortError'
+        ? `Opening ${editorName} timed out. Check the editor and try again.`
+        : error instanceof TypeError
+          ? 'Cannot reach Overarcher. Keep the serving command running, or restart it and open its new URL.'
+          : error.message;
+    }
+  } finally {
+    clearTimeout(timeout); control.removeAttribute('aria-disabled');
+  }
+}
+function sourceLink(source, useId) {
+  const label = `${source.file}:${source.line}`;
+  const editorName = $('source-editor').selectedOptions[0].textContent;
+  if (payload.source_navigation) {
+    const control = button(label, () => openSource(useId, control), 'path source-link');
+    control.type = 'button';
+    control.title = `Open ${label} with its project in ${editorName}`;
+    return control;
+  }
+  const href = sourceUrl(source, $('source-editor').value);
   if (!href) return element('div', label, 'path');
   const link = element('a', label, 'path source-link');
   link.href = href;
-  link.title = `Open ${label} in ${$('source-editor').selectedOptions[0].textContent}`;
+  link.title = `Open ${label} in ${editorName}`;
   return link;
 }
 function evidenceList(container, ids) {
   const limit = 50;
   for (const id of ids.slice(0, limit)) {
     const use = payload.snapshot.uses[id], row = element('div', undefined, 'evidence');
-    row.append(element('strong', use.kind.replaceAll('_', ' ')), element('div', use.spelling), sourceLink(use.source), element('div', `${use.member || use.from} → ${use.target_member || use.to || 'unresolved'}`, 'path'));
+    row.append(element('strong', use.kind.replaceAll('_', ' ')), element('div', use.spelling), sourceLink(use.source, id), element('div', `${use.member || use.from} → ${use.target_member || use.to || 'unresolved'}`, 'path'));
     container.append(row);
   }
   if (ids.length > limit) container.append(element('p', `Showing the first ${limit} of ${count(ids.length)} observations. Export view JSON for all evidence.`, 'muted'));

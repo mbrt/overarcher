@@ -6,7 +6,14 @@ The page starts focused on `search`, with both contexts open. Hover or tab to a 
 
 Hover or tab to `Query` or `storage` to highlight its incoming and outgoing arrows, including their arrowheads.
 
-Click the Query → storage arrow, choose **Open source in → Zed / VS Code**, and click `src/search.rs:6` to open the concrete field-type use in that editor. Source links target the checkout where the example was generated; regenerate this page for your own checkout. The B18 candidate has a focused [source-link review demo](../../../artifacts/demos/b18/index.html).
+Click the Query → storage arrow, choose **Open source in → Zed / VS Code**, and click `src/search.rs:6` to open the concrete field-type use in that editor. Standalone source links open the file and target the checkout where the example was generated; regenerate this page for your own checkout. To open the project alongside the source location, run the served example:
+
+```sh
+cargo run -- docs/examples/explorer/fixture \
+  --level dep_demo:lib:dep_demo --focus search --context both --serve
+```
+
+Open the printed local URL and keep the command running. The B18 candidate has a focused [source-link review demo](../../../artifacts/demos/b18/index.html).
 
 The fixture is shared with [browser regression checks](../../../tests/diagram_actions_browser.cjs). Its observed relationships are consumer → search, search → storage, storage → search and storage → telemetry. The unused import creates no use. Query's field/call evidence is at `src/search.rs:6/:11`; the reciprocal signature is at `src/storage.rs:8`.
 

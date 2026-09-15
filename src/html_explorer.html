@@ -65,6 +65,11 @@ textarea { min-height: 64px; resize: vertical; }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
 .path { font: 11px/1.6 ui-monospace, monospace; overflow-wrap: anywhere; color: #61736e; }
 .source-link { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+button.source-link { display: block; max-width: 100%; padding: 0; border: 0; background: none; border-radius: 0; text-align: left; }
+button.source-link[aria-disabled=true] { opacity: .45; cursor: default; }
+.source-link:hover { color: #075f54; }
+#source-status { font-size: 12px; margin: 0 0 12px; overflow-wrap: anywhere; }
+#source-status.error { color: #a02d29; }
 .source-editor { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
 .source-editor label { margin: 0; }
 .source-editor select { padding: 4px 8px; color: inherit; background: white; border: 1px solid var(--border); border-radius: 6px; }
@@ -116,6 +121,7 @@ summary { cursor: pointer; }
     </section>
     <section class="panel">
       <div class="source-editor"><label for="source-editor">Open source in</label><select id="source-editor"><option value="zed">Zed</option><option value="vscode">VS Code</option></select></div>
+      <p id="source-status" class="muted" role="status" aria-atomic="true" hidden></p>
       <div id="inspector"></div>
     </section>
     <section class="panel"><h2>Analysis coverage</h2><div id="coverage"></div><details><summary>Limitations</summary><div id="limitations"></div></details></section>
