@@ -516,24 +516,59 @@ function render(message = '') {
 // View links are specific to this snapshot. Keep browser page navigation intact;
 // the separate in-page Undo stack remains responsible for diagram actions.
 let lastViewHash = location.hash;
+let viewSaveTimer = null, cameraSettleTimer = null, viewSavePending = false, lastViewSaveAt = -Infinity;
 function viewUrlWarning(message) {
   $('view-url-status').textContent = message;
   $('view-url-status').hidden = !message;
 }
+function cancelViewSave() {
+  clearTimeout(viewSaveTimer); clearTimeout(cameraSettleTimer);
+  viewSaveTimer = null; cameraSettleTimer = null; viewSavePending = false;
+}
 function saveViewUrl() {
+  cancelViewSave();
+  let retry = false;
   try {
     const hash = OverarcherViewUrl.write(location.hash, payload, state, selection, camera);
     if (hash !== location.hash) {
       const url = new URL(location.href); url.hash = hash;
+      lastViewSaveAt = performance.now();
       history.replaceState(history.state, '', url);
+      // Chrome can silently suppress history updates under navigation throttling.
+      if (location.hash !== hash) {
+        retry = true;
+        throw new Error('The browser delayed saving the view. Retrying shortly.');
+      }
     }
     lastViewHash = location.hash;
     viewUrlWarning('');
   } catch (error) {
     viewUrlWarning('The current view could not be saved in the URL. ' + error.message);
+    if (retry || error.name === 'SecurityError') {
+      viewSavePending = true;
+      viewSaveTimer = setTimeout(flushViewUrl, 500);
+    }
   }
 }
+function flushViewUrl() {
+  if (viewSavePending) saveViewUrl();
+}
+function settleCamera() {
+  clearTimeout(cameraSettleTimer);
+  cameraSettleTimer = setTimeout(flushViewUrl, 150);
+}
+function queueViewUrl() {
+  viewSavePending = true;
+  if (viewSaveTimer !== null) return;
+  // Keep the camera smooth while staying below browser history write limits.
+  // Completed gestures and navigation intent flush the final position immediately.
+  const delay = Math.max(0, 400 - (performance.now() - lastViewSaveAt));
+  if (!delay) saveViewUrl();
+  else viewSaveTimer = setTimeout(() => { viewSaveTimer = null; flushViewUrl(); }, delay);
+}
 function restoreViewUrl() {
+  cancelViewSave();
+  drag = null;
   let restored = null, warning = '';
   try {
     restored = OverarcherViewUrl.read(location.hash, payload, model);
@@ -568,22 +603,24 @@ window.addEventListener('popstate', navigateViewUrl);
 
 function applyCamera(save = true) {
   $('graph').setAttribute('viewBox', `${camera.x} ${camera.y} ${camera.width} ${camera.height}`);
-  if (save) saveViewUrl();
+  if (save === 'gesture') queueViewUrl();
+  else if (save) saveViewUrl();
 }
 function fit(save = true) {
   const ratio = $('graph').clientWidth / $('graph').clientHeight;
   const width = Math.max(bounds.width, bounds.height * ratio), height = width / ratio;
   camera = {x: bounds.x + (bounds.width - width) / 2, y: bounds.y + (bounds.height - height) / 2, width, height}; applyCamera(save);
 }
-function zoom(factor, x = .5, y = .5) {
+function zoom(factor, x = .5, y = .5, gesture = false) {
   const width = Math.max(120, Math.min(100000, camera.width * factor)), ratio = width / camera.width;
   camera.x += camera.width * x * (1 - ratio); camera.y += camera.height * y * (1 - ratio);
-  camera.width = width; camera.height *= ratio; applyCamera();
+  camera.width = width; camera.height *= ratio; applyCamera(gesture ? 'gesture' : true);
 }
 let drag = null, dragged = false;
 $('graph').addEventListener('wheel', event => {
   event.preventDefault(); const rect = $('graph').getBoundingClientRect();
-  zoom(Math.exp(event.deltaY * .001), (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height);
+  zoom(Math.exp(event.deltaY * .001), (event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height, true);
+  settleCamera();
 }, {passive: false});
 $('graph').onpointerdown = event => {
   if (event.button !== 0) return;
@@ -596,11 +633,15 @@ $('graph').onpointermove = event => {
   if (dragged) {
     camera.x = drag.camera.x - dx * camera.width / $('graph').clientWidth;
     camera.y = drag.camera.y - dy * camera.height / $('graph').clientHeight;
-    applyCamera();
+    applyCamera('gesture');
   }
 };
-window.addEventListener('pointerup', () => { drag = null; });
-window.addEventListener('pointercancel', () => { drag = null; });
+window.addEventListener('pointerup', () => { drag = null; flushViewUrl(); });
+window.addEventListener('pointercancel', () => { drag = null; flushViewUrl(); });
+window.addEventListener('blur', flushViewUrl);
+window.addEventListener('mouseout', event => { if (!event.relatedTarget) flushViewUrl(); });
+window.addEventListener('pagehide', flushViewUrl);
+window.addEventListener('beforeunload', flushViewUrl);
 $('fit').onclick = () => fit(); $('zoom-in').onclick = () => zoom(.8); $('zoom-out').onclick = () => zoom(1.25);
 $('undo').onclick = undo;
 $('undo').title = 'Undo the last diagram change (Ctrl+Z / ⌘Z)';
@@ -609,6 +650,7 @@ $('collapse').onclick = () => change('All components and contexts collapsed.', (
 $('reset').onclick = () => change('Initial view restored.', () => { state = initialState(); selection = null; $('search').value = ''; });
 $('restore-excluded').onclick = () => change('Initially excluded components and observations restored.', () => { state.patterns = []; selection = null; });
 window.addEventListener('keydown', event => {
+  if (event.key === 'F5' || ((event.ctrlKey || event.metaKey) && ['r', 'l'].includes(event.key.toLowerCase()))) flushViewUrl();
   if ((event.ctrlKey || event.metaKey) && !event.shiftKey && event.key.toLowerCase() === 'z' && undoHistory.length && !event.target.closest('input, textarea, [contenteditable]')) {
     event.preventDefault(); undo();
   }
@@ -648,5 +690,5 @@ $('struct-kinds').onclick = () => change('Structs and containing hierarchy shown
 $('project').textContent = payload.project;
 document.title = `${payload.project.split('/').filter(Boolean).at(-1) || 'Project'} · Overarcher`;
 for (const note of payload.snapshot.limitations) $('limitations').append(element('p', note, 'path'));
-window.addEventListener('resize', () => fit());
+window.addEventListener('resize', () => { fit('gesture'); settleCamera(); });
 restoreViewUrl();

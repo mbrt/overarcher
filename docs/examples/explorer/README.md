@@ -40,4 +40,12 @@ PLAYWRIGHT_MODULE=/path/to/playwright CHROME_PATH=/path/to/chrome \
   node tests/diagram_actions_browser.cjs /tmp/overarcher-example-build/debug/overarcher
 ```
 
+The saved-view checks cover exact reload/copied-link restoration, normal browser history limits, malformed links, and live reports with isolated editor shims:
+
+```sh
+node tests/view_url.cjs /tmp/overarcher-example-build/debug/overarcher
+PLAYWRIGHT_MODULE=/path/to/playwright CHROME_PATH=/path/to/chrome \
+  node tests/view_urls_browser.cjs /tmp/overarcher-example-build/debug/overarcher
+```
+
 The [navigation guide](../../direct-manipulation.md) explains the controls and limits. The user accepted the focus/removal interaction on 2026-09-09 (reviewed `3faf5b1`, integrated `42b06e3`); the [lasting decision](../../design.md#component-removal-and-context-ownership-refinement-2026-09-09) records that scope. The user accepted the added source navigation on 2026-09-15 (reviewed `3931554`); its example has restart instructions above. Historical review demos and acceptance records remain in Git history.
