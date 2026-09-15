@@ -56,7 +56,7 @@ def main():
     <p><strong>Try this:</strong></p>
     <ol>{steps}</ol>
     <p class="review-feedback"><strong>Feedback wanted:</strong> {fields['feedback']} Reply in the conversation.</p>
-    <p><a href="#graph">Go to the live diagram ↓</a></p>
+    <p><a href="#graph" onclick="document.getElementById('graph').scrollIntoView(); return false">Go to the live diagram ↓</a></p>
   </div>
 </section>
 {END}

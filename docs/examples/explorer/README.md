@@ -17,6 +17,10 @@ Open the printed local URL and keep the command running. The accepted source nav
 
 The fixture is shared with [browser regression checks](../../../tests/diagram_actions_browser.cjs). Its observed relationships are consumer → search, search → storage, storage → search and storage → telemetry. The unused import creates no use. Query's field/call evidence is at `src/search.rs:6/:11`; the reciprocal signature is at `src/storage.rs:8`.
 
+## Saved view URLs
+
+Changes to filters, context, expansion, removal, focus, selection and camera update the address bar. Refresh or open that URL in another tab to restore the same view. Browser Back leaves diagram steps to **Undo**; the Undo history starts empty on reload. View links require the same snapshot, and served links require the originating server to keep running.
+
 ## Regenerate
 
 From the repository root:

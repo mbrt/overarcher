@@ -28,7 +28,7 @@ Click **×** directly on a real box. The box and its displayed descendants disap
 
 Click a context's **+** to reveal removed neighbors again, including when that context was already partly open. **Collapse context** remains available in its action panel. When focused contents are removed and no real containing box remains on the diagram, their observations appear in **This component**. Click it or choose **Restore removed contents** to reveal those contents again. Removing a child from an expanded component keeps its uses in the surrounding real box. **Restore removed** restores all removed real boxes in the current view. Restored code may be collapsed; open its contents as usual.
 
-**Undo** restores the preceding diagram state, including selection, expansion and camera. It applies to focus, expansion, removal, restoration, kind changes and Reset. Ctrl+Z or Command+Z works while focus is outside text fields. State and history live in the page's memory; reloading the file restores the generated initial view.
+**Undo** restores the preceding diagram state, including selection, expansion and camera. It applies to focus, expansion, removal, restoration, kind changes and Reset. Ctrl+Z or Command+Z works while focus is outside text fields. The Undo history lives in page memory and starts empty after a reload. The current view is saved in the URL.
 
 Focus here, breadcrumbs and finding a component establish a fresh scope without prior view removals. Undo can return to the previous view.
 
@@ -37,6 +37,14 @@ Focus here, breadcrumbs and finding a component establish a fresh scope without 
 **Show element kinds** remains available. Hidden kinds retain their observations, aggregated through visible ancestors. **Find a component** can locate code removed from the current view.
 
 The browser has no Hide components pattern field. CLI `--exclude` remains a separate operation: it removes selected subtrees and connected observations before projection. A generated HTML file with exclusions shows **Restore excluded components**; using it restores that evidence too. Undo and Reset can recover the original exclusion state. This action is separate from restoring boxes removed through the diagram.
+
+## Return to a saved view
+
+The address bar updates automatically when you change filters, remove or restore boxes, expand components or context, focus another component, inspect a component or arrow, or pan and zoom. Refresh or copy the full URL into another tab to restore that view against the same snapshot. The captured context and source evidence selection return with it.
+
+Browser Back/Forward navigates between pages; diagram changes replace the current history entry. Use **Undo** for diagram steps. **Reset view** restores the generated starting view and updates the URL; removing the saved fragment from the URL also starts from that generated view. Search text, the selected editor and the Undo stack are not saved.
+
+View links work with both exported HTML and a running local report. A file link needs the same report at that path; a served link needs its originating command to remain running. Restarting the server prints a new base URL. Saved views are tied to the analyzed snapshot: an invalid link or one from a different snapshot shows the generated view with an explanation. A changed source snapshot is not automatically matched or migrated.
 
 ## Reproduce a selected view
 

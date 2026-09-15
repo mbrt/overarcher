@@ -40,6 +40,7 @@ function change(message, action) {
   action();
   undoHistory.push(previous);
   render(message);
+  saveViewUrl();
 }
 function undo() {
   const previous = undoHistory.pop();
@@ -47,7 +48,8 @@ function undo() {
   state = previous.state; selection = previous.selection;
   $('search').value = '';
   render('Previous view restored.');
-  if (previous.camera) { camera = previous.camera; applyCamera(); }
+  if (previous.camera) { camera = previous.camera; applyCamera(false); }
+  saveViewUrl();
 }
 function canRemoveComponent(id) {
   return view.visible.has(id) && !model.ancestors.get(view.scope)?.includes(id);
@@ -240,7 +242,7 @@ function draw() {
     const d = edgePath(from, to, pair, route, routes.get(pair));
     group.append(svg('path', {d, class: 'edge', 'stroke-width': scale.width(pair.evidence.length), 'marker-end': 'url(#arrow)'}), svg('path', {d, class: 'edge-hit'}));
     group.append(svg('title', {}, `${name(pair.from)} → ${name(pair.to)} · ${pair.evidence.length} uses`));
-    accessibleClick(group, () => { selection = {edge: pair.key}; inspect(); highlight(); }); graph.append(group);
+    accessibleClick(group, () => { select({edge: pair.key}); }); graph.append(group);
   }
   for (const box of arranged.positions.values()) {
     const contextNode = box.id.startsWith('@');
@@ -276,7 +278,7 @@ function draw() {
             if (at >= 0 && !chain.slice(0, at).some(id => view.roots.includes(id))) state.expanded.delete(id);
           } else state.expanded.add(box.id);
         });
-      } else { selection = {node: box.id}; inspect(); highlight(); }
+      } else { select({node: box.id}); }
     }); graph.append(group);
     if (!contextNode) {
       const removable = canRemoveComponent(box.id);
@@ -297,7 +299,7 @@ function draw() {
   }
   const extent = graph.getBBox();
   bounds = {x: extent.x - 40, y: extent.y - 40, width: Math.max(400, extent.width + 80), height: Math.max(230, extent.height + 80)};
-  fit(); highlight();
+  fit(false); highlight();
 }
 
 function highlightOnInteraction(node, id) {
@@ -401,6 +403,14 @@ function evidenceList(container, ids) {
   }
   if (ids.length > limit) container.append(element('p', `Showing the first ${limit} of ${count(ids.length)} observations. Export view JSON for all evidence.`, 'muted'));
 }
+function select(value) {
+  selection = value; inspect(); highlight(); saveViewUrl();
+}
+function validSelection(value, projected) {
+  if (value === null || value.unresolved === true) return true;
+  if (value.edge) return projected.pairs.some(pair => pair.key === value.edge);
+  return ['@incoming', '@outgoing', '@self'].includes(value.node) || projected.allowed.has(value.node);
+}
 function inspect() {
   const panel = $('inspector'); panel.replaceChildren();
   const pair = view.pairs.find(p => p.key === selection?.edge);
@@ -423,7 +433,7 @@ function inspect() {
     } else if (ownRemovalRoots().length) actions.append(button('Restore removed contents', restoreContents, 'primary'));
     panel.append(actions);
     for (const link of view.pairs.filter(p => p.from === id || p.to === id)) {
-      panel.append(button(`${name(link.from)} → ${name(link.to)} · ${count(link.evidence.length)}`, () => { selection = {edge: link.key}; inspect(); highlight(); }, 'result'));
+      panel.append(button(`${name(link.from)} → ${name(link.to)} · ${count(link.evidence.length)}`, () => { select({edge: link.key}); }, 'result'));
     }
   } else if (selection?.node && elements[selection.node] && view.allowed.has(selection.node)) {
     const node = elements[selection.node];
@@ -435,7 +445,7 @@ function inspect() {
     panel.append(actions);
     panel.append(element('p', `${view.activeChildren(node.id).length} immediate components.`, 'muted'));
     const related = view.pairs.filter(p => p.from === node.id || p.to === node.id);
-    for (const link of related) panel.append(button(`${name(link.from)} → ${name(link.to)} · ${count(link.evidence.length)}`, () => { selection = {edge: link.key}; inspect(); highlight(); }, 'result'));
+    for (const link of related) panel.append(button(`${name(link.from)} → ${name(link.to)} · ${count(link.evidence.length)}`, () => { select({edge: link.key}); }, 'result'));
   } else {
     panel.append(element('h2', 'Explore the structure'), element('p', 'Click a component to expand it. Use “Focus here” to give its contents the full diagram.'), element('p', 'Click an arrow to see which types and source locations contribute to it.', 'muted'));
   }
@@ -464,6 +474,7 @@ function render(message = '') {
   view = OverarcherModel.project(model, state);
   if (view.scope !== state.scope) message = 'The focused component was hidden; showing its nearest visible parent.';
   state.scope = view.scope; state.expanded = new Set(view.expanded); state.context = view.context; state.viewRemoved = new Set(view.removalRoots);
+  if (!validSelection(selection, view)) selection = null;
   hoveredNode = null; focusedNode = null;
   contextHighlights = Object.fromEntries(['incoming', 'outgoing'].map(side => [side, contextDetails(side)]));
   $('breadcrumbs').replaceChildren();
@@ -486,7 +497,7 @@ function render(message = '') {
   for (const input of $('kinds').querySelectorAll('input')) input.checked = state.kinds == null || state.kinds.includes(input.value);
   $('kind-summary').textContent = state.kinds == null ? 'All kinds shown.' : `Selected: ${state.kinds.length ? state.kinds.join(', ') : 'hierarchy only'}. Observations retained.`;
   $('coverage').replaceChildren(element('p', `${count(view.hidden.length)} observations inside collapsed components.`));
-  $('coverage').append(button(`${count(view.unresolved.length)} unresolved observations`, () => { selection = {unresolved: true}; inspect(); highlight(); }));
+  $('coverage').append(button(`${count(view.unresolved.length)} unresolved observations`, () => { select({unresolved: true}); }));
   $('coverage').append(element('p', 'Partial syntax analysis. Counts include scanned targets and conditional alternatives; they do not establish purity.', 'muted'));
   $('status').textContent = message || 'Snapshot loaded. Focus, context and removal shape this view; run Overarcher again to refresh source analysis.';
   draw(); inspect(); search();
@@ -502,11 +513,67 @@ function render(message = '') {
   } else if (restoreNavigation || (focused && (focused.disabled || !focused.getClientRects().length))) $('breadcrumbs').lastElementChild?.focus({preventScroll: true});
 }
 
-function applyCamera() { $('graph').setAttribute('viewBox', `${camera.x} ${camera.y} ${camera.width} ${camera.height}`); }
-function fit() {
+// View links are specific to this snapshot. Keep browser page navigation intact;
+// the separate in-page Undo stack remains responsible for diagram actions.
+let lastViewHash = location.hash;
+function viewUrlWarning(message) {
+  $('view-url-status').textContent = message;
+  $('view-url-status').hidden = !message;
+}
+function saveViewUrl() {
+  try {
+    const hash = OverarcherViewUrl.write(location.hash, payload, state, selection, camera);
+    if (hash !== location.hash) {
+      const url = new URL(location.href); url.hash = hash;
+      history.replaceState(history.state, '', url);
+    }
+    lastViewHash = location.hash;
+    viewUrlWarning('');
+  } catch (error) {
+    viewUrlWarning('The current view could not be saved in the URL. ' + error.message);
+  }
+}
+function restoreViewUrl() {
+  let restored = null, warning = '';
+  try {
+    restored = OverarcherViewUrl.read(location.hash, payload, model);
+    if (restored) {
+      const projected = OverarcherModel.project(model, restored.state);
+      const sameIds = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+      if (projected.scope !== restored.state.scope ||
+          !sameIds(projected.expanded, restored.state.expanded) ||
+          !sameIds(projected.removalRoots, restored.state.viewRemoved) ||
+          !validSelection(restored.selection, projected)) {
+        throw new Error('Its components or selection do not match this view.');
+      }
+    }
+  } catch (error) {
+    restored = null;
+    warning = 'Could not restore the saved view: ' + error.message + ' Showing the generated initial view.';
+  }
+  state = restored ? restored.state : initialState();
+  selection = restored ? restored.selection : null;
+  undoHistory.length = 0;
+  $('search').value = '';
+  render(restored ? 'Saved view restored. Undo starts with your next diagram change.' : '');
+  if (restored) { camera = restored.camera; applyCamera(false); }
+  lastViewHash = location.hash;
+  viewUrlWarning(warning);
+}
+function navigateViewUrl() {
+  if (location.hash !== lastViewHash) restoreViewUrl();
+}
+window.addEventListener('hashchange', navigateViewUrl);
+window.addEventListener('popstate', navigateViewUrl);
+
+function applyCamera(save = true) {
+  $('graph').setAttribute('viewBox', `${camera.x} ${camera.y} ${camera.width} ${camera.height}`);
+  if (save) saveViewUrl();
+}
+function fit(save = true) {
   const ratio = $('graph').clientWidth / $('graph').clientHeight;
   const width = Math.max(bounds.width, bounds.height * ratio), height = width / ratio;
-  camera = {x: bounds.x + (bounds.width - width) / 2, y: bounds.y + (bounds.height - height) / 2, width, height}; applyCamera();
+  camera = {x: bounds.x + (bounds.width - width) / 2, y: bounds.y + (bounds.height - height) / 2, width, height}; applyCamera(save);
 }
 function zoom(factor, x = .5, y = .5) {
   const width = Math.max(120, Math.min(100000, camera.width * factor)), ratio = width / camera.width;
@@ -534,7 +601,7 @@ $('graph').onpointermove = event => {
 };
 window.addEventListener('pointerup', () => { drag = null; });
 window.addEventListener('pointercancel', () => { drag = null; });
-$('fit').onclick = fit; $('zoom-in').onclick = () => zoom(.8); $('zoom-out').onclick = () => zoom(1.25);
+$('fit').onclick = () => fit(); $('zoom-in').onclick = () => zoom(.8); $('zoom-out').onclick = () => zoom(1.25);
 $('undo').onclick = undo;
 $('undo').title = 'Undo the last diagram change (Ctrl+Z / ⌘Z)';
 $('restore-removed').onclick = () => change('Removed components restored.', () => { state.viewRemoved.clear(); selection = null; });
@@ -581,5 +648,5 @@ $('struct-kinds').onclick = () => change('Structs and containing hierarchy shown
 $('project').textContent = payload.project;
 document.title = `${payload.project.split('/').filter(Boolean).at(-1) || 'Project'} · Overarcher`;
 for (const note of payload.snapshot.limitations) $('limitations').append(element('p', note, 'path'));
-window.addEventListener('resize', fit);
-render();
+window.addEventListener('resize', () => fit());
+restoreViewUrl();

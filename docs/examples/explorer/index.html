@@ -82,6 +82,7 @@ fieldset { border: 0; padding: 0; margin: 14px 0; }
 legend { font-weight: 600; margin-bottom: 6px; }
 details { margin-top: 10px; }
 summary { cursor: pointer; }
+#view-url-status { margin: 0 24px 12px; color: #a02d29; overflow-wrap: anywhere; }
 #status { font-size: 12px; padding: 0 24px 16px; }
 @media (max-width: 850px) { main { grid-template-columns: 1fr; padding: 0 12px 12px; } aside { max-height: none; } header, .toolbar { padding-left: 14px; padding-right: 14px; } #graph { height: 60vh; } }
 </style>
@@ -107,7 +108,7 @@ summary { cursor: pointer; }
     <p><strong>Try this:</strong></p>
     <ol><li>Hover Query or storage to highlight every incoming and outgoing arrow attached to that box. Tab to a component for the same highlight; arrowheads change color with their lines.</li><li>Hover Incoming context, then Outgoing context. Both belong to search. Incoming highlights consumer and storage; outgoing highlights storage. The shared storage box appears once.</li><li>Click × on storage without opening it first. Its connections fold into context. Click + on Outgoing context to reveal it again, or Undo the removal.</li><li>Contract Incoming context. Storage remains through outgoing context, while incoming arrows return to the incoming context box. Context itself has no ×.</li><li>Open storage to see Store: the context still belongs to search. Choose Focus here on storage to replace the pair with storage’s context; open outgoing to reveal telemetry. Undo returns to search.</li></ol>
     <p class="review-feedback"><strong>Feedback wanted:</strong> This navigation is already approved. If you find a problem, describe the action and unexpected result; no further acceptance is requested. Reply in the conversation.</p>
-    <p><a href="#graph">Go to the live diagram ↓</a></p>
+    <p><a href="#graph" onclick="document.getElementById('graph').scrollIntoView(); return false">Go to the live diagram ↓</a></p>
   </div>
 </section>
 <!-- OVERARCHER_REVIEW_END -->
@@ -122,6 +123,7 @@ summary { cursor: pointer; }
   <button id="collapse">Collapse all</button><button id="reset">Reset view</button>
   <button id="export">Export view JSON</button>
 </div>
+<p id="view-url-status" role="status" hidden></p>
 <main>
   <section class="canvas" aria-label="Dependency diagram">
     <div class="canvas-head"><div><div id="context-owner"></div><span id="view-summary" aria-live="polite"></span><p class="context-help">One incoming/outgoing pair for this focus. Hover or focus a context box to highlight its revealed neighbors. Use Focus here on a neighbor to explore its context.</p></div><span><button id="zoom-out" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="zoom-in" aria-label="Zoom in">+</button></span></div>
@@ -152,7 +154,7 @@ summary { cursor: pointer; }
   </aside>
 </main>
 <div id="status" class="muted" aria-live="polite"></div>
-<script id="snapshot" type="application/json">{"initial":{"context":{"boundary_nodes":["dep_demo:lib:dep_demo","dep_demo:lib:dep_demo::consumer","dep_demo:lib:dep_demo::search","dep_demo:lib:dep_demo::storage","dep_demo:lib:dep_demo::telemetry","dep_demo:lib:dep_demo::unrelated"],"incoming":["dep_demo:lib:dep_demo::consumer","dep_demo:lib:dep_demo::storage"],"open":["incoming","outgoing"],"outgoing":["dep_demo:lib:dep_demo::storage"],"scope":"dep_demo:lib:dep_demo::search"},"expanded":[],"kinds":null,"patterns":[],"scope":"dep_demo:lib:dep_demo::search","view_removed":[]},"project":"/home/mbrt/priv/overarcher/docs/examples/explorer/fixture","snapshot":{"elements":{"dep_demo:lib:dep_demo":{"id":"dep_demo:lib:dep_demo","kind":"crate","name":"dep_demo","parent":"package:dep_demo","source":null},"dep_demo:lib:dep_demo::consumer":{"id":"dep_demo:lib:dep_demo::consumer","kind":"module","name":"consumer","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":1}},"dep_demo:lib:dep_demo::consumer::Consumer":{"id":"dep_demo:lib:dep_demo::consumer::Consumer","kind":"struct","name":"Consumer","parent":"dep_demo:lib:dep_demo::consumer","source":{"file":"src/consumer.rs","line":1}},"dep_demo:lib:dep_demo::consumer::Consumer::query":{"id":"dep_demo:lib:dep_demo::consumer::Consumer::query","kind":"field","name":"query","parent":"dep_demo:lib:dep_demo::consumer::Consumer","source":{"file":"src/consumer.rs","line":2}},"dep_demo:lib:dep_demo::search":{"id":"dep_demo:lib:dep_demo::search","kind":"module","name":"search","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":2}},"dep_demo:lib:dep_demo::search::Query":{"id":"dep_demo:lib:dep_demo::search::Query","kind":"struct","name":"Query","parent":"dep_demo:lib:dep_demo::search","source":{"file":"src/search.rs","line":5}},"dep_demo:lib:dep_demo::search::Query::run":{"id":"dep_demo:lib:dep_demo::search::Query::run","kind":"method","name":"run","parent":"dep_demo:lib:dep_demo::search::Query","source":{"file":"src/search.rs","line":10}},"dep_demo:lib:dep_demo::search::Query::store":{"id":"dep_demo:lib:dep_demo::search::Query::store","kind":"field","name":"store","parent":"dep_demo:lib:dep_demo::search::Query","source":{"file":"src/search.rs","line":6}},"dep_demo:lib:dep_demo::storage":{"id":"dep_demo:lib:dep_demo::storage","kind":"module","name":"storage","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":3}},"dep_demo:lib:dep_demo::storage::Store":{"id":"dep_demo:lib:dep_demo::storage::Store","kind":"struct","name":"Store","parent":"dep_demo:lib:dep_demo::storage","source":{"file":"src/storage.rs","line":1}},"dep_demo:lib:dep_demo::storage::Store::fetch":{"id":"dep_demo:lib:dep_demo::storage::Store::fetch","kind":"method","name":"fetch","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":6}},"dep_demo:lib:dep_demo::storage::Store::log":{"id":"dep_demo:lib:dep_demo::storage::Store::log","kind":"field","name":"log","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":2}},"dep_demo:lib:dep_demo::storage::Store::notify":{"id":"dep_demo:lib:dep_demo::storage::Store::notify","kind":"method","name":"notify","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":8}},"dep_demo:lib:dep_demo::telemetry":{"id":"dep_demo:lib:dep_demo::telemetry","kind":"module","name":"telemetry","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":4}},"dep_demo:lib:dep_demo::telemetry::Log":{"id":"dep_demo:lib:dep_demo::telemetry::Log","kind":"struct","name":"Log","parent":"dep_demo:lib:dep_demo::telemetry","source":{"file":"src/telemetry.rs","line":1}},"dep_demo:lib:dep_demo::unrelated":{"id":"dep_demo:lib:dep_demo::unrelated","kind":"module","name":"unrelated","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":5}},"dep_demo:lib:dep_demo::unrelated::Unused":{"id":"dep_demo:lib:dep_demo::unrelated::Unused","kind":"struct","name":"Unused","parent":"dep_demo:lib:dep_demo::unrelated","source":{"file":"src/unrelated.rs","line":1}},"package:dep_demo":{"id":"package:dep_demo","kind":"package","name":"dep_demo","parent":"workspace","source":null},"workspace":{"id":"workspace","kind":"workspace","name":"workspace","parent":null,"source":null}},"limitations":["Fields and methods are presented under their types; actual uses are aggregated by owning type, with member/source evidence. Free functions retain their own identity.","No type inference, macro expansion, cfg evaluation, external dependency analysis, or runtime call graph. Generic/trait resolution and local shadowing are unsupported.","Observes declared type paths, explicit path calls, construction, method-call and field-access syntax. Imports and visibility alone create no uses.","Public module glob re-exports use known public bindings; private/restricted glob imports and enum globs remain unresolved.","Syntax-only prototype: local name matches are candidates, not compiler-resolved facts. No purity verdict.","Workspace path dependencies and simple re-exports support syntactic matching only; Cargo declarations alone create no actual-use relationships. All discovered targets and cfg alternatives are scanned."],"uses":[{"from":"dep_demo:lib:dep_demo::consumer::Consumer","kind":"field_type","member":"dep_demo:lib:dep_demo::consumer::Consumer::query","resolution":"syntactic_candidate","source":{"file":"src/consumer.rs","line":2},"spelling":"crate::search::Query","target_member":null,"to":"dep_demo:lib:dep_demo::search::Query"},{"from":"dep_demo:lib:dep_demo::search::Query","kind":"field_type","member":"dep_demo:lib:dep_demo::search::Query::store","resolution":"syntactic_candidate","source":{"file":"src/search.rs","line":6},"spelling":"Store","target_member":null,"to":"dep_demo:lib:dep_demo::storage::Store"},{"from":"dep_demo:lib:dep_demo::search::Query","kind":"call","member":"dep_demo:lib:dep_demo::search::Query::run","resolution":"syntactic_candidate","source":{"file":"src/search.rs","line":11},"spelling":"Store::fetch","target_member":"dep_demo:lib:dep_demo::storage::Store::fetch","to":"dep_demo:lib:dep_demo::storage::Store"},{"from":"dep_demo:lib:dep_demo::storage::Store","kind":"field_type","member":"dep_demo:lib:dep_demo::storage::Store::log","resolution":"syntactic_candidate","source":{"file":"src/storage.rs","line":2},"spelling":"crate::telemetry::Log","target_member":null,"to":"dep_demo:lib:dep_demo::telemetry::Log"},{"from":"dep_demo:lib:dep_demo::storage::Store","kind":"signature","member":"dep_demo:lib:dep_demo::storage::Store::notify","resolution":"syntactic_candidate","source":{"file":"src/storage.rs","line":8},"spelling":"crate::search::Query","target_member":null,"to":"dep_demo:lib:dep_demo::search::Query"}]},"source_navigation":null,"source_path_style":"unix","source_root":"/home/mbrt/priv/overarcher/docs/examples/explorer/fixture"}</script>
+<script id="snapshot" type="application/json">{"initial":{"context":{"boundary_nodes":["dep_demo:lib:dep_demo","dep_demo:lib:dep_demo::consumer","dep_demo:lib:dep_demo::search","dep_demo:lib:dep_demo::storage","dep_demo:lib:dep_demo::telemetry","dep_demo:lib:dep_demo::unrelated"],"incoming":["dep_demo:lib:dep_demo::consumer","dep_demo:lib:dep_demo::storage"],"open":["incoming","outgoing"],"outgoing":["dep_demo:lib:dep_demo::storage"],"scope":"dep_demo:lib:dep_demo::search"},"expanded":[],"kinds":null,"patterns":[],"scope":"dep_demo:lib:dep_demo::search","view_removed":[]},"project":"/home/mbrt/priv/overarcher/docs/examples/explorer/fixture","snapshot":{"elements":{"dep_demo:lib:dep_demo":{"id":"dep_demo:lib:dep_demo","kind":"crate","name":"dep_demo","parent":"package:dep_demo","source":null},"dep_demo:lib:dep_demo::consumer":{"id":"dep_demo:lib:dep_demo::consumer","kind":"module","name":"consumer","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":1}},"dep_demo:lib:dep_demo::consumer::Consumer":{"id":"dep_demo:lib:dep_demo::consumer::Consumer","kind":"struct","name":"Consumer","parent":"dep_demo:lib:dep_demo::consumer","source":{"file":"src/consumer.rs","line":1}},"dep_demo:lib:dep_demo::consumer::Consumer::query":{"id":"dep_demo:lib:dep_demo::consumer::Consumer::query","kind":"field","name":"query","parent":"dep_demo:lib:dep_demo::consumer::Consumer","source":{"file":"src/consumer.rs","line":2}},"dep_demo:lib:dep_demo::search":{"id":"dep_demo:lib:dep_demo::search","kind":"module","name":"search","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":2}},"dep_demo:lib:dep_demo::search::Query":{"id":"dep_demo:lib:dep_demo::search::Query","kind":"struct","name":"Query","parent":"dep_demo:lib:dep_demo::search","source":{"file":"src/search.rs","line":5}},"dep_demo:lib:dep_demo::search::Query::run":{"id":"dep_demo:lib:dep_demo::search::Query::run","kind":"method","name":"run","parent":"dep_demo:lib:dep_demo::search::Query","source":{"file":"src/search.rs","line":10}},"dep_demo:lib:dep_demo::search::Query::store":{"id":"dep_demo:lib:dep_demo::search::Query::store","kind":"field","name":"store","parent":"dep_demo:lib:dep_demo::search::Query","source":{"file":"src/search.rs","line":6}},"dep_demo:lib:dep_demo::storage":{"id":"dep_demo:lib:dep_demo::storage","kind":"module","name":"storage","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":3}},"dep_demo:lib:dep_demo::storage::Store":{"id":"dep_demo:lib:dep_demo::storage::Store","kind":"struct","name":"Store","parent":"dep_demo:lib:dep_demo::storage","source":{"file":"src/storage.rs","line":1}},"dep_demo:lib:dep_demo::storage::Store::fetch":{"id":"dep_demo:lib:dep_demo::storage::Store::fetch","kind":"method","name":"fetch","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":6}},"dep_demo:lib:dep_demo::storage::Store::log":{"id":"dep_demo:lib:dep_demo::storage::Store::log","kind":"field","name":"log","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":2}},"dep_demo:lib:dep_demo::storage::Store::notify":{"id":"dep_demo:lib:dep_demo::storage::Store::notify","kind":"method","name":"notify","parent":"dep_demo:lib:dep_demo::storage::Store","source":{"file":"src/storage.rs","line":8}},"dep_demo:lib:dep_demo::telemetry":{"id":"dep_demo:lib:dep_demo::telemetry","kind":"module","name":"telemetry","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":4}},"dep_demo:lib:dep_demo::telemetry::Log":{"id":"dep_demo:lib:dep_demo::telemetry::Log","kind":"struct","name":"Log","parent":"dep_demo:lib:dep_demo::telemetry","source":{"file":"src/telemetry.rs","line":1}},"dep_demo:lib:dep_demo::unrelated":{"id":"dep_demo:lib:dep_demo::unrelated","kind":"module","name":"unrelated","parent":"dep_demo:lib:dep_demo","source":{"file":"src/lib.rs","line":5}},"dep_demo:lib:dep_demo::unrelated::Unused":{"id":"dep_demo:lib:dep_demo::unrelated::Unused","kind":"struct","name":"Unused","parent":"dep_demo:lib:dep_demo::unrelated","source":{"file":"src/unrelated.rs","line":1}},"package:dep_demo":{"id":"package:dep_demo","kind":"package","name":"dep_demo","parent":"workspace","source":null},"workspace":{"id":"workspace","kind":"workspace","name":"workspace","parent":null,"source":null}},"limitations":["Fields and methods are presented under their types; actual uses are aggregated by owning type, with member/source evidence. Free functions retain their own identity.","No type inference, macro expansion, cfg evaluation, external dependency analysis, or runtime call graph. Generic/trait resolution and local shadowing are unsupported.","Observes declared type paths, explicit path calls, construction, method-call and field-access syntax. Imports and visibility alone create no uses.","Public module glob re-exports use known public bindings; private/restricted glob imports and enum globs remain unresolved.","Syntax-only prototype: local name matches are candidates, not compiler-resolved facts. No purity verdict.","Workspace path dependencies and simple re-exports support syntactic matching only; Cargo declarations alone create no actual-use relationships. All discovered targets and cfg alternatives are scanned."],"uses":[{"from":"dep_demo:lib:dep_demo::consumer::Consumer","kind":"field_type","member":"dep_demo:lib:dep_demo::consumer::Consumer::query","resolution":"syntactic_candidate","source":{"file":"src/consumer.rs","line":2},"spelling":"crate::search::Query","target_member":null,"to":"dep_demo:lib:dep_demo::search::Query"},{"from":"dep_demo:lib:dep_demo::search::Query","kind":"field_type","member":"dep_demo:lib:dep_demo::search::Query::store","resolution":"syntactic_candidate","source":{"file":"src/search.rs","line":6},"spelling":"Store","target_member":null,"to":"dep_demo:lib:dep_demo::storage::Store"},{"from":"dep_demo:lib:dep_demo::search::Query","kind":"call","member":"dep_demo:lib:dep_demo::search::Query::run","resolution":"syntactic_candidate","source":{"file":"src/search.rs","line":11},"spelling":"Store::fetch","target_member":"dep_demo:lib:dep_demo::storage::Store::fetch","to":"dep_demo:lib:dep_demo::storage::Store"},{"from":"dep_demo:lib:dep_demo::storage::Store","kind":"field_type","member":"dep_demo:lib:dep_demo::storage::Store::log","resolution":"syntactic_candidate","source":{"file":"src/storage.rs","line":2},"spelling":"crate::telemetry::Log","target_member":null,"to":"dep_demo:lib:dep_demo::telemetry::Log"},{"from":"dep_demo:lib:dep_demo::storage::Store","kind":"signature","member":"dep_demo:lib:dep_demo::storage::Store::notify","resolution":"syntactic_candidate","source":{"file":"src/storage.rs","line":8},"spelling":"crate::search::Query","target_member":null,"to":"dep_demo:lib:dep_demo::search::Query"}]},"snapshot_id":"d574d4ed9efcae446c012641bafebd7c51c97c605d81d81529c9ff53c04fdf37","source_navigation":null,"source_path_style":"unix","source_root":"/home/mbrt/priv/overarcher/docs/examples/explorer/fixture"}</script>
 <script>// Prototype browser projection. Keep these rules aligned with Snapshot in model.rs.
 // Pure functions: no DOM, storage, or layout state.
 const OverarcherModel = (() => {
@@ -320,6 +322,127 @@ const OverarcherModel = (() => {
   return {wildcard, index, project, captureContext, contextRemovalRoots, scale};
 })();
 </script>
+<script>// Private, versioned HTML view URLs. No DOM, browser history, or source credentials.
+const OverarcherViewUrl = (() => {
+  const FIELD = 'overarcher', VERSION = 1, MAX_HASH_LENGTH = 1024 * 1024;
+  const KINDS = new Set(['struct', 'enum', 'trait', 'type_alias', 'function', 'method', 'field']);
+  const SIDES = new Set(['incoming', 'outgoing']);
+  const invalid = detail => { throw new Error(`The saved view ${detail}.`); };
+  function object(value, keys, label) {
+    if (!value || typeof value !== 'object' || Array.isArray(value) ||
+        Object.keys(value).length !== keys.length || !keys.every(key => Object.hasOwn(value, key))) invalid(`has invalid ${label}`);
+  }
+  function strings(value, limit, valid, label, sorted = true) {
+    if (!Array.isArray(value) || value.length > limit ||
+        value.some(item => typeof item !== 'string' || item.length > 32768 || !valid(item))) invalid(`has invalid ${label}`);
+    return sorted ? [...new Set(value)].sort() : [...value];
+  }
+  function validated(value, payload, model) {
+    object(value, ['version', 'snapshot', 'state', 'selection', 'camera'], 'data');
+    if (value.version !== VERSION) invalid('uses an unsupported format version');
+    if (typeof value.snapshot !== 'string' || value.snapshot !== payload.snapshot_id) invalid('belongs to a different source snapshot');
+    const elements = model.snapshot.elements, size = Object.keys(elements).length;
+    const known = id => typeof id === 'string' && Object.hasOwn(elements, id);
+    const ids = (value, label) => strings(value, size, known, label);
+    object(value.state, ['scope', 'expanded', 'patterns', 'kinds', 'context', 'viewRemoved'], 'view settings');
+    const raw = value.state;
+    if (!known(raw.scope)) invalid('refers to an unknown focused component');
+    object(raw.context, ['scope', 'boundary_nodes', 'incoming', 'outgoing', 'open'], 'context');
+    if (raw.context.scope !== raw.scope) invalid('has context for a different focus');
+    const context = {
+      scope: raw.context.scope,
+      boundary_nodes: ids(raw.context.boundary_nodes, 'context boundaries'),
+      incoming: ids(raw.context.incoming, 'incoming context'),
+      outgoing: ids(raw.context.outgoing, 'outgoing context'),
+      open: strings(raw.context.open, 2, side => SIDES.has(side), 'context directions'),
+    };
+    const state = {
+      scope: raw.scope,
+      expanded: new Set(ids(raw.expanded, 'expanded components')),
+      patterns: strings(raw.patterns, 4096, () => true, 'exclusion patterns', false),
+      kinds: raw.kinds === null ? null : strings(raw.kinds, KINDS.size, kind => KINDS.has(kind), 'element kinds'),
+      context,
+      viewRemoved: new Set(ids(raw.viewRemoved, 'removed components')),
+    };
+    let selection = null;
+    if (value.selection !== null) {
+      const selected = value.selection;
+      if (selected && Object.hasOwn(selected, 'node')) {
+        object(selected, ['node'], 'inspected component');
+        if (!known(selected.node) && !['@incoming', '@outgoing', '@self'].includes(selected.node)) invalid('refers to an unknown inspected component');
+        selection = {node: selected.node};
+      } else if (selected && Object.hasOwn(selected, 'edge')) {
+        object(selected, ['edge'], 'inspected relationship');
+        let endpoints;
+        try { endpoints = JSON.parse(selected.edge); } catch { invalid('has an invalid inspected relationship'); }
+        if (!Array.isArray(endpoints) || endpoints.length !== 2 || endpoints.some(id => !known(id) && !['@incoming', '@outgoing', '@self'].includes(id)) ||
+            selected.edge !== JSON.stringify(endpoints)) invalid('has an invalid inspected relationship');
+        selection = {edge: selected.edge};
+      } else {
+        object(selected, ['unresolved'], 'inspected observations');
+        if (selected.unresolved !== true) invalid('has invalid inspected observations');
+        selection = {unresolved: true};
+      }
+    }
+    object(value.camera, ['x', 'y', 'width', 'height'], 'camera position');
+    const {x, y, width, height} = value.camera;
+    if (![x, y, width, height, x + width, x - width, y + height, y - height, width / height, height / width].every(Number.isFinite) ||
+        width <= 0 || height <= 0 || width / height === 0 || height / width === 0) invalid('has an invalid camera position');
+    return {state, selection, camera: {x, y, width, height}};
+  }
+  function parts(hash) {
+    const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+    return raw ? raw.split('&') : [];
+  }
+  function ours(part) { return part.split('=', 1)[0] === FIELD; }
+  function encode(value) {
+    const bytes = new TextEncoder().encode(JSON.stringify(value));
+    let binary = '';
+    for (let offset = 0; offset < bytes.length; offset += 32768) binary += String.fromCharCode(...bytes.subarray(offset, offset + 32768));
+    return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  }
+  function read(hash, payload, model) {
+    const saved = parts(hash).filter(ours);
+    if (!saved.length) return null;
+    if (hash.length > MAX_HASH_LENGTH) invalid('is too large');
+    if (saved.length !== 1) invalid('contains more than one view');
+    const encoded = saved[0].slice(FIELD.length + 1);
+    if (!/^[A-Za-z0-9_-]+$/.test(encoded) || encoded.length % 4 === 1) invalid('has invalid URL encoding');
+    let value;
+    try {
+      const binary = atob(encoded.replaceAll('-', '+').replaceAll('_', '/') + '='.repeat((4 - encoded.length % 4) % 4));
+      value = JSON.parse(new TextDecoder('utf-8', {fatal: true}).decode(Uint8Array.from(binary, char => char.charCodeAt(0))));
+    } catch { invalid('could not be decoded'); }
+    return validated(value, payload, model);
+  }
+  function write(hash, payload, state, selection, camera) {
+    const value = {
+      version: VERSION,
+      snapshot: payload.snapshot_id,
+      state: {
+        scope: state.scope, expanded: [...state.expanded], patterns: state.patterns, kinds: state.kinds,
+        context: state.context, viewRemoved: [...state.viewRemoved],
+      },
+      selection, camera,
+    };
+    // Run the same validation for generated URLs so every written view is readable.
+    const checked = validated(value, payload, {snapshot: payload.snapshot});
+    value.state = {...checked.state, expanded: [...checked.state.expanded], viewRemoved: [...checked.state.viewRemoved]};
+    value.selection = checked.selection; value.camera = checked.camera;
+    const replacement = `${FIELD}=${encode(value)}`, entries = parts(hash), output = [];
+    let replaced = false;
+    for (const entry of entries) {
+      if (!ours(entry)) output.push(entry);
+      else if (!replaced) { output.push(replacement); replaced = true; }
+    }
+    if (!replaced) output.push(replacement);
+    const result = '#' + output.join('&');
+    if (result.length > MAX_HASH_LENGTH) throw new Error('This view is too large to save in its URL.');
+    return result;
+  }
+  return {read, write};
+})();
+</script>
 <script>// Interactive snapshot prototype; source extraction stays in Rust.
 const payload = JSON.parse(document.getElementById('snapshot').textContent);
 const model = OverarcherModel.index(payload.snapshot), elements = payload.snapshot.elements;
@@ -362,6 +485,7 @@ function change(message, action) {
   action();
   undoHistory.push(previous);
   render(message);
+  saveViewUrl();
 }
 function undo() {
   const previous = undoHistory.pop();
@@ -369,7 +493,8 @@ function undo() {
   state = previous.state; selection = previous.selection;
   $('search').value = '';
   render('Previous view restored.');
-  if (previous.camera) { camera = previous.camera; applyCamera(); }
+  if (previous.camera) { camera = previous.camera; applyCamera(false); }
+  saveViewUrl();
 }
 function canRemoveComponent(id) {
   return view.visible.has(id) && !model.ancestors.get(view.scope)?.includes(id);
@@ -562,7 +687,7 @@ function draw() {
     const d = edgePath(from, to, pair, route, routes.get(pair));
     group.append(svg('path', {d, class: 'edge', 'stroke-width': scale.width(pair.evidence.length), 'marker-end': 'url(#arrow)'}), svg('path', {d, class: 'edge-hit'}));
     group.append(svg('title', {}, `${name(pair.from)} → ${name(pair.to)} · ${pair.evidence.length} uses`));
-    accessibleClick(group, () => { selection = {edge: pair.key}; inspect(); highlight(); }); graph.append(group);
+    accessibleClick(group, () => { select({edge: pair.key}); }); graph.append(group);
   }
   for (const box of arranged.positions.values()) {
     const contextNode = box.id.startsWith('@');
@@ -598,7 +723,7 @@ function draw() {
             if (at >= 0 && !chain.slice(0, at).some(id => view.roots.includes(id))) state.expanded.delete(id);
           } else state.expanded.add(box.id);
         });
-      } else { selection = {node: box.id}; inspect(); highlight(); }
+      } else { select({node: box.id}); }
     }); graph.append(group);
     if (!contextNode) {
       const removable = canRemoveComponent(box.id);
@@ -619,7 +744,7 @@ function draw() {
   }
   const extent = graph.getBBox();
   bounds = {x: extent.x - 40, y: extent.y - 40, width: Math.max(400, extent.width + 80), height: Math.max(230, extent.height + 80)};
-  fit(); highlight();
+  fit(false); highlight();
 }
 
 function highlightOnInteraction(node, id) {
@@ -723,6 +848,14 @@ function evidenceList(container, ids) {
   }
   if (ids.length > limit) container.append(element('p', `Showing the first ${limit} of ${count(ids.length)} observations. Export view JSON for all evidence.`, 'muted'));
 }
+function select(value) {
+  selection = value; inspect(); highlight(); saveViewUrl();
+}
+function validSelection(value, projected) {
+  if (value === null || value.unresolved === true) return true;
+  if (value.edge) return projected.pairs.some(pair => pair.key === value.edge);
+  return ['@incoming', '@outgoing', '@self'].includes(value.node) || projected.allowed.has(value.node);
+}
 function inspect() {
   const panel = $('inspector'); panel.replaceChildren();
   const pair = view.pairs.find(p => p.key === selection?.edge);
@@ -745,7 +878,7 @@ function inspect() {
     } else if (ownRemovalRoots().length) actions.append(button('Restore removed contents', restoreContents, 'primary'));
     panel.append(actions);
     for (const link of view.pairs.filter(p => p.from === id || p.to === id)) {
-      panel.append(button(`${name(link.from)} → ${name(link.to)} · ${count(link.evidence.length)}`, () => { selection = {edge: link.key}; inspect(); highlight(); }, 'result'));
+      panel.append(button(`${name(link.from)} → ${name(link.to)} · ${count(link.evidence.length)}`, () => { select({edge: link.key}); }, 'result'));
     }
   } else if (selection?.node && elements[selection.node] && view.allowed.has(selection.node)) {
     const node = elements[selection.node];
@@ -757,7 +890,7 @@ function inspect() {
     panel.append(actions);
     panel.append(element('p', `${view.activeChildren(node.id).length} immediate components.`, 'muted'));
     const related = view.pairs.filter(p => p.from === node.id || p.to === node.id);
-    for (const link of related) panel.append(button(`${name(link.from)} → ${name(link.to)} · ${count(link.evidence.length)}`, () => { selection = {edge: link.key}; inspect(); highlight(); }, 'result'));
+    for (const link of related) panel.append(button(`${name(link.from)} → ${name(link.to)} · ${count(link.evidence.length)}`, () => { select({edge: link.key}); }, 'result'));
   } else {
     panel.append(element('h2', 'Explore the structure'), element('p', 'Click a component to expand it. Use “Focus here” to give its contents the full diagram.'), element('p', 'Click an arrow to see which types and source locations contribute to it.', 'muted'));
   }
@@ -786,6 +919,7 @@ function render(message = '') {
   view = OverarcherModel.project(model, state);
   if (view.scope !== state.scope) message = 'The focused component was hidden; showing its nearest visible parent.';
   state.scope = view.scope; state.expanded = new Set(view.expanded); state.context = view.context; state.viewRemoved = new Set(view.removalRoots);
+  if (!validSelection(selection, view)) selection = null;
   hoveredNode = null; focusedNode = null;
   contextHighlights = Object.fromEntries(['incoming', 'outgoing'].map(side => [side, contextDetails(side)]));
   $('breadcrumbs').replaceChildren();
@@ -808,7 +942,7 @@ function render(message = '') {
   for (const input of $('kinds').querySelectorAll('input')) input.checked = state.kinds == null || state.kinds.includes(input.value);
   $('kind-summary').textContent = state.kinds == null ? 'All kinds shown.' : `Selected: ${state.kinds.length ? state.kinds.join(', ') : 'hierarchy only'}. Observations retained.`;
   $('coverage').replaceChildren(element('p', `${count(view.hidden.length)} observations inside collapsed components.`));
-  $('coverage').append(button(`${count(view.unresolved.length)} unresolved observations`, () => { selection = {unresolved: true}; inspect(); highlight(); }));
+  $('coverage').append(button(`${count(view.unresolved.length)} unresolved observations`, () => { select({unresolved: true}); }));
   $('coverage').append(element('p', 'Partial syntax analysis. Counts include scanned targets and conditional alternatives; they do not establish purity.', 'muted'));
   $('status').textContent = message || 'Snapshot loaded. Focus, context and removal shape this view; run Overarcher again to refresh source analysis.';
   draw(); inspect(); search();
@@ -824,11 +958,67 @@ function render(message = '') {
   } else if (restoreNavigation || (focused && (focused.disabled || !focused.getClientRects().length))) $('breadcrumbs').lastElementChild?.focus({preventScroll: true});
 }
 
-function applyCamera() { $('graph').setAttribute('viewBox', `${camera.x} ${camera.y} ${camera.width} ${camera.height}`); }
-function fit() {
+// View links are specific to this snapshot. Keep browser page navigation intact;
+// the separate in-page Undo stack remains responsible for diagram actions.
+let lastViewHash = location.hash;
+function viewUrlWarning(message) {
+  $('view-url-status').textContent = message;
+  $('view-url-status').hidden = !message;
+}
+function saveViewUrl() {
+  try {
+    const hash = OverarcherViewUrl.write(location.hash, payload, state, selection, camera);
+    if (hash !== location.hash) {
+      const url = new URL(location.href); url.hash = hash;
+      history.replaceState(history.state, '', url);
+    }
+    lastViewHash = location.hash;
+    viewUrlWarning('');
+  } catch (error) {
+    viewUrlWarning('The current view could not be saved in the URL. ' + error.message);
+  }
+}
+function restoreViewUrl() {
+  let restored = null, warning = '';
+  try {
+    restored = OverarcherViewUrl.read(location.hash, payload, model);
+    if (restored) {
+      const projected = OverarcherModel.project(model, restored.state);
+      const sameIds = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+      if (projected.scope !== restored.state.scope ||
+          !sameIds(projected.expanded, restored.state.expanded) ||
+          !sameIds(projected.removalRoots, restored.state.viewRemoved) ||
+          !validSelection(restored.selection, projected)) {
+        throw new Error('Its components or selection do not match this view.');
+      }
+    }
+  } catch (error) {
+    restored = null;
+    warning = 'Could not restore the saved view: ' + error.message + ' Showing the generated initial view.';
+  }
+  state = restored ? restored.state : initialState();
+  selection = restored ? restored.selection : null;
+  undoHistory.length = 0;
+  $('search').value = '';
+  render(restored ? 'Saved view restored. Undo starts with your next diagram change.' : '');
+  if (restored) { camera = restored.camera; applyCamera(false); }
+  lastViewHash = location.hash;
+  viewUrlWarning(warning);
+}
+function navigateViewUrl() {
+  if (location.hash !== lastViewHash) restoreViewUrl();
+}
+window.addEventListener('hashchange', navigateViewUrl);
+window.addEventListener('popstate', navigateViewUrl);
+
+function applyCamera(save = true) {
+  $('graph').setAttribute('viewBox', `${camera.x} ${camera.y} ${camera.width} ${camera.height}`);
+  if (save) saveViewUrl();
+}
+function fit(save = true) {
   const ratio = $('graph').clientWidth / $('graph').clientHeight;
   const width = Math.max(bounds.width, bounds.height * ratio), height = width / ratio;
-  camera = {x: bounds.x + (bounds.width - width) / 2, y: bounds.y + (bounds.height - height) / 2, width, height}; applyCamera();
+  camera = {x: bounds.x + (bounds.width - width) / 2, y: bounds.y + (bounds.height - height) / 2, width, height}; applyCamera(save);
 }
 function zoom(factor, x = .5, y = .5) {
   const width = Math.max(120, Math.min(100000, camera.width * factor)), ratio = width / camera.width;
@@ -856,7 +1046,7 @@ $('graph').onpointermove = event => {
 };
 window.addEventListener('pointerup', () => { drag = null; });
 window.addEventListener('pointercancel', () => { drag = null; });
-$('fit').onclick = fit; $('zoom-in').onclick = () => zoom(.8); $('zoom-out').onclick = () => zoom(1.25);
+$('fit').onclick = () => fit(); $('zoom-in').onclick = () => zoom(.8); $('zoom-out').onclick = () => zoom(1.25);
 $('undo').onclick = undo;
 $('undo').title = 'Undo the last diagram change (Ctrl+Z / ⌘Z)';
 $('restore-removed').onclick = () => change('Removed components restored.', () => { state.viewRemoved.clear(); selection = null; });
@@ -903,8 +1093,8 @@ $('struct-kinds').onclick = () => change('Structs and containing hierarchy shown
 $('project').textContent = payload.project;
 document.title = `${payload.project.split('/').filter(Boolean).at(-1) || 'Project'} · Overarcher`;
 for (const note of payload.snapshot.limitations) $('limitations').append(element('p', note, 'path'));
-window.addEventListener('resize', fit);
-render();
+window.addEventListener('resize', () => fit());
+restoreViewUrl();
 </script>
 </body>
 </html>

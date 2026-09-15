@@ -82,6 +82,7 @@ fieldset { border: 0; padding: 0; margin: 14px 0; }
 legend { font-weight: 600; margin-bottom: 6px; }
 details { margin-top: 10px; }
 summary { cursor: pointer; }
+#view-url-status { margin: 0 24px 12px; color: #a02d29; overflow-wrap: anywhere; }
 #status { font-size: 12px; padding: 0 24px 16px; }
 @media (max-width: 850px) { main { grid-template-columns: 1fr; padding: 0 12px 12px; } aside { max-height: none; } header, .toolbar { padding-left: 14px; padding-right: 14px; } #graph { height: 60vh; } }
 </style>
@@ -98,6 +99,7 @@ summary { cursor: pointer; }
   <button id="collapse">Collapse all</button><button id="reset">Reset view</button>
   <button id="export">Export view JSON</button>
 </div>
+<p id="view-url-status" role="status" hidden></p>
 <main>
   <section class="canvas" aria-label="Dependency diagram">
     <div class="canvas-head"><div><div id="context-owner"></div><span id="view-summary" aria-live="polite"></span><p class="context-help">One incoming/outgoing pair for this focus. Hover or focus a context box to highlight its revealed neighbors. Use Focus here on a neighbor to explore its context.</p></div><span><button id="zoom-out" aria-label="Zoom out">−</button> <button id="fit">Fit</button> <button id="zoom-in" aria-label="Zoom in">+</button></span></div>
@@ -130,6 +132,7 @@ summary { cursor: pointer; }
 <div id="status" class="muted" aria-live="polite"></div>
 <script id="snapshot" type="application/json">__SNAPSHOT__</script>
 <script>/* MODEL */</script>
+<script>/* VIEW_URL */</script>
 <script>/* EXPLORER */</script>
 </body>
 </html>
