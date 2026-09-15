@@ -488,7 +488,7 @@ function render(message = '') {
   $('coverage').replaceChildren(element('p', `${count(view.hidden.length)} observations inside collapsed components.`));
   $('coverage').append(button(`${count(view.unresolved.length)} unresolved observations`, () => { selection = {unresolved: true}; inspect(); highlight(); }));
   $('coverage').append(element('p', 'Partial syntax analysis. Counts include scanned targets and conditional alternatives; they do not establish purity.', 'muted'));
-  $('status').textContent = message || 'Snapshot loaded. Focus, context and removal shape this view; regenerate the file to refresh source analysis.';
+  $('status').textContent = message || 'Snapshot loaded. Focus, context and removal shape this view; run Overarcher again to refresh source analysis.';
   draw(); inspect(); search();
   if (focusedId) {
     const candidates = model.ancestors.get(focusedId) || [focusedId];

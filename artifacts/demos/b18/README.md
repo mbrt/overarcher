@@ -1,21 +1,26 @@
-# Concrete-use source links
+# Open source with its project
 
-Open [index.html](index.html), a generated live report with an introduction and review steps. This candidate adds Zed / VS Code source links to concrete uses. The source files are the maintained fixture under `/home/mbrt/priv/overarcher/docs/examples/explorer/fixture`, so they remain available outside the item worktree.
+Open [index.html](index.html), then **Open the live report**. The landing page explains the change and acceptance steps; its link leads to the actual running `--serve` report. This replaces the earlier direct-file-link demo. Static HTML export remains available, with file-only editor URLs.
 
-Reviewed candidate: `70b6360e1341fd4e4792041b99615912ed519b3c`, branch `backlog/b18-source-links`, worktree `/tmp/overarcher-b18`. Rust and desktop/narrow browser checks pass; independent review has no unresolved material findings. See the [task guide](../../../docs/tasks/b18.md) for evidence and dispositions. The user requested changes: Zed reported no available app and VS Code opened a file without project context. The application cache has been repaired, but actual handoff must be retested. [Q13](../../../docs/tasks/q13.md) records the selected local serve mode for project-aware navigation; this earlier prototype is not awaiting acceptance.
+The user selected optional local serve mode after reporting that the old demo opened a file without the project. This revised implementation needs independent review and human acceptance; neither is claimed yet. Candidate and final verification will be recorded in the [B18 guide](../../../docs/tasks/b18.md). Both Zed and VS Code commands must be available on the serving process's PATH.
 
-The links use each editor's registered URL handler. A browser may ask to open the editor. The report targets the local checkout where it was generated; source line numbers describe that generation. No server, browser extension or global configuration change is required. Browser checks intercept link activation and verify the emitted destination; actual desktop editor handoff and project context must be tested in the revised candidate.
+## Start or restart
 
-## Regenerate
+From the integration checkout, build the pending implementation and start its demo:
 
 ```sh
 cargo build --locked --offline --manifest-path /tmp/overarcher-b18/Cargo.toml --target-dir /tmp/overarcher-b18-build
-/tmp/overarcher-b18-build/debug/overarcher /home/mbrt/priv/overarcher/docs/examples/explorer/fixture \
-  --level dep_demo:lib:dep_demo --focus search --context both --format html \
-  > /home/mbrt/priv/overarcher/artifacts/demos/b18/index.html
-python3 /home/mbrt/priv/overarcher/scripts/annotate-demo.py \
-  /home/mbrt/priv/overarcher/artifacts/demos/b18/index.html \
-  /home/mbrt/priv/overarcher/artifacts/demos/b18/brief.json
+python3 /home/mbrt/priv/overarcher/artifacts/demos/b18/run.py \
+  --binary /tmp/overarcher-b18-build/debug/overarcher
 ```
 
-The standalone HTML and brief remain in the integration checkout while acceptance is pending. No process must stay running.
+Keep the command running while testing. Ctrl+C stops it. The script uses the maintained fixture under the integration checkout, starts a real local report, and updates `index.html` with its session URL. Reopen the landing page after a restart. Source links therefore keep referring to durable fixture files, even while implementation lives in a separate worktree.
+
+The server analyzes once at startup. Source locations describe that snapshot; restart after editing the fixture. Automated browser checks use substitute editor executables and verify the actual arguments passed. Human review checks the native project context, window reuse and cursor position.
+
+For the user's GlassDB workspace, run the implementation directly and open its printed URL:
+
+```sh
+cargo run --quiet --manifest-path /tmp/overarcher-b18/Cargo.toml -- \
+  ~/priv/worktrees/glassdb-rs/rosy-acorn/glassdb-rs --serve
+```
