@@ -1,12 +1,12 @@
 {
-  "title": "Open a concrete use in Zed or VS Code",
-  "changed": "Source locations in an arrow's evidence list are clickable. Choose the editor with Open source in above the inspector.",
+  "title": "Earlier source-link prototype \u2014 revision requested",
+  "changed": "This live report demonstrates direct file links. Review found that VS Code opens the file without the project, and Zed could not be launched. Zed application discovery has since been repaired; browser handoff needs retesting.",
   "before": "The report displayed file:line as plain text, requiring you to locate it manually.",
-  "after": "Clicking a source location asks Zed or VS Code to open the local file at that exact recorded line. The diagram stays where it was.",
+  "after": "A source location invokes a direct editor file URL. It does not also open the project. The project-aware replacement is not implemented.",
   "steps": [
     "Click the arrow from Query to storage. The inspector lists uses at src/search.rs:6 and src/search.rs:11. You can also tab to the arrow and press Enter.",
     "Choose Zed, then click src/search.rs:6. Allow the browser to open Zed if prompted; it should open the Query.store field at line 6 of this fixture's search.rs.",
     "Return to this page, choose VS Code, and activate src/search.rs:11 with a click or Tab then Enter. It should open the Store::fetch call on line 11. Switching editors keeps the same arrow and diagram."
   ],
-  "feedback": "Accept the source-link behavior in Zed and VS Code, or describe which editor, source location or interaction needs changing. These links open the fixture in your current checkout; no server is required."
+  "feedback": "The user selected optional local serve mode to open each file within its project. That revision is not implemented yet. This earlier prototype is retained for reference and is not awaiting acceptance."
 }
