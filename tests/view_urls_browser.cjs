@@ -290,6 +290,27 @@ async function assertSavedCamera(page, label) {
     await gestures.waitForTimeout(180);
     await assertSavedCamera(gestures, 'Wheel burst saves its final camera when the gesture becomes idle');
     await roundTrip(gestures, 'Wheel burst followed by reload');
+
+    const resizedFrames = await gestures.evaluate(async () => {
+      const graph = document.getElementById('graph');
+      let previous = JSON.stringify(camera), changed = 0;
+      for (let frame = 0; frame < 360; frame++) {
+        await new Promise(requestAnimationFrame);
+        graph.style.width = `${700 + frame}px`;
+        window.dispatchEvent(new Event('resize'));
+        const current = JSON.stringify(camera);
+        if (current !== previous) changed++;
+        previous = current;
+      }
+      graph.style.width = '';
+      window.dispatchEvent(new Event('resize'));
+      return changed;
+    });
+    assert.equal(resizedFrames, 360, 'Each resize frame fits a different graph size');
+    await gestures.waitForTimeout(180);
+    await assertSavedCamera(gestures, 'Sustained resize saves its final fitted camera without exhausting browser history updates');
+    await roundTrip(gestures, 'Sustained resize followed by reload');
+
     for (const shortcut of ['Control+l', 'Control+r', 'F5']) {
       // A second wheel event leaves a pending camera inside the coalescing window.
       await wheelBurst(gestures, 2);
@@ -425,7 +446,7 @@ async function assertSavedCamera(page, label) {
       await page.close();
     }
     assert.deepEqual(errors, [], 'No browser errors during view changes or malformed-state recovery');
-    process.stdout.write('View URL browser checks passed: real UI state, captured contexts, selections, sustained pan/wheel under browser rate limits, navigation-intent camera saves, Undo/Reset, CLI defaults, reload/new tabs, history and unrelated URL fields, malformed/float32 state, desktop/narrow layouts, and authenticated served source opening.\n');
+    process.stdout.write('View URL browser checks passed: real UI state, captured contexts, selections, sustained pan/wheel/resize under browser rate limits, navigation-intent camera saves, Undo/Reset, CLI defaults, reload/new tabs, history and unrelated URL fields, malformed/float32 state, desktop/narrow layouts, and authenticated served source opening.\n');
   } finally {
     try { if (browser) await browser.close(); }
     finally { try { if (server) await stopServer(server.child); } finally { rmSync(scratch, {recursive: true, force: true}); } }
