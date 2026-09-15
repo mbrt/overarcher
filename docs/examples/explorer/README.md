@@ -13,7 +13,7 @@ cargo run -- docs/examples/explorer/fixture \
   --level dep_demo:lib:dep_demo --focus search --context both --serve
 ```
 
-Open the printed local URL and keep the command running. The B18 candidate has a focused [source-link review demo](../../../artifacts/demos/b18/index.html).
+Open the printed local URL and keep the command running. The accepted source navigation has a focused [runnable example](../../../artifacts/demos/b18/index.html).
 
 The fixture is shared with [browser regression checks](../../../tests/diagram_actions_browser.cjs). Its observed relationships are consumer → search, search → storage, storage → search and storage → telemetry. The unused import creates no use. Query's field/call evidence is at `src/search.rs:6/:11`; the reciprocal signature is at `src/storage.rs:8`.
 
@@ -36,4 +36,4 @@ PLAYWRIGHT_MODULE=/path/to/playwright CHROME_PATH=/path/to/chrome \
   node tests/diagram_actions_browser.cjs /tmp/overarcher-example-build/debug/overarcher
 ```
 
-The [navigation guide](../../direct-manipulation.md) explains the controls and limits. The user accepted the focus/removal interaction on 2026-09-09 (reviewed `3faf5b1`, integrated `42b06e3`); the [lasting decision](../../design.md#component-removal-and-context-ownership-refinement-2026-09-09) records that scope. The added source-link behavior has its own B18 review demo. Historical review demos and acceptance records remain in Git history.
+The [navigation guide](../../direct-manipulation.md) explains the controls and limits. The user accepted the focus/removal interaction on 2026-09-09 (reviewed `3faf5b1`, integrated `42b06e3`); the [lasting decision](../../design.md#component-removal-and-context-ownership-refinement-2026-09-09) records that scope. The user accepted the added source navigation on 2026-09-15 (reviewed `3931554`); its example has restart instructions above. Historical review demos and acceptance records remain in Git history.

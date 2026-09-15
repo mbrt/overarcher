@@ -14,7 +14,7 @@ a:focus-visible { outline: 3px solid #137d73; outline-offset: 3px; }
 small { color: #61736e; } @media(max-width:600px) { body { padding: 12px; } main { padding: 18px; } }
 </style>
 <main>
-<p><span class="badge">Live feature review · B18</span></p>
+<p><span class="badge">Accepted feature example · B18</span></p>
 <h1>Open a source use within its project</h1>
 <p>The local report opens the analyzed project together with the selected source location in Zed or VS Code. Choose the editor above the inspector.</p>
 <p><strong>Before:</strong> Direct file URLs could open the source without its project. Zed also had a missing desktop application cache on this machine.</p>
@@ -23,6 +23,6 @@ small { color: #61736e; } @media(max-width:600px) { body { padding: 12px; } main
 <p><a class="launch" href="http://127.0.0.1:44727/79d1d0048d3974c5a616068acb044fcb046e0006f7f75182fafe99773ef7cbbb/" target="_blank" rel="noopener">Open the live report ↗</a></p>
 <small>The report runs locally. Keep the demo command running. If it has stopped, follow the restart instructions in <a href="README.md">README.md</a>; restarting updates this link.</small>
 <h2>Try this</h2><ol><li>Open the live report, then click the Query → storage arrow. The inspector shows the uses at src/search.rs:6 and src/search.rs:11.</li><li>Choose Zed and click src/search.rs:6. Check that the fixture project appears in the project sidebar and the cursor is at the Query.store field on line 6. If the project was closed, this click should open it.</li><li>Return to the graph and click src/search.rs:11. The same project should be reused, with the cursor at the Store::fetch call on line 11.</li><li>Choose VS Code and repeat both source locations. Check that the project tree is available. You can tab to a source location and press Enter or Space.</li><li>Return to the graph. The same arrow should be selected and the diagram should retain its position. Any editor launch error should be shown above the inspector.</li></ol>
-<p class="feedback"><strong>Feedback wanted:</strong> Accept opening source locations within their project in both editors, or describe the editor, action, project/window, or line that needs changing. Reply in the conversation.</p>
-<p><small>This is a real served report. Automated checks use substitute editor commands to verify arguments; your review confirms the native editor project and cursor behavior. Analysis happens once at startup.</small></p>
+<p class="feedback"><strong>Feedback wanted:</strong> Accepted on 2026-09-15 for Zed and VS Code. No further acceptance is requested. Report a problem if a later change breaks project context, source location, or diagram state.</p>
+<p><small>This is a real served report. Automated checks use substitute editor commands to verify arguments; human review accepted the native editor project and cursor behavior. Analysis happens once at startup.</small></p>
 </main></html>

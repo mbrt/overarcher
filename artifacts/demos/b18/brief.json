@@ -10,5 +10,5 @@
     "Choose VS Code and repeat both source locations. Check that the project tree is available. You can tab to a source location and press Enter or Space.",
     "Return to the graph. The same arrow should be selected and the diagram should retain its position. Any editor launch error should be shown above the inspector."
   ],
-  "feedback": "Accept opening source locations within their project in both editors, or describe the editor, action, project/window, or line that needs changing."
+  "feedback": "Accepted on 2026-09-15 for Zed and VS Code. No further acceptance is requested. Report a problem if a later change breaks project context, source location, or diagram state."
 }

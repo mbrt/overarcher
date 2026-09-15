@@ -30,7 +30,7 @@ a:focus-visible {{ outline: 3px solid #137d73; outline-offset: 3px; }}
 small {{ color: #61736e; }} @media(max-width:600px) {{ body {{ padding: 12px; }} main {{ padding: 18px; }} }}
 </style>
 <main>
-<p><span class="badge">Live feature review · B18</span></p>
+<p><span class="badge">Accepted feature example · B18</span></p>
 <h1>{escape(brief['title'])}</h1>
 <p>{escape(brief['changed'])}</p>
 <p><strong>Before:</strong> {escape(brief['before'])}</p>
@@ -39,8 +39,8 @@ small {{ color: #61736e; }} @media(max-width:600px) {{ body {{ padding: 12px; }}
 <p><a class="launch" href="{escape(url, quote=True)}" target="_blank" rel="noopener">Open the live report ↗</a></p>
 <small>The report runs locally. Keep the demo command running. If it has stopped, follow the restart instructions in <a href="README.md">README.md</a>; restarting updates this link.</small>
 <h2>Try this</h2><ol>{steps}</ol>
-<p class="feedback"><strong>Feedback wanted:</strong> {escape(brief['feedback'])} Reply in the conversation.</p>
-<p><small>This is a real served report. Automated checks use substitute editor commands to verify arguments; your review confirms the native editor project and cursor behavior. Analysis happens once at startup.</small></p>
+<p class="feedback"><strong>Feedback wanted:</strong> {escape(brief['feedback'])}</p>
+<p><small>This is a real served report. Automated checks use substitute editor commands to verify arguments; human review accepted the native editor project and cursor behavior. Analysis happens once at startup.</small></p>
 </main></html>
 '''
     (HERE / 'index.html').write_text(page)
