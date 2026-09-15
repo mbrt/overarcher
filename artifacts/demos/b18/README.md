@@ -2,7 +2,7 @@
 
 Open [index.html](index.html), then **Open the live report**. The landing page explains the change and acceptance steps; its link leads to the actual running `--serve` report. This replaces the earlier direct-file-link demo. Static HTML export remains available, with file-only editor URLs.
 
-The user selected optional local serve mode after reporting that the old demo opened a file without the project. This revised implementation needs independent review and human acceptance; neither is claimed yet. Candidate and final verification will be recorded in the [B18 guide](../../../docs/tasks/b18.md). Both Zed and VS Code commands must be available on the serving process's PATH.
+The user selected optional local serve mode after reporting that the old demo opened a file without the project. Reviewed candidate: `393155484717972e433b463c0318eb4d94000a6d`, branch `backlog/b18-source-links`. All 20 Rust integration tests, served/static browser suites and independent review passed. Native Zed/VS Code command launches returned success; human acceptance of the actual project/window/cursor result is pending. See the [B18 guide](../../../docs/tasks/b18.md) for verification and review records. Both Zed and VS Code commands must be available on the serving process's PATH.
 
 ## Start or restart
 
