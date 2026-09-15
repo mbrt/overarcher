@@ -2,7 +2,7 @@
 
 Open [the actual explorer demo](index.html). Its introduction explains the change and acceptance steps. The fixture is the maintained explorer project; this page embeds the candidate viewer and needs no server.
 
-Candidate and final verification are recorded in the [implementation brief](../../../docs/tasks/b15.md). Technical review and human acceptance are pending.
+Reviewed candidate: `e481acda29999ab3deed2073d4fca18387342894`. All 20 Rust tests, codec/CLI checks and browser suites passed, including normal Chrome history limits, sustained gestures and malformed-camera recovery. Independent review passed with no remaining material findings. Human acceptance is pending; reply “Accept B15” or describe the behavior to change. The [implementation brief](../../../docs/tasks/b15.md) records the checks and review dispositions.
 
 ## Regenerate
 
