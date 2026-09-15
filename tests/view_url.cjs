@@ -78,7 +78,24 @@ for (const [label, mutation] of [
   ['negative height', v => v.camera.height = -1],
   ['camera arithmetic overflow', v => {v.camera.x = Number.MAX_VALUE; v.camera.width = Number.MAX_VALUE;}],
   ['camera ratio overflow', v => {v.camera.width = Number.MAX_VALUE; v.camera.height = Number.MIN_VALUE;}],
+  ['SVG coordinate overflow', v => v.camera.x = 1e39],
+  ['SVG negative coordinate overflow', v => v.camera.y = -1e39],
+  ['SVG width overflow', v => v.camera.width = 1e39],
+  ['SVG height underflow', v => v.camera.height = 1e-50],
+  ['SVG width underflow', v => v.camera.width = 1e-50],
+  ['SVG horizontal span overflow', v => {v.camera.x = 2e38; v.camera.width = 2e38;}],
+  ['SVG vertical span overflow', v => {v.camera.y = -2e38; v.camera.height = 2e38;}],
+  ['SVG ratio overflow', v => {v.camera.width = 1e30; v.camera.height = 1e-30;}],
 ]) rejects(forged(mutation), label);
+for (const validCamera of [
+  {x: -Math.PI, y: Math.E, width: 1234.567890123, height: 987.654321098},
+  {x: -1e30, y: 1e30, width: 1e30, height: 1e30},
+  {x: 0, y: 0, width: 1e-30, height: 1e-30},
+]) {
+  const restored = codec.read(codec.write('', payload, state, selection, validCamera), payload, model);
+  assert.deepEqual(plain(restored.camera), validCamera, 'Valid SVG camera values retain exact original doubles');
+}
+assert.throws(() => codec.write('', payload, state, selection, {...camera, width: 1e39}), /SVG display range/, 'Writes also reject cameras that SVG cannot represent');
 const authPayload = {...payload, source_navigation: {endpoint: '/secret/open-source', token: 'session-credential'}, initial: {scope: 'elsewhere'}};
 assert.equal(codec.write(hash, authPayload, state, selection, camera), hash, 'Credentials and initial options never enter a saved view');
 assert.equal(codec.write('#overarcher=bad&keep=%FF&overarcher=duplicate', payload, state, selection, camera), '#overarcher=' + encoded + '&keep=%FF', 'New saves replace invalid/duplicate state while preserving unrelated values');

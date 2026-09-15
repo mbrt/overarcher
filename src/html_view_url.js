@@ -64,6 +64,13 @@ const OverarcherViewUrl = (() => {
     const {x, y, width, height} = value.camera;
     if (![x, y, width, height, x + width, x - width, y + height, y - height, width / height, height / width].every(Number.isFinite) ||
         width <= 0 || height <= 0 || width / height === 0 || height / width === 0) invalid('has an invalid camera position');
+    // SVG stores viewBox numbers as floats. Finite doubles can still overflow
+    // those numbers, or turn positive dimensions into zero and hide the graph.
+    const [sx, sy, sw, sh] = [x, y, width, height].map(Math.fround);
+    if (![sx, sy, sw, sh, sx + sw, sx - sw, sy + sh, sy - sh, sw / sh, sh / sw].every(number => Number.isFinite(Math.fround(number))) ||
+        sw <= 0 || sh <= 0 || Math.fround(sw / sh) === 0 || Math.fround(sh / sw) === 0) invalid('has a camera position outside the SVG display range');
+    // Check representability without rounding the saved camera: ordinary views
+    // must retain their original precision through successive reloads.
     return {state, selection, camera: {x, y, width, height}};
   }
   function parts(hash) {
