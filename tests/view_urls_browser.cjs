@@ -98,6 +98,22 @@ async function panAndZoom(page) {
   assert.notEqual(await page.evaluate(() => JSON.stringify(camera)), zoomed, 'A real drag pans the camera');
 }
 
+async function wheelBurst(page, events = 24) {
+  await page.locator('#graph').hover();
+  for (let index = 0; index < events; index++) {
+    const before = await page.evaluate(() => JSON.stringify(camera));
+    await page.mouse.wheel(0, index % 2 ? 12 : -9);
+    await page.waitForFunction(previous => JSON.stringify(camera) !== previous, before);
+  }
+}
+
+async function assertSavedCamera(page, label) {
+  const current = await page.evaluate(() => ({hash: location.hash, camera: {...camera}}));
+  const encoded = current.hash.slice(1).split('&').find(part => part.startsWith('overarcher=')).slice('overarcher='.length);
+  const saved = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+  assert.deepEqual(saved.camera, current.camera, label);
+}
+
 (async () => {
   const scratch = realpathSync(mkdtempSync(join(tmpdir(), 'overarcher-view-urls-')));
   let browser, server;
@@ -108,7 +124,9 @@ async function panAndZoom(page) {
     writeFileSync(report, emit([]));
     writeFileSync(defaultsReport, emit(['--exclude', 'storage', '--remove', 'Query', '--kinds', 'struct']));
     const seed = pathToFileURL(report).href + '?review=keep#graph&custom=hello%20world';
-    browser = await chromium.launch({executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome', headless: true, args: ['--no-sandbox']});
+    // Playwright otherwise disables the History API flooding limit used in ordinary Chrome.
+    browser = await chromium.launch({executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome', headless: true,
+      args: ['--no-sandbox'], ignoreDefaultArgs: ['--disable-ipc-flooding-protection']});
     async function newPage(width = 1600) {
       const page = await browser.newPage({viewport: {width, height: 1000}});
       page.setDefaultTimeout(10000);
@@ -193,12 +211,13 @@ async function panAndZoom(page) {
       await page.locator('#undo').click();
       assert.deepEqual(await capture(page), selected, 'Undo restores the selected arrow and the camera before removal');
       await roundTrip(page, 'Undo with pan and zoom', width === 1600 ? 390 : 1600);
-      // Wheel updates must be saved even before a pointerup or another UI action.
+      // Wheel gestures finish after a short idle period, without requiring a pointerup.
       await page.locator('#graph').hover();
       const beforeWheel = await page.evaluate(() => JSON.stringify(camera));
       await page.mouse.wheel(0, 110);
       await page.waitForFunction(previous => JSON.stringify(camera) !== previous, beforeWheel);
-      await roundTrip(page, 'Wheel followed immediately by reload');
+      await page.waitForTimeout(180);
+      await roundTrip(page, 'Wheel gesture followed by reload');
       await page.locator('#zoom-in').click();
       await roundTrip(page, 'Zoom button');
       await page.locator('#fit').click();
@@ -247,6 +266,60 @@ async function panAndZoom(page) {
       await defaults.close();
     }
 
+    const gestures = await newPage();
+    await gestures.goto(seed);
+    await activate(gestures, `.relationship[data-from="${query}"][data-to="${storage}"]`);
+    await gestures.locator('#graph').scrollIntoViewIfNeeded();
+    const rect = await gestures.locator('#graph').boundingBox();
+    await gestures.mouse.move(rect.x + rect.width * .4, rect.y + rect.height * .4);
+    await gestures.mouse.down();
+    const beforeDrag = await gestures.evaluate(() => JSON.stringify(camera));
+    // 360 real pointer moves over animation frames exceed Chrome's historical
+    // 200 updates / 10 seconds ceiling if every frame calls replaceState.
+    for (let frame = 0; frame < 360; frame++) {
+      await gestures.evaluate(() => new Promise(requestAnimationFrame));
+      await gestures.mouse.move(rect.x + rect.width * (.4 + .2 * (frame + 1) / 360),
+        rect.y + rect.height * (.4 + .1 * (frame + 1) / 360));
+    }
+    await gestures.mouse.up();
+    assert.notEqual(await gestures.evaluate(() => JSON.stringify(camera)), beforeDrag);
+    await assertSavedCamera(gestures, 'A sustained drag saves its final camera on pointerup with browser rate limits enabled');
+    await roundTrip(gestures, 'Sustained drag followed immediately by reload');
+
+    await wheelBurst(gestures);
+    await gestures.waitForTimeout(180);
+    await assertSavedCamera(gestures, 'Wheel burst saves its final camera when the gesture becomes idle');
+    await roundTrip(gestures, 'Wheel burst followed by reload');
+    for (const shortcut of ['Control+l', 'Control+r', 'F5']) {
+      // A second wheel event leaves a pending camera inside the coalescing window.
+      await wheelBurst(gestures, 2);
+      // Prevent headless Chrome's shortcut default, but let the application's normal
+      // key handler run; page.reload below checks the flushed URL independently.
+      await gestures.evaluate(() => {
+        const preventNavigation = event => {
+          if (!['l', 'r', 'F5'].includes(event.key)) return;
+          event.preventDefault(); window.removeEventListener('keydown', preventNavigation);
+        };
+        window.addEventListener('keydown', preventNavigation);
+      });
+      await gestures.keyboard.press(shortcut);
+      await assertSavedCamera(gestures, `${shortcut} saves the camera before browser navigation or URL copying`);
+      await roundTrip(gestures, `${shortcut} navigation intent`);
+    }
+    // Chromium may silently ignore replaceState after throttling, without throwing.
+    await gestures.evaluate(() => {
+      window.realReplaceState = history.replaceState;
+      history.replaceState = () => {};
+    });
+    await gestures.locator('#zoom-in').click();
+    assert.equal(await gestures.locator('#view-url-status').isVisible(), true, 'A silently ignored save produces visible feedback');
+    assert.match(await gestures.locator('#view-url-status').textContent(), /could not be saved/i);
+    await gestures.evaluate(() => { history.replaceState = window.realReplaceState; delete window.realReplaceState; });
+    await gestures.waitForFunction(() => document.getElementById('view-url-status').hidden);
+    await assertSavedCamera(gestures, 'A throttled save retries the latest camera and clears its warning');
+    await roundTrip(gestures, 'Recovery from a silently ignored history write');
+    await gestures.close();
+
     const navigating = await newPage();
     await navigating.goto(seed);
     const navigationInitial = await capture(navigating);
@@ -282,6 +355,9 @@ async function panAndZoom(page) {
       saved => { saved.selection = {node: query, unresolved: true}; },
       saved => { saved.camera.width = 0; },
       saved => { saved.camera.x = null; },
+      saved => { saved.camera = {x: 0, y: 0, width: 1e39, height: 1e39}; },
+      saved => { saved.camera = {x: 0, y: 0, width: 1e-50, height: 1e-50}; },
+      saved => { saved.camera.x = -1e39; },
     ]) {
       const saved = structuredClone(valid); alter(saved);
       malformed.push(Buffer.from(JSON.stringify(saved)).toString('base64url'));
@@ -291,6 +367,10 @@ async function panAndZoom(page) {
       assertGeneratedView(await capture(invalid), initial, `Invalid saved state ${index}: all-or-nothing fallback to generated defaults`);
       assert.equal(await invalid.locator('#view-url-status').isVisible(), true);
       assert.match(await invalid.locator('#view-url-status').textContent(), /Could not restore.*generated initial view/i);
+      assert.equal(await invalid.evaluate(() => {
+        const {x, y, width, height} = document.getElementById('graph').viewBox.baseVal;
+        return [x, y, width, height].every(Number.isFinite) && width > 0 && height > 0;
+      }), true, `Invalid saved state ${index}: SVG's actual float32 camera remains valid`);
     }
     await invalid.close();
 
@@ -345,7 +425,7 @@ async function panAndZoom(page) {
       await page.close();
     }
     assert.deepEqual(errors, [], 'No browser errors during view changes or malformed-state recovery');
-    process.stdout.write('View URL browser checks passed: real UI state, captured contexts, selections, pan/zoom, Undo/Reset, CLI defaults, reload/new tabs, history and unrelated URL fields, malformed state, desktop/narrow layouts, and authenticated served source opening.\n');
+    process.stdout.write('View URL browser checks passed: real UI state, captured contexts, selections, sustained pan/wheel under browser rate limits, navigation-intent camera saves, Undo/Reset, CLI defaults, reload/new tabs, history and unrelated URL fields, malformed/float32 state, desktop/narrow layouts, and authenticated served source opening.\n');
   } finally {
     try { if (browser) await browser.close(); }
     finally { try { if (server) await stopServer(server.child); } finally { rmSync(scratch, {recursive: true, force: true}); } }
