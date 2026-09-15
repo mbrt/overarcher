@@ -1,6 +1,7 @@
 mod extract;
 mod html;
 mod model;
+mod serve;
 
 use model::{Exclusions, Level, Snapshot};
 use std::{
@@ -19,6 +20,8 @@ fn main() {
 fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut input = PathBuf::from(".");
     let mut format = String::from("text");
+    let mut explicit_format = false;
+    let mut serve_mode = false;
     let mut scope = None;
     let mut expand = Vec::new();
     let mut exclude = Vec::new();
@@ -35,7 +38,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         match arg.as_str() {
             "--help" | "-h" => {
                 println!(
-                    "overarcher [PROJECT | FILE.rs] [OPTIONS]\n\nDefault: the workspace's first level, with aggregate actual uses.\n\n  --expand BLOCK...               Open blocks, keeping siblings collapsed\n  --exclude PATTERN...            Exclude blocks, descendants, and connected uses\n  --level BLOCK                   Focus on a block's immediate children\n  --focus BLOCK                  Focus here after the starting level/expansion\n  --context incoming|outgoing|both  Reveal direct external neighbors\n  --context-expand BLOCK...       Open revealed neighbors without another hop\n  --remove BLOCK...               Remove boxes from view, retaining their uses\n  --kinds KIND...                 Show selected kinds; retain hidden kinds' uses\n  --format text|json|mermaid|html  Select output (default: text)\n  --details                      Include source evidence and coverage notes\n  --all                          Dump all remaining elements and observations\n\nBlocks accept exact IDs, package names, or unambiguous names/module paths.\nDeep expansion opens its ancestors too. --expand and --exclude can be repeated.\nExclusions match names, IDs, or module paths; * spans any characters and ? one.\nQuote wildcard patterns to keep your shell from expanding them.\nKinds: struct, enum, trait, type_alias, function, method, field; all resets, none keeps hierarchy.\nPackages, crates, modules, and ancestors of selected kinds remain navigable.\nHTML embeds the complete snapshot; options set its initial, reversible view.\nOpen the generated file locally to remove boxes, reveal context, and inspect evidence.\n\nExamples:\n  cargo run -- ~/priv/glassdb-rs\n  cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*'\n  cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans\n  cargo run -- ~/priv/glassdb-rs --level glassdb_storage\n  cargo run -- ~/priv/glassdb-rs --format html > /tmp/glassdb.html\n\nPrototype: syntax-based observations, not compiler resolution or a purity verdict."
+                    "overarcher [PROJECT | FILE.rs] [OPTIONS]\n\nDefault: the workspace's first level, with aggregate actual uses.\n\n  --expand BLOCK...               Open blocks, keeping siblings collapsed\n  --exclude PATTERN...            Exclude blocks, descendants, and connected uses\n  --level BLOCK                   Focus on a block's immediate children\n  --focus BLOCK                  Focus here after the starting level/expansion\n  --context incoming|outgoing|both  Reveal direct external neighbors\n  --context-expand BLOCK...       Open revealed neighbors without another hop\n  --remove BLOCK...               Remove boxes from view, retaining their uses\n  --kinds KIND...                 Show selected kinds; retain hidden kinds' uses\n  --format text|json|mermaid|html  Select output (default: text)\n  --serve                        Serve one local report; source clicks open editor + project\n  --details                      Include source evidence and coverage notes\n  --all                          Dump all remaining elements and observations\n\nBlocks accept exact IDs, package names, or unambiguous names/module paths.\nDeep expansion opens its ancestors too. --expand and --exclude can be repeated.\nExclusions match names, IDs, or module paths; * spans any characters and ? one.\nQuote wildcard patterns to keep your shell from expanding them.\nKinds: struct, enum, trait, type_alias, function, method, field; all resets, none keeps hierarchy.\nPackages, crates, modules, and ancestors of selected kinds remain navigable.\nHTML embeds the complete snapshot; options set its initial, reversible view.\nOpen the generated file locally to remove boxes, reveal context, and inspect evidence.\n\nExamples:\n  cargo run -- ~/priv/glassdb-rs\n  cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*'\n  cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans\n  cargo run -- ~/priv/glassdb-rs --level glassdb_storage\n  cargo run -- ~/priv/glassdb-rs --format html > /tmp/glassdb.html\n  cargo run -- ~/priv/glassdb-rs --serve\n\nPrototype: syntax-based observations, not compiler resolution or a purity verdict."
                 );
                 return Ok(());
             }
@@ -112,10 +115,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
             "--format" => {
+                explicit_format = true;
                 format = args
                     .next()
                     .ok_or("--format needs text, json, mermaid, or html")?
             }
+            "--serve" => serve_mode = true,
             "--details" => details = true,
             "--all" => all = true,
             _ if !arg.starts_with('-') && !input_set => {
@@ -127,6 +132,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     if !["text", "json", "mermaid", "html"].contains(&format.as_str()) {
         return Err("format must be text, json, mermaid, or html".into());
+    }
+    if serve_mode {
+        if explicit_format && format != "html" {
+            return Err("--serve requires HTML; omit --format or use --format html".into());
+        }
+        format = "html".into();
     }
     if !context_expand.is_empty() && context_open.is_empty() {
         return Err("--context-expand requires an open --context".into());
@@ -221,14 +232,23 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 &view_removed,
             )?
         };
-        html::print(
+        let server = serve_mode
+            .then(|| serve::Server::bind(&snapshot, &source_root))
+            .transpose()?;
+        let page = html::render(
             &snapshot,
             &level,
             &exclude,
             kinds.as_deref(),
             &input.display().to_string(),
             &source_root,
+            server.as_ref().map(serve::Server::navigation),
         )?;
+        if let Some(server) = server {
+            server.run(page)?;
+        } else {
+            print!("{page}");
+        }
         return Ok(());
     }
     let exclusions = if exclude.is_empty() {
