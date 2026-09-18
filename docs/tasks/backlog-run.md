@@ -13,11 +13,14 @@ GlassDB build/proc-macro execution with incomplete results labelled partial.
 The [decision record](../design.md#glassdb-semantic-coverage-decision-2026-09-18)
 keeps native/simulation contexts distinct and excludes the separate fuzz
 workspace. The prerequisite passed review at `18a9dfd`, integrated as `5ba3cad`, and
-completed cleanup. B20 is checkpointed at `b1d833a` in `/tmp/overarcher-b20`, branch
+completed cleanup. B20 is being verified in `/tmp/overarcher-b20`, branch
 `backlog/b20-glassdb-semantic`, base `21ce454`, owned by the coordinator.
-Native and supported simulation runs have zero unresolved observations;
-stock rust-analyzer omits builtin-derived bodies, so both reports remain partial.
-The user selected Q19's reviewed current-backend patch; B20 resumes implementation. Q19 used the now-removed worktree
+The approved patch is committed at `b2512f4`, with main's decisions combined at
+`d8e120e`. Both full reports now have zero unresolved observations and zero
+coverage gaps: 88,292 observations across 16 native targets, and 89,762 across
+11 simulation targets. The prepared reports and runnable demo are in
+`artifacts/demos/b20/`; final independent review precedes human acceptance.
+The user selected Q19's reviewed current-backend patch. Q19 used the now-removed worktree
 `/tmp/overarcher-q19`, branch `backlog/q19-builtin-derive-coverage`, base `1201b1b`.
 Its decision comparison passed independent review at `db55f65`; the user
 answered **"Patch the current pinned backend (Recommended)"**. Q19

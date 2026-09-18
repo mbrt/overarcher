@@ -156,7 +156,8 @@ Common resolution states in detailed observations include:
 Source evidence links to a physical file and line. `source_precision: "exact"`
 means the analyzer mapped the observation to its source span.
 `source_precision: "macro_callsite"` means generated code is linked to the macro
-invocation; that location is not a precise span for the generated expression.
+invocation or its input, such as a field in a derived type; that location is not
+a precise span for the generated expression.
 The HTML inspector and detailed text output display the precision and any reason.
 
 ## Coverage and report identity

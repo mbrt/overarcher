@@ -305,7 +305,7 @@ fn semantic_observes_members_impl_bodies_globs_values_and_macro_expansions() {
         &workspace,
         derived,
         "provider/src/derived.rs",
-        "pub struct CloneHolder",
+        "pub leaf: CloneLeaf",
     );
     assert_source_line(
         &workspace,

@@ -1,0 +1,1776 @@
+{
+  "schema": "glassdb-semantic-case-audit-1",
+  "glassdb": {
+    "path": "/home/mbrt/priv/glassdb-rs",
+    "revision": "774925b434000f84a1d91512ff4b8fbc2dd35a0d"
+  },
+  "baseline_cases": {
+    "file": "docs/research/glassdb-coverage-cases.json",
+    "sha256": "7887da91c5eeff0f93f0cf30d60b157de584481239b140b4238bef1c232a7e51"
+  },
+  "method": [
+    "Read the earlier twelve probes and corresponding GlassDB source. Select actual report observations by original source location, use kind, expanded spelling where applicable, and expected member name. Verify classification, endpoint ownership, target source and written declaration independently against source.",
+    "Each observation index is zero-based in that exact report snapshot. Report hashes identify the raw files, including formatting. IDs and absolute external source paths are evidence for these reports, not a stable identity contract.",
+    "Element source locations can start at leading documentation or attributes. Separate declaration anchors show the written definition. A macro_callsite observation maps to macro invocation or input, not a precise generated expression span.",
+    "All sampled GlassDB source files were byte-compared with the stated Git revision. Installed prost source was read and hashed separately. This is a bounded source-and-target audit; zero unresolved counts are reported as metadata, not used as proof of these cases or exhaustive completeness."
+  ],
+  "reports": {
+    "native": {
+      "file": "/tmp/overarcher-b20-glassdb-native-patched.json",
+      "sha256": "37d684469174be1f0fe522e9611a30509774a99fd80747dfd0a489a5bd7b6ac6",
+      "bytes": 59011813,
+      "backend": "rust-analyzer",
+      "version": "0.0.352",
+      "patches": [
+        "local-derived-bodies"
+      ],
+      "declared_complete": true,
+      "observations": 88292,
+      "elements": 10441,
+      "unresolved_observations": 0,
+      "coverage_notes": 0,
+      "tests": false,
+      "cargo_target_ids": [
+        "glassdb-backend-gcs::lib::glassdb_backend_gcs",
+        "glassdb-backend-s3::lib::glassdb_backend_s3",
+        "glassdb-backend::lib::glassdb_backend",
+        "glassdb-bench-scale::bin::backendbench",
+        "glassdb-bench-scale::bin::perfbench",
+        "glassdb-bench-scale::lib::glassdb_bench_scale",
+        "glassdb-concurr::lib::glassdb_concurr",
+        "glassdb-data::lib::glassdb_data",
+        "glassdb-proto::bin::regen-proto",
+        "glassdb-proto::lib::glassdb_proto",
+        "glassdb-storage::bench::cache",
+        "glassdb-storage::lib::glassdb_storage",
+        "glassdb-trans::lib::glassdb_trans",
+        "glassdb::bench::diagnostics",
+        "glassdb::bench::transactions",
+        "glassdb::lib::glassdb"
+      ]
+    },
+    "sim": {
+      "file": "/tmp/overarcher-b20-glassdb-sim-patched.json",
+      "sha256": "fca25d73e5c3481d31daac8213e64a09a60ad50e2169498e7752c89b5b2bb6dd",
+      "bytes": 59394303,
+      "backend": "rust-analyzer",
+      "version": "0.0.352",
+      "patches": [
+        "local-derived-bodies"
+      ],
+      "declared_complete": true,
+      "observations": 89762,
+      "elements": 10280,
+      "unresolved_observations": 0,
+      "coverage_notes": 0,
+      "tests": false,
+      "cargo_target_ids": [
+        "glassdb-backend-gcs::lib::glassdb_backend_gcs",
+        "glassdb-backend-s3::lib::glassdb_backend_s3",
+        "glassdb-backend::lib::glassdb_backend",
+        "glassdb-bench-scale::lib::glassdb_bench_scale",
+        "glassdb-concurr::lib::glassdb_concurr",
+        "glassdb-data::lib::glassdb_data",
+        "glassdb-proto::lib::glassdb_proto",
+        "glassdb-storage::bench::cache",
+        "glassdb-storage::lib::glassdb_storage",
+        "glassdb-trans::lib::glassdb_trans",
+        "glassdb::lib::glassdb"
+      ]
+    }
+  },
+  "summary": {
+    "non_test_baseline_cases_checked_per_profile": 11,
+    "excluded_baseline_cases": 1,
+    "additional_body_cases_checked_per_profile": 5,
+    "profiles_checked": [
+      "native",
+      "sim"
+    ],
+    "status": "pass"
+  },
+  "cases": [
+    {
+      "id": "receiver",
+      "baseline_case": {
+        "file": "crates/glassdb-storage/src/structural_intent.rs",
+        "line": 55,
+        "snippet": "self.collection.physical_prefix()",
+        "token": "physical_prefix",
+        "probe_action": "definition"
+      },
+      "expectation": {
+        "kind": "method_call",
+        "spelling": "self.collection.physical_prefix()",
+        "member": "to_proto",
+        "target_name": "physical_prefix",
+        "target_owner": "CollectionAddress",
+        "target_file": "crates/glassdb-data/src/paths.rs",
+        "target_line": 282,
+        "target_kind": "method"
+      },
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            49366
+          ],
+          "observation": {
+            "from": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+            "kind": "method_call",
+            "member": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::to_proto",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-storage/src/structural_intent.rs",
+              "line": 55
+            },
+            "source_precision": "exact",
+            "spelling": "self.collection.physical_prefix()",
+            "target_member": "glassdb-data::lib::glassdb_data::paths::CollectionAddress::<impl@84b8a348b8ff>::physical_prefix",
+            "to": "glassdb-data::lib::glassdb_data::paths::CollectionAddress"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            43293
+          ],
+          "observation": {
+            "from": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+            "kind": "method_call",
+            "member": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::to_proto",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-storage/src/structural_intent.rs",
+              "line": 55
+            },
+            "source_precision": "exact",
+            "spelling": "self.collection.physical_prefix()",
+            "target_member": "glassdb-data::lib::glassdb_data::paths::CollectionAddress::<impl@84b8a348b8ff>::physical_prefix",
+            "to": "glassdb-data::lib::glassdb_data::paths::CollectionAddress"
+          }
+        }
+      },
+      "declaration_anchor": {
+        "file": "crates/glassdb-data/src/paths.rs",
+        "line": 283,
+        "text": "    pub fn physical_prefix(&self) -> String {"
+      }
+    },
+    {
+      "id": "field",
+      "baseline_case": {
+        "file": "crates/glassdb-storage/src/structural_intent.rs",
+        "line": 77,
+        "snippet": "TxId::from_bytes(raw.participant_id)",
+        "token": "participant_id",
+        "probe_action": "definition"
+      },
+      "expectation": {
+        "kind": "field_access",
+        "spelling": "raw.participant_id",
+        "member": "from_proto",
+        "target_name": "participant_id",
+        "target_owner": "StructuralIntent",
+        "target_file": "crates/glassdb-proto/src/generated.rs",
+        "target_line": 321,
+        "target_kind": "field"
+      },
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            49412
+          ],
+          "observation": {
+            "from": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+            "kind": "field_access",
+            "member": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::from_proto",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-storage/src/structural_intent.rs",
+              "line": 77
+            },
+            "source_precision": "exact",
+            "spelling": "raw.participant_id",
+            "target_member": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<field>::participant_id",
+            "to": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            43339
+          ],
+          "observation": {
+            "from": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+            "kind": "field_access",
+            "member": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::from_proto",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-storage/src/structural_intent.rs",
+              "line": 77
+            },
+            "source_precision": "exact",
+            "spelling": "raw.participant_id",
+            "target_member": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<field>::participant_id",
+            "to": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent"
+          }
+        }
+      },
+      "declaration_anchor": {
+        "file": "crates/glassdb-proto/src/generated.rs",
+        "line": 323,
+        "text": "    pub participant_id: ::prost::alloc::vec::Vec<u8>,"
+      }
+    },
+    {
+      "id": "inherent_self",
+      "baseline_case": {
+        "file": "crates/glassdb-storage/src/structural_intent.rs",
+        "line": 43,
+        "snippet": "self.to_proto().encode_to_vec()",
+        "token": "to_proto",
+        "probe_action": "definition"
+      },
+      "expectation": {
+        "kind": "method_call",
+        "spelling": "self.to_proto()",
+        "member": "encode",
+        "target_name": "to_proto",
+        "target_owner": "StructuralIntent",
+        "target_file": "crates/glassdb-storage/src/structural_intent.rs",
+        "target_line": 53,
+        "target_kind": "method"
+      },
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            49347
+          ],
+          "observation": {
+            "from": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+            "kind": "method_call",
+            "member": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::encode",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-storage/src/structural_intent.rs",
+              "line": 43
+            },
+            "source_precision": "exact",
+            "spelling": "self.to_proto()",
+            "target_member": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::to_proto",
+            "to": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            43274
+          ],
+          "observation": {
+            "from": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+            "kind": "method_call",
+            "member": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::encode",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-storage/src/structural_intent.rs",
+              "line": 43
+            },
+            "source_precision": "exact",
+            "spelling": "self.to_proto()",
+            "target_member": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::to_proto",
+            "to": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent"
+          }
+        }
+      },
+      "declaration_anchor": {
+        "file": "crates/glassdb-storage/src/structural_intent.rs",
+        "line": 53,
+        "text": "    fn to_proto(&self) -> pb::StructuralIntent {"
+      }
+    },
+    {
+      "id": "derived_method",
+      "baseline_case": {
+        "file": "crates/glassdb-storage/src/structural_intent.rs",
+        "line": 48,
+        "snippet": "pb::StructuralIntent::decode(buf)",
+        "token": "decode",
+        "probe_action": "definition"
+      },
+      "expectation": {
+        "kind": "call",
+        "spelling": "pb::StructuralIntent::decode",
+        "member": "decode",
+        "target_name": "decode",
+        "target_owner": "Message",
+        "target_file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/message.rs",
+        "target_line": 102,
+        "target_kind": "method"
+      },
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            49354
+          ],
+          "observation": {
+            "from": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+            "kind": "call",
+            "member": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::decode",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-storage/src/structural_intent.rs",
+              "line": 48
+            },
+            "source_precision": "exact",
+            "spelling": "pb::StructuralIntent::decode",
+            "target_member": "external:prost:91161782b0f2::message::Message::decode",
+            "to": "external:prost:91161782b0f2::message::Message"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            43281
+          ],
+          "observation": {
+            "from": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+            "kind": "call",
+            "member": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::decode",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-storage/src/structural_intent.rs",
+              "line": 48
+            },
+            "source_precision": "exact",
+            "spelling": "pb::StructuralIntent::decode",
+            "target_member": "external:prost:91161782b0f2::message::Message::decode",
+            "to": "external:prost:91161782b0f2::message::Message"
+          }
+        }
+      },
+      "declaration_anchor": {
+        "file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/message.rs",
+        "line": 105,
+        "text": "    fn decode(mut buf: impl Buf) -> Result<Self, DecodeError>"
+      },
+      "interpretation": "The call resolves to the default prost::Message::decode method, available through the derived Message implementation. Separate generated-body cases below verify traversal of that implementation, rather than inferring it from this caller."
+    },
+    {
+      "id": "dynamic_trait_call",
+      "baseline_case": {
+        "file": "crates/glassdb-backend/src/middleware/logger.rs",
+        "line": 45,
+        "snippet": "self.inner.read(path).await",
+        "token": "read",
+        "probe_action": "definition"
+      },
+      "expectation": {
+        "kind": "method_call",
+        "spelling": "__self.inner.read(path)",
+        "member": "read",
+        "source_owner": "BackendLogger",
+        "target_name": "read",
+        "target_owner": "Arc",
+        "target_file": "crates/glassdb-backend/src/lib.rs",
+        "target_line": 241,
+        "target_kind": "method"
+      },
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            8656
+          ],
+          "observation": {
+            "from": "glassdb-backend::lib::glassdb_backend::middleware::logger::BackendLogger",
+            "kind": "method_call",
+            "member": "glassdb-backend::lib::glassdb_backend::middleware::logger::BackendLogger::<impl@5eb0312e537c>::read",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-backend/src/middleware/logger.rs",
+              "line": 45
+            },
+            "source_precision": "exact",
+            "spelling": "__self.inner.read(path)",
+            "target_member": "external:alloc:5a79f8bac1aa::sync::Arc::<impl@f97074202da8>::read",
+            "to": "external:alloc:5a79f8bac1aa::sync::Arc"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            8656
+          ],
+          "observation": {
+            "from": "glassdb-backend::lib::glassdb_backend::middleware::logger::BackendLogger",
+            "kind": "method_call",
+            "member": "glassdb-backend::lib::glassdb_backend::middleware::logger::BackendLogger::<impl@5eb0312e537c>::read",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-backend/src/middleware/logger.rs",
+              "line": 45
+            },
+            "source_precision": "exact",
+            "spelling": "__self.inner.read(path)",
+            "target_member": "external:alloc:5a79f8bac1aa::sync::Arc::<impl@f97074202da8>::read",
+            "to": "external:alloc:5a79f8bac1aa::sync::Arc"
+          }
+        }
+      },
+      "declaration_anchor": {
+        "file": "crates/glassdb-backend/src/lib.rs",
+        "line": 240,
+        "text": "impl<B: Backend + ?Sized + 'static> Backend for std::sync::Arc<B> {\n    async fn read(&self, path: &str) -> Result<ReadReply, BackendError> {"
+      },
+      "interpretation": "The receiver is Arc<dyn Backend>. The immediate endpoint is the project-defined Backend implementation for Arc<B>, aggregated under the external Arc type. The separate forwarding-body case reaches the Backend::read trait declaration. Neither edge identifies a concrete runtime backend. async_trait renames the expanded receiver to __self while preserving its original source mapping."
+    },
+    {
+      "id": "trait_impl_header",
+      "baseline_case": {
+        "file": "crates/glassdb-backend/src/middleware/logger.rs",
+        "line": 43,
+        "snippet": "impl Backend for BackendLogger",
+        "token": "Backend",
+        "probe_action": "definition"
+      },
+      "expectation": {
+        "kind": "implements",
+        "source_owner": "BackendLogger",
+        "target_name": "Backend",
+        "target_file": "crates/glassdb-backend/src/lib.rs",
+        "target_line": 170,
+        "precision": "macro_callsite",
+        "target_kind": "trait"
+      },
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            8636
+          ],
+          "observation": {
+            "from": "glassdb-backend::lib::glassdb_backend::middleware::logger::BackendLogger",
+            "kind": "implements",
+            "member": null,
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-backend/src/middleware/logger.rs",
+              "line": 43
+            },
+            "source_precision": "macro_callsite",
+            "spelling": "implBackendforBackendLogger{#[allow(elided_named_lifetimes,clippy::async_yields_async,clippy::diverging_sub_expression,clippy::let_unit_value,clippy::needless_a",
+            "target_member": null,
+            "to": "glassdb-backend::lib::glassdb_backend::Backend"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            8636
+          ],
+          "observation": {
+            "from": "glassdb-backend::lib::glassdb_backend::middleware::logger::BackendLogger",
+            "kind": "implements",
+            "member": null,
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-backend/src/middleware/logger.rs",
+              "line": 43
+            },
+            "source_precision": "macro_callsite",
+            "spelling": "implBackendforBackendLogger{#[allow(elided_named_lifetimes,clippy::async_yields_async,clippy::diverging_sub_expression,clippy::let_unit_value,clippy::needless_a",
+            "target_member": null,
+            "to": "glassdb-backend::lib::glassdb_backend::Backend"
+          }
+        }
+      },
+      "declaration_anchor": {
+        "file": "crates/glassdb-backend/src/lib.rs",
+        "line": 182,
+        "text": "pub trait Backend: Send + Sync {"
+      },
+      "interpretation": "The Backend implementation is retained after async_trait expansion; the macro_callsite source maps to the original impl header."
+    },
+    {
+      "id": "trait_impl_body",
+      "baseline_case": {
+        "file": "crates/glassdb-data/src/paths.rs",
+        "line": 56,
+        "snippet": "impl AsRef<str> for DbRoot {\n    fn as_ref(&self) -> &str {\n        self.as_str()",
+        "token": "as_str",
+        "probe_action": "definition"
+      },
+      "expectation": {
+        "kind": "method_call",
+        "spelling": "self.as_str()",
+        "member": "as_ref",
+        "source_owner": "DbRoot",
+        "target_name": "as_str",
+        "target_owner": "DbRoot",
+        "target_file": "crates/glassdb-data/src/paths.rs",
+        "target_line": 24,
+        "target_kind": "method"
+      },
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            25052
+          ],
+          "observation": {
+            "from": "glassdb-data::lib::glassdb_data::paths::DbRoot",
+            "kind": "method_call",
+            "member": "glassdb-data::lib::glassdb_data::paths::DbRoot::<impl@071383c83b9b>::as_ref",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-data/src/paths.rs",
+              "line": 58
+            },
+            "source_precision": "exact",
+            "spelling": "self.as_str()",
+            "target_member": "glassdb-data::lib::glassdb_data::paths::DbRoot::<impl@fe4b0de19cf5>::as_str",
+            "to": "glassdb-data::lib::glassdb_data::paths::DbRoot"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            18207
+          ],
+          "observation": {
+            "from": "glassdb-data::lib::glassdb_data::paths::DbRoot",
+            "kind": "method_call",
+            "member": "glassdb-data::lib::glassdb_data::paths::DbRoot::<impl@071383c83b9b>::as_ref",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-data/src/paths.rs",
+              "line": 58
+            },
+            "source_precision": "exact",
+            "spelling": "self.as_str()",
+            "target_member": "glassdb-data::lib::glassdb_data::paths::DbRoot::<impl@fe4b0de19cf5>::as_str",
+            "to": "glassdb-data::lib::glassdb_data::paths::DbRoot"
+          }
+        }
+      },
+      "declaration_anchor": {
+        "file": "crates/glassdb-data/src/paths.rs",
+        "line": 25,
+        "text": "    pub fn as_str(&self) -> &str {"
+      }
+    },
+    {
+      "id": "generic_parameter",
+      "baseline_case": {
+        "file": "crates/glassdb-concurr/src/shard.rs",
+        "line": 47,
+        "snippet": "pub fn for_key(&self, key: &[u8]) -> &T",
+        "token": "T",
+        "probe_action": "definition"
+      },
+      "expectation": {
+        "kind": "signature",
+        "spelling": "T",
+        "member": "for_key",
+        "source_owner": "Sharded",
+        "resolution": "generic_parameter",
+        "target_name": "for_key",
+        "target_owner": "Sharded",
+        "target_file": "crates/glassdb-concurr/src/shard.rs",
+        "target_line": 46,
+        "target_kind": "method"
+      },
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            23949
+          ],
+          "observation": {
+            "from": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded",
+            "kind": "signature",
+            "member": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded::<impl@873b37fbb7f2>::for_key",
+            "resolution": "generic_parameter",
+            "source": {
+              "file": "crates/glassdb-concurr/src/shard.rs",
+              "line": 47
+            },
+            "source_precision": "exact",
+            "spelling": "T",
+            "target_member": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded::<impl@873b37fbb7f2>::for_key",
+            "to": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            17104
+          ],
+          "observation": {
+            "from": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded",
+            "kind": "signature",
+            "member": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded::<impl@873b37fbb7f2>::for_key",
+            "resolution": "generic_parameter",
+            "source": {
+              "file": "crates/glassdb-concurr/src/shard.rs",
+              "line": 47
+            },
+            "source_precision": "exact",
+            "spelling": "T",
+            "target_member": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded::<impl@873b37fbb7f2>::for_key",
+            "to": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded"
+          }
+        }
+      },
+      "declaration_anchor": {
+        "file": "crates/glassdb-concurr/src/shard.rs",
+        "line": 35,
+        "text": "impl<T> Sharded<T> {"
+      },
+      "interpretation": "T is retained as generic_parameter. The endpoint is the containing Sharded::for_key method, not a fabricated concrete type or a claim that T has a known runtime type."
+    },
+    {
+      "id": "generic_field",
+      "baseline_case": {
+        "file": "crates/glassdb-concurr/src/shard.rs",
+        "line": 48,
+        "snippet": "&self.shards[index(key, self.shards.len())]",
+        "token": "shards",
+        "probe_action": "definition"
+      },
+      "expectation": {
+        "kind": "field_access",
+        "spelling": "self.shards",
+        "member": "for_key",
+        "source_owner": "Sharded",
+        "target_name": "shards",
+        "target_owner": "Sharded",
+        "target_file": "crates/glassdb-concurr/src/shard.rs",
+        "target_line": 32,
+        "target_kind": "field"
+      },
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            23952,
+            23953
+          ],
+          "observation": {
+            "from": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded",
+            "kind": "field_access",
+            "member": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded::<impl@873b37fbb7f2>::for_key",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-concurr/src/shard.rs",
+              "line": 48
+            },
+            "source_precision": "exact",
+            "spelling": "self.shards",
+            "target_member": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded::<field>::shards",
+            "to": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            17107,
+            17108
+          ],
+          "observation": {
+            "from": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded",
+            "kind": "field_access",
+            "member": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded::<impl@873b37fbb7f2>::for_key",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-concurr/src/shard.rs",
+              "line": 48
+            },
+            "source_precision": "exact",
+            "spelling": "self.shards",
+            "target_member": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded::<field>::shards",
+            "to": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded"
+          }
+        }
+      },
+      "declaration_anchor": {
+        "file": "crates/glassdb-concurr/src/shard.rs",
+        "line": 31,
+        "text": "pub struct Sharded<T> {\n    shards: Vec<T>,"
+      }
+    },
+    {
+      "id": "public_glob",
+      "baseline_case": {
+        "file": "crates/glassdb-storage/src/structural_intent.rs",
+        "line": 53,
+        "snippet": "fn to_proto(&self) -> pb::StructuralIntent",
+        "token": "StructuralIntent",
+        "probe_action": "definition"
+      },
+      "expectation": {
+        "kind": "signature",
+        "spelling": "pb::StructuralIntent",
+        "member": "to_proto",
+        "target_name": "StructuralIntent",
+        "target_file": "crates/glassdb-proto/src/generated.rs",
+        "target_line": 304,
+        "target_kind": "struct"
+      },
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            49362
+          ],
+          "observation": {
+            "from": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+            "kind": "signature",
+            "member": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::to_proto",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-storage/src/structural_intent.rs",
+              "line": 53
+            },
+            "source_precision": "exact",
+            "spelling": "pb::StructuralIntent",
+            "target_member": null,
+            "to": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            43289
+          ],
+          "observation": {
+            "from": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+            "kind": "signature",
+            "member": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::to_proto",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-storage/src/structural_intent.rs",
+              "line": 53
+            },
+            "source_precision": "exact",
+            "spelling": "pb::StructuralIntent",
+            "target_member": null,
+            "to": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent"
+          }
+        }
+      },
+      "declaration_anchor": {
+        "file": "crates/glassdb-proto/src/generated.rs",
+        "line": 307,
+        "text": "#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]\npub struct StructuralIntent {"
+      }
+    },
+    {
+      "id": "cfg_glob",
+      "baseline_case": {
+        "file": "crates/glassdb-concurr/src/shard.rs",
+        "line": 19,
+        "snippet": "rt::available_parallelism()",
+        "token": "available_parallelism",
+        "probe_action": "definition"
+      },
+      "expectation": {},
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            23977
+          ],
+          "observation": {
+            "from": "glassdb-concurr::lib::glassdb_concurr::shard::count",
+            "kind": "call",
+            "member": null,
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-concurr/src/shard.rs",
+              "line": 19
+            },
+            "source_precision": "exact",
+            "spelling": "rt::available_parallelism",
+            "target_member": null,
+            "to": "glassdb-concurr::lib::glassdb_concurr::rt::native::available_parallelism"
+          },
+          "expectation": {
+            "kind": "call",
+            "spelling": "rt::available_parallelism",
+            "target_name": "available_parallelism",
+            "target_owner": "native",
+            "target_file": "crates/glassdb-concurr/src/rt/native.rs",
+            "target_line": 141,
+            "target_kind": "function"
+          },
+          "declaration_anchor": {
+            "file": "crates/glassdb-concurr/src/rt/native.rs",
+            "line": 142,
+            "text": "pub fn available_parallelism() -> usize {"
+          },
+          "inactive_counterpart_absent": true
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            17132
+          ],
+          "observation": {
+            "from": "glassdb-concurr::lib::glassdb_concurr::shard::count",
+            "kind": "call",
+            "member": null,
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-concurr/src/shard.rs",
+              "line": 19
+            },
+            "source_precision": "exact",
+            "spelling": "rt::available_parallelism",
+            "target_member": null,
+            "to": "glassdb-concurr::lib::glassdb_concurr::rt::sim::available_parallelism"
+          },
+          "expectation": {
+            "kind": "call",
+            "spelling": "rt::available_parallelism",
+            "target_name": "available_parallelism",
+            "target_owner": "sim",
+            "target_file": "crates/glassdb-concurr/src/rt/sim.rs",
+            "target_line": 62,
+            "target_kind": "function"
+          },
+          "declaration_anchor": {
+            "file": "crates/glassdb-concurr/src/rt/sim.rs",
+            "line": 64,
+            "text": "pub fn available_parallelism() -> usize {"
+          },
+          "inactive_counterpart_absent": true
+        }
+      }
+    }
+  ],
+  "excluded_cases": [
+    {
+      "id": "private_glob",
+      "baseline_case": {
+        "file": "crates/glassdb-storage/src/structural_intent.rs",
+        "line": 138,
+        "snippet": "fn intent_round_trips() {\n        let intent = StructuralIntent {",
+        "token": "StructuralIntent",
+        "probe_action": "definition"
+      },
+      "reason": "The original probe is inside the trailing cfg(test) module. Both selected profiles exclude test source.",
+      "scope_anchor": {
+        "file": "crates/glassdb-storage/src/structural_intent.rs",
+        "line": 128,
+        "text": "#[cfg(test)]\nmod tests {"
+      },
+      "profiles": {
+        "native": {
+          "status": "excluded_as_configured",
+          "test_module_observations": 0,
+          "test_module_elements": 0
+        },
+        "sim": {
+          "status": "excluded_as_configured",
+          "test_module_observations": 0,
+          "test_module_elements": 0
+        }
+      }
+    }
+  ],
+  "supporting_body_cases": [
+    {
+      "id": "dynamic_trait_forwarding_body",
+      "expectation": {
+        "source": {
+          "file": "crates/glassdb-backend/src/lib.rs",
+          "line": 242
+        },
+        "kind": "method_call",
+        "spelling": "(* *__self).read(path)",
+        "member": "read",
+        "source_owner": "Arc",
+        "target_name": "read",
+        "target_owner": "Backend",
+        "target_file": "crates/glassdb-backend/src/lib.rs",
+        "target_line": 183,
+        "target_kind": "method"
+      },
+      "source_anchors": [
+        {
+          "file": "crates/glassdb-backend/src/lib.rs",
+          "line": 240,
+          "text": "impl<B: Backend + ?Sized + 'static> Backend for std::sync::Arc<B> {\n    async fn read(&self, path: &str) -> Result<ReadReply, BackendError> {\n        (**self).read(path).await"
+        },
+        {
+          "file": "crates/glassdb-backend/src/lib.rs",
+          "line": 184,
+          "text": "    async fn read(&self, path: &str) -> Result<ReadReply, BackendError>;"
+        }
+      ],
+      "interpretation": "This source body completes the prior dynamic_trait_call chain: Arc<B>::read forwards to the Backend::read trait method. The target element starts at its leading documentation line 183; the written declaration is line 184.",
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            52
+          ],
+          "observation": {
+            "from": "external:alloc:5a79f8bac1aa::sync::Arc",
+            "kind": "method_call",
+            "member": "external:alloc:5a79f8bac1aa::sync::Arc::<impl@f97074202da8>::read",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-backend/src/lib.rs",
+              "line": 242
+            },
+            "source_precision": "exact",
+            "spelling": "(* *__self).read(path)",
+            "target_member": "glassdb-backend::lib::glassdb_backend::Backend::read",
+            "to": "glassdb-backend::lib::glassdb_backend::Backend"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            52
+          ],
+          "observation": {
+            "from": "external:alloc:5a79f8bac1aa::sync::Arc",
+            "kind": "method_call",
+            "member": "external:alloc:5a79f8bac1aa::sync::Arc::<impl@f97074202da8>::read",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-backend/src/lib.rs",
+              "line": 242
+            },
+            "source_precision": "exact",
+            "spelling": "(* *__self).read(path)",
+            "target_member": "glassdb-backend::lib::glassdb_backend::Backend::read",
+            "to": "glassdb-backend::lib::glassdb_backend::Backend"
+          }
+        }
+      }
+    },
+    {
+      "id": "builtin_derive_field_call",
+      "expectation": {
+        "source": {
+          "file": "crates/glassdb-storage/src/collection_store.rs",
+          "line": 287
+        },
+        "kind": "method_call",
+        "spelling": "records.clone()",
+        "member": "clone",
+        "source_owner": "CollectionStore",
+        "target_name": "clone",
+        "target_owner": "TypedCachedStore",
+        "target_file": "crates/glassdb-storage/src/cached_store.rs",
+        "target_line": 606,
+        "precision": "macro_callsite",
+        "target_kind": "method"
+      },
+      "source_anchors": [
+        {
+          "file": "crates/glassdb-storage/src/collection_store.rs",
+          "line": 285,
+          "text": "#[derive(Clone)]\npub struct CollectionStore {\n    records: crate::cached_store::TypedCachedStore<CollectionRecord>,"
+        },
+        {
+          "file": "crates/glassdb-storage/src/cached_store.rs",
+          "line": 605,
+          "text": "impl<C: Codec> Clone for TypedCachedStore<C> {\n    fn clone(&self) -> Self {"
+        }
+      ],
+      "interpretation": "A call inside the built-in-derived CollectionStore::clone body resolves to the handwritten field method TypedCachedStore::clone. The generated member maps to the CollectionStore declaration and the call maps to its records field. This is actual collected body evidence, not a derived signature or a caller of CollectionStore::clone.",
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            38477
+          ],
+          "observation": {
+            "from": "glassdb-storage::lib::glassdb_storage::collection_store::CollectionStore",
+            "kind": "method_call",
+            "member": "glassdb-storage::lib::glassdb_storage::collection_store::CollectionStore::<impl@04b626ed7f49>::clone",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-storage/src/collection_store.rs",
+              "line": 287
+            },
+            "source_precision": "macro_callsite",
+            "spelling": "records.clone()",
+            "target_member": "glassdb-storage::lib::glassdb_storage::cached_store::TypedCachedStore::<impl@fa4f0984cf93>::clone",
+            "to": "glassdb-storage::lib::glassdb_storage::cached_store::TypedCachedStore"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            31594
+          ],
+          "observation": {
+            "from": "glassdb-storage::lib::glassdb_storage::collection_store::CollectionStore",
+            "kind": "method_call",
+            "member": "glassdb-storage::lib::glassdb_storage::collection_store::CollectionStore::<impl@04b626ed7f49>::clone",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-storage/src/collection_store.rs",
+              "line": 287
+            },
+            "source_precision": "macro_callsite",
+            "spelling": "records.clone()",
+            "target_member": "glassdb-storage::lib::glassdb_storage::cached_store::TypedCachedStore::<impl@fa4f0984cf93>::clone",
+            "to": "glassdb-storage::lib::glassdb_storage::cached_store::TypedCachedStore"
+          }
+        }
+      }
+    },
+    {
+      "id": "prost_generated_encode_raw",
+      "expectation": {
+        "source": {
+          "file": "crates/glassdb-proto/src/generated.rs",
+          "line": 307
+        },
+        "kind": "call",
+        "spelling": "::prost::encoding::bytes::encode",
+        "member": "encode_raw",
+        "source_owner": "StructuralIntent",
+        "target_name": "encode",
+        "target_owner": "bytes",
+        "target_file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/encoding.rs",
+        "target_line": 691,
+        "precision": "macro_callsite",
+        "target_kind": "function"
+      },
+      "source_anchors": [
+        {
+          "file": "crates/glassdb-proto/src/generated.rs",
+          "line": 307,
+          "text": "#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]\npub struct StructuralIntent {"
+        },
+        {
+          "file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/encoding.rs",
+          "line": 691,
+          "text": "    pub fn encode(tag: u32, value: &impl BytesAdapter, buf: &mut impl BufMut) {"
+        }
+      ],
+      "interpretation": "Calls originate inside the procedural-macro-generated StructuralIntent::encode_raw method and resolve to prost::encoding::bytes::encode. Two retained observations share their report line and spelling. StructuralIntent has two bytes fields (split_key and participant_id), but this audit does not assign a precise expansion span to either call.",
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            31048,
+            31049
+          ],
+          "observation": {
+            "from": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent",
+            "kind": "call",
+            "member": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<impl@532b7c3de956>::encode_raw",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-proto/src/generated.rs",
+              "line": 307
+            },
+            "source_precision": "macro_callsite",
+            "spelling": "::prost::encoding::bytes::encode",
+            "target_member": null,
+            "to": "external:prost:91161782b0f2::encoding::bytes::encode"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            24165,
+            24166
+          ],
+          "observation": {
+            "from": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent",
+            "kind": "call",
+            "member": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<impl@532b7c3de956>::encode_raw",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-proto/src/generated.rs",
+              "line": 307
+            },
+            "source_precision": "macro_callsite",
+            "spelling": "::prost::encoding::bytes::encode",
+            "target_member": null,
+            "to": "external:prost:91161782b0f2::encoding::bytes::encode"
+          }
+        }
+      }
+    },
+    {
+      "id": "prost_generated_merge_field",
+      "expectation": {
+        "source": {
+          "file": "crates/glassdb-proto/src/generated.rs",
+          "line": 307
+        },
+        "kind": "call",
+        "spelling": "::prost::encoding::bytes::merge",
+        "member": "merge_field",
+        "source_owner": "StructuralIntent",
+        "target_name": "merge",
+        "target_owner": "bytes",
+        "target_file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/encoding.rs",
+        "target_line": 697,
+        "precision": "macro_callsite",
+        "target_kind": "function"
+      },
+      "source_anchors": [
+        {
+          "file": "crates/glassdb-proto/src/generated.rs",
+          "line": 307,
+          "text": "#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]\npub struct StructuralIntent {"
+        },
+        {
+          "file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/encoding.rs",
+          "line": 697,
+          "text": "    pub fn merge("
+        }
+      ],
+      "interpretation": "Calls originate inside the procedural-macro-generated StructuralIntent::merge_field method and resolve to prost::encoding::bytes::merge. Two retained observations share their report line and spelling. StructuralIntent has two bytes fields (split_key and participant_id), but this audit does not assign a precise expansion span to either call.",
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            31052,
+            31053
+          ],
+          "observation": {
+            "from": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent",
+            "kind": "call",
+            "member": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<impl@532b7c3de956>::merge_field",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-proto/src/generated.rs",
+              "line": 307
+            },
+            "source_precision": "macro_callsite",
+            "spelling": "::prost::encoding::bytes::merge",
+            "target_member": null,
+            "to": "external:prost:91161782b0f2::encoding::bytes::merge"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            24169,
+            24170
+          ],
+          "observation": {
+            "from": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent",
+            "kind": "call",
+            "member": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<impl@532b7c3de956>::merge_field",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-proto/src/generated.rs",
+              "line": 307
+            },
+            "source_precision": "macro_callsite",
+            "spelling": "::prost::encoding::bytes::merge",
+            "target_member": null,
+            "to": "external:prost:91161782b0f2::encoding::bytes::merge"
+          }
+        }
+      }
+    },
+    {
+      "id": "prost_generated_encoded_len",
+      "expectation": {
+        "source": {
+          "file": "crates/glassdb-proto/src/generated.rs",
+          "line": 307
+        },
+        "kind": "call",
+        "spelling": "::prost::encoding::bytes::encoded_len",
+        "member": "encoded_len",
+        "source_owner": "StructuralIntent",
+        "target_name": "encoded_len",
+        "target_owner": "bytes",
+        "target_file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/encoding.rs",
+        "target_line": 744,
+        "precision": "macro_callsite",
+        "target_kind": "function"
+      },
+      "source_anchors": [
+        {
+          "file": "crates/glassdb-proto/src/generated.rs",
+          "line": 307,
+          "text": "#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]\npub struct StructuralIntent {"
+        },
+        {
+          "file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/encoding.rs",
+          "line": 744,
+          "text": "    length_delimited!(impl BytesAdapter);"
+        },
+        {
+          "file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/encoding.rs",
+          "line": 542,
+          "text": "        pub fn encoded_len(tag: u32, value: &$ty) -> usize {"
+        }
+      ],
+      "interpretation": "Calls originate inside the procedural-macro-generated StructuralIntent::encoded_len method and resolve to prost::encoding::bytes::encoded_len. Two retained observations share their report line and spelling. StructuralIntent has two bytes fields (split_key and participant_id), but this audit does not assign a precise expansion span to either call. The target helper is itself generated by the length_delimited macro: its endpoint source maps to the invocation at encoding.rs:744; the helper template is at line 542.",
+      "profiles": {
+        "native": {
+          "status": "pass",
+          "observation_indices": [
+            31050,
+            31051
+          ],
+          "observation": {
+            "from": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent",
+            "kind": "call",
+            "member": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<impl@532b7c3de956>::encoded_len",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-proto/src/generated.rs",
+              "line": 307
+            },
+            "source_precision": "macro_callsite",
+            "spelling": "::prost::encoding::bytes::encoded_len",
+            "target_member": null,
+            "to": "external:prost:91161782b0f2::encoding::bytes::encoded_len"
+          }
+        },
+        "sim": {
+          "status": "pass",
+          "observation_indices": [
+            24167,
+            24168
+          ],
+          "observation": {
+            "from": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent",
+            "kind": "call",
+            "member": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<impl@532b7c3de956>::encoded_len",
+            "resolution": "semantic",
+            "source": {
+              "file": "crates/glassdb-proto/src/generated.rs",
+              "line": 307
+            },
+            "source_precision": "macro_callsite",
+            "spelling": "::prost::encoding::bytes::encoded_len",
+            "target_member": null,
+            "to": "external:prost:91161782b0f2::encoding::bytes::encoded_len"
+          }
+        }
+      }
+    }
+  ],
+  "supporting_source_anchors": [
+    {
+      "file": "crates/glassdb-proto/src/lib.rs",
+      "line": 8,
+      "text": "pub use generated::*;"
+    },
+    {
+      "file": "crates/glassdb-concurr/src/rt.rs",
+      "line": 18,
+      "text": "#[cfg(not(sim))]\npub use native::*;\n#[cfg(sim)]\npub use sim::*;"
+    },
+    {
+      "file": "crates/glassdb-proto/src/generated.rs",
+      "line": 317,
+      "text": "    #[prost(bytes = \"vec\", tag = \"5\")]\n    pub split_key: ::prost::alloc::vec::Vec<u8>,"
+    },
+    {
+      "file": "crates/glassdb-proto/src/generated.rs",
+      "line": 322,
+      "text": "    #[prost(bytes = \"vec\", tag = \"7\")]\n    pub participant_id: ::prost::alloc::vec::Vec<u8>,"
+    }
+  ],
+  "endpoint_elements": {
+    "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent": {
+      "id": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+      "kind": "struct",
+      "name": "StructuralIntent",
+      "parent": "glassdb-storage::lib::glassdb_storage::structural_intent",
+      "source": {
+        "file": "crates/glassdb-storage/src/structural_intent.rs",
+        "line": 19
+      }
+    },
+    "glassdb-data::lib::glassdb_data::paths::CollectionAddress": {
+      "id": "glassdb-data::lib::glassdb_data::paths::CollectionAddress",
+      "kind": "struct",
+      "name": "CollectionAddress",
+      "parent": "glassdb-data::lib::glassdb_data::paths",
+      "source": {
+        "file": "crates/glassdb-data/src/paths.rs",
+        "line": 241
+      }
+    },
+    "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::to_proto": {
+      "id": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::to_proto",
+      "kind": "method",
+      "name": "to_proto",
+      "parent": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+      "source": {
+        "file": "crates/glassdb-storage/src/structural_intent.rs",
+        "line": 53
+      }
+    },
+    "glassdb-data::lib::glassdb_data::paths::CollectionAddress::<impl@84b8a348b8ff>::physical_prefix": {
+      "id": "glassdb-data::lib::glassdb_data::paths::CollectionAddress::<impl@84b8a348b8ff>::physical_prefix",
+      "kind": "method",
+      "name": "physical_prefix",
+      "parent": "glassdb-data::lib::glassdb_data::paths::CollectionAddress",
+      "source": {
+        "file": "crates/glassdb-data/src/paths.rs",
+        "line": 282
+      }
+    },
+    "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent": {
+      "id": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent",
+      "kind": "struct",
+      "name": "StructuralIntent",
+      "parent": "glassdb-proto::lib::glassdb_proto::generated",
+      "source": {
+        "file": "crates/glassdb-proto/src/generated.rs",
+        "line": 304
+      }
+    },
+    "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::from_proto": {
+      "id": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::from_proto",
+      "kind": "method",
+      "name": "from_proto",
+      "parent": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+      "source": {
+        "file": "crates/glassdb-storage/src/structural_intent.rs",
+        "line": 76
+      }
+    },
+    "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<field>::participant_id": {
+      "id": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<field>::participant_id",
+      "kind": "field",
+      "name": "participant_id",
+      "parent": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent",
+      "source": {
+        "file": "crates/glassdb-proto/src/generated.rs",
+        "line": 321
+      }
+    },
+    "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::encode": {
+      "id": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::encode",
+      "kind": "method",
+      "name": "encode",
+      "parent": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+      "source": {
+        "file": "crates/glassdb-storage/src/structural_intent.rs",
+        "line": 41
+      }
+    },
+    "external:prost:91161782b0f2::message::Message": {
+      "id": "external:prost:91161782b0f2::message::Message",
+      "kind": "trait",
+      "name": "Message",
+      "parent": "external:prost:91161782b0f2::message",
+      "source": {
+        "file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/message.rs",
+        "line": 14
+      }
+    },
+    "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::decode": {
+      "id": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent::<impl@db8af4e0f207>::decode",
+      "kind": "method",
+      "name": "decode",
+      "parent": "glassdb-storage::lib::glassdb_storage::structural_intent::StructuralIntent",
+      "source": {
+        "file": "crates/glassdb-storage/src/structural_intent.rs",
+        "line": 46
+      }
+    },
+    "external:prost:91161782b0f2::message::Message::decode": {
+      "id": "external:prost:91161782b0f2::message::Message::decode",
+      "kind": "method",
+      "name": "decode",
+      "parent": "external:prost:91161782b0f2::message::Message",
+      "source": {
+        "file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/message.rs",
+        "line": 102
+      }
+    },
+    "glassdb-backend::lib::glassdb_backend::middleware::logger::BackendLogger": {
+      "id": "glassdb-backend::lib::glassdb_backend::middleware::logger::BackendLogger",
+      "kind": "struct",
+      "name": "BackendLogger",
+      "parent": "glassdb-backend::lib::glassdb_backend::middleware::logger",
+      "source": {
+        "file": "crates/glassdb-backend/src/middleware/logger.rs",
+        "line": 10
+      }
+    },
+    "external:alloc:5a79f8bac1aa::sync::Arc": {
+      "id": "external:alloc:5a79f8bac1aa::sync::Arc",
+      "kind": "struct",
+      "name": "Arc",
+      "parent": "external:alloc:5a79f8bac1aa::sync",
+      "source": {
+        "file": "/home/mbrt/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/sync.rs",
+        "line": 78
+      }
+    },
+    "glassdb-backend::lib::glassdb_backend::middleware::logger::BackendLogger::<impl@5eb0312e537c>::read": {
+      "id": "glassdb-backend::lib::glassdb_backend::middleware::logger::BackendLogger::<impl@5eb0312e537c>::read",
+      "kind": "method",
+      "name": "read",
+      "parent": "glassdb-backend::lib::glassdb_backend::middleware::logger::BackendLogger",
+      "source": {
+        "file": "crates/glassdb-backend/src/middleware/logger.rs",
+        "line": 44
+      }
+    },
+    "external:alloc:5a79f8bac1aa::sync::Arc::<impl@f97074202da8>::read": {
+      "id": "external:alloc:5a79f8bac1aa::sync::Arc::<impl@f97074202da8>::read",
+      "kind": "method",
+      "name": "read",
+      "parent": "external:alloc:5a79f8bac1aa::sync::Arc",
+      "source": {
+        "file": "crates/glassdb-backend/src/lib.rs",
+        "line": 241
+      }
+    },
+    "glassdb-backend::lib::glassdb_backend::Backend": {
+      "id": "glassdb-backend::lib::glassdb_backend::Backend",
+      "kind": "trait",
+      "name": "Backend",
+      "parent": "glassdb-backend::lib::glassdb_backend",
+      "source": {
+        "file": "crates/glassdb-backend/src/lib.rs",
+        "line": 170
+      }
+    },
+    "glassdb-backend::lib::glassdb_backend": {
+      "id": "glassdb-backend::lib::glassdb_backend",
+      "kind": "crate",
+      "name": "glassdb_backend",
+      "parent": "package:glassdb-backend",
+      "source": null
+    },
+    "glassdb-data::lib::glassdb_data::paths::DbRoot": {
+      "id": "glassdb-data::lib::glassdb_data::paths::DbRoot",
+      "kind": "struct",
+      "name": "DbRoot",
+      "parent": "glassdb-data::lib::glassdb_data::paths",
+      "source": {
+        "file": "crates/glassdb-data/src/paths.rs",
+        "line": 16
+      }
+    },
+    "glassdb-data::lib::glassdb_data::paths::DbRoot::<impl@071383c83b9b>::as_ref": {
+      "id": "glassdb-data::lib::glassdb_data::paths::DbRoot::<impl@071383c83b9b>::as_ref",
+      "kind": "method",
+      "name": "as_ref",
+      "parent": "glassdb-data::lib::glassdb_data::paths::DbRoot",
+      "source": {
+        "file": "crates/glassdb-data/src/paths.rs",
+        "line": 57
+      }
+    },
+    "glassdb-data::lib::glassdb_data::paths::DbRoot::<impl@fe4b0de19cf5>::as_str": {
+      "id": "glassdb-data::lib::glassdb_data::paths::DbRoot::<impl@fe4b0de19cf5>::as_str",
+      "kind": "method",
+      "name": "as_str",
+      "parent": "glassdb-data::lib::glassdb_data::paths::DbRoot",
+      "source": {
+        "file": "crates/glassdb-data/src/paths.rs",
+        "line": 24
+      }
+    },
+    "glassdb-concurr::lib::glassdb_concurr::shard::Sharded": {
+      "id": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded",
+      "kind": "struct",
+      "name": "Sharded",
+      "parent": "glassdb-concurr::lib::glassdb_concurr::shard",
+      "source": {
+        "file": "crates/glassdb-concurr/src/shard.rs",
+        "line": 28
+      }
+    },
+    "glassdb-concurr::lib::glassdb_concurr::shard::Sharded::<impl@873b37fbb7f2>::for_key": {
+      "id": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded::<impl@873b37fbb7f2>::for_key",
+      "kind": "method",
+      "name": "for_key",
+      "parent": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded",
+      "source": {
+        "file": "crates/glassdb-concurr/src/shard.rs",
+        "line": 46
+      }
+    },
+    "glassdb-concurr::lib::glassdb_concurr::shard::Sharded::<field>::shards": {
+      "id": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded::<field>::shards",
+      "kind": "field",
+      "name": "shards",
+      "parent": "glassdb-concurr::lib::glassdb_concurr::shard::Sharded",
+      "source": {
+        "file": "crates/glassdb-concurr/src/shard.rs",
+        "line": 32
+      }
+    },
+    "glassdb-proto::lib::glassdb_proto::generated": {
+      "id": "glassdb-proto::lib::glassdb_proto::generated",
+      "kind": "module",
+      "name": "generated",
+      "parent": "glassdb-proto::lib::glassdb_proto",
+      "source": {
+        "file": "crates/glassdb-proto/src/generated.rs",
+        "line": 1
+      }
+    },
+    "glassdb-concurr::lib::glassdb_concurr::shard::count": {
+      "id": "glassdb-concurr::lib::glassdb_concurr::shard::count",
+      "kind": "function",
+      "name": "count",
+      "parent": "glassdb-concurr::lib::glassdb_concurr::shard",
+      "source": {
+        "file": "crates/glassdb-concurr/src/shard.rs",
+        "line": 16
+      }
+    },
+    "glassdb-concurr::lib::glassdb_concurr::rt::native::available_parallelism": {
+      "id": "glassdb-concurr::lib::glassdb_concurr::rt::native::available_parallelism",
+      "kind": "function",
+      "name": "available_parallelism",
+      "parent": "glassdb-concurr::lib::glassdb_concurr::rt::native",
+      "source": {
+        "file": "crates/glassdb-concurr/src/rt/native.rs",
+        "line": 141
+      }
+    },
+    "glassdb-concurr::lib::glassdb_concurr::rt::native": {
+      "id": "glassdb-concurr::lib::glassdb_concurr::rt::native",
+      "kind": "module",
+      "name": "native",
+      "parent": "glassdb-concurr::lib::glassdb_concurr::rt",
+      "source": {
+        "file": "crates/glassdb-concurr/src/rt/native.rs",
+        "line": 1
+      }
+    },
+    "glassdb-concurr::lib::glassdb_concurr::rt::sim::available_parallelism": {
+      "id": "glassdb-concurr::lib::glassdb_concurr::rt::sim::available_parallelism",
+      "kind": "function",
+      "name": "available_parallelism",
+      "parent": "glassdb-concurr::lib::glassdb_concurr::rt::sim",
+      "source": {
+        "file": "crates/glassdb-concurr/src/rt/sim.rs",
+        "line": 62
+      }
+    },
+    "glassdb-concurr::lib::glassdb_concurr::rt::sim": {
+      "id": "glassdb-concurr::lib::glassdb_concurr::rt::sim",
+      "kind": "module",
+      "name": "sim",
+      "parent": "glassdb-concurr::lib::glassdb_concurr::rt",
+      "source": {
+        "file": "crates/glassdb-concurr/src/rt/sim.rs",
+        "line": 1
+      }
+    },
+    "glassdb-backend::lib::glassdb_backend::Backend::read": {
+      "id": "glassdb-backend::lib::glassdb_backend::Backend::read",
+      "kind": "method",
+      "name": "read",
+      "parent": "glassdb-backend::lib::glassdb_backend::Backend",
+      "source": {
+        "file": "crates/glassdb-backend/src/lib.rs",
+        "line": 183
+      }
+    },
+    "glassdb-storage::lib::glassdb_storage::collection_store::CollectionStore": {
+      "id": "glassdb-storage::lib::glassdb_storage::collection_store::CollectionStore",
+      "kind": "struct",
+      "name": "CollectionStore",
+      "parent": "glassdb-storage::lib::glassdb_storage::collection_store",
+      "source": {
+        "file": "crates/glassdb-storage/src/collection_store.rs",
+        "line": 284
+      }
+    },
+    "glassdb-storage::lib::glassdb_storage::cached_store::TypedCachedStore": {
+      "id": "glassdb-storage::lib::glassdb_storage::cached_store::TypedCachedStore",
+      "kind": "struct",
+      "name": "TypedCachedStore",
+      "parent": "glassdb-storage::lib::glassdb_storage::cached_store",
+      "source": {
+        "file": "crates/glassdb-storage/src/cached_store.rs",
+        "line": 593
+      }
+    },
+    "glassdb-storage::lib::glassdb_storage::collection_store::CollectionStore::<impl@04b626ed7f49>::clone": {
+      "id": "glassdb-storage::lib::glassdb_storage::collection_store::CollectionStore::<impl@04b626ed7f49>::clone",
+      "kind": "method",
+      "name": "clone",
+      "parent": "glassdb-storage::lib::glassdb_storage::collection_store::CollectionStore",
+      "source": {
+        "file": "crates/glassdb-storage/src/collection_store.rs",
+        "line": 286
+      }
+    },
+    "glassdb-storage::lib::glassdb_storage::cached_store::TypedCachedStore::<impl@fa4f0984cf93>::clone": {
+      "id": "glassdb-storage::lib::glassdb_storage::cached_store::TypedCachedStore::<impl@fa4f0984cf93>::clone",
+      "kind": "method",
+      "name": "clone",
+      "parent": "glassdb-storage::lib::glassdb_storage::cached_store::TypedCachedStore",
+      "source": {
+        "file": "crates/glassdb-storage/src/cached_store.rs",
+        "line": 606
+      }
+    },
+    "external:prost:91161782b0f2::encoding::bytes::encode": {
+      "id": "external:prost:91161782b0f2::encoding::bytes::encode",
+      "kind": "function",
+      "name": "encode",
+      "parent": "external:prost:91161782b0f2::encoding::bytes",
+      "source": {
+        "file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/encoding.rs",
+        "line": 691
+      }
+    },
+    "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<impl@532b7c3de956>::encode_raw": {
+      "id": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<impl@532b7c3de956>::encode_raw",
+      "kind": "method",
+      "name": "encode_raw",
+      "parent": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent",
+      "source": {
+        "file": "crates/glassdb-proto/src/generated.rs",
+        "line": 310
+      }
+    },
+    "external:prost:91161782b0f2::encoding::bytes": {
+      "id": "external:prost:91161782b0f2::encoding::bytes",
+      "kind": "module",
+      "name": "bytes",
+      "parent": "external:prost:91161782b0f2::encoding",
+      "source": {
+        "file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/encoding.rs",
+        "line": 686
+      }
+    },
+    "external:prost:91161782b0f2::encoding::bytes::merge": {
+      "id": "external:prost:91161782b0f2::encoding::bytes::merge",
+      "kind": "function",
+      "name": "merge",
+      "parent": "external:prost:91161782b0f2::encoding::bytes",
+      "source": {
+        "file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/encoding.rs",
+        "line": 697
+      }
+    },
+    "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<impl@532b7c3de956>::merge_field": {
+      "id": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<impl@532b7c3de956>::merge_field",
+      "kind": "method",
+      "name": "merge_field",
+      "parent": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent",
+      "source": {
+        "file": "crates/glassdb-proto/src/generated.rs",
+        "line": 308
+      }
+    },
+    "external:prost:91161782b0f2::encoding::bytes::encoded_len": {
+      "id": "external:prost:91161782b0f2::encoding::bytes::encoded_len",
+      "kind": "function",
+      "name": "encoded_len",
+      "parent": "external:prost:91161782b0f2::encoding::bytes",
+      "source": {
+        "file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/encoding.rs",
+        "line": 744
+      }
+    },
+    "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<impl@532b7c3de956>::encoded_len": {
+      "id": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent::<impl@532b7c3de956>::encoded_len",
+      "kind": "method",
+      "name": "encoded_len",
+      "parent": "glassdb-proto::lib::glassdb_proto::generated::StructuralIntent",
+      "source": {
+        "file": "crates/glassdb-proto/src/generated.rs",
+        "line": 310
+      }
+    }
+  },
+  "source_files": [
+    {
+      "file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/encoding.rs",
+      "sha256": "2262da48addaf0544bb7c1f38ae617160fc4fba1781bd9c99fdc96b0dd6288d4",
+      "origin": "installed dependency source"
+    },
+    {
+      "file": "/home/mbrt/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/prost-0.14.3/src/message.rs",
+      "sha256": "466407987e2dfb94640845ac9ec722b249ee9d86e54c1918de225e5da527e27b",
+      "origin": "installed dependency source"
+    },
+    {
+      "file": "/home/mbrt/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc/src/sync.rs",
+      "sha256": "5df6230fefb967e2059a97de56d50bf2452f4805b22009f603faaa89c027a0d1",
+      "origin": "installed dependency source"
+    },
+    {
+      "file": "crates/glassdb-backend/src/lib.rs",
+      "sha256": "0a0cc1518afad99d001ece6eb9a8ec5faacf1080304b89f1262f25fcc6f216bb",
+      "matches_glassdb_revision": true
+    },
+    {
+      "file": "crates/glassdb-backend/src/middleware/logger.rs",
+      "sha256": "13cd4f4be592b85b08fd3860cc94dd44f14f3b4f2ee34c97b3f58a1ae93c731f",
+      "matches_glassdb_revision": true
+    },
+    {
+      "file": "crates/glassdb-concurr/src/rt.rs",
+      "sha256": "825a9f27a3c38c9bd7611510af3caa505127c51b87efd9934575a8496fc33f41",
+      "matches_glassdb_revision": true
+    },
+    {
+      "file": "crates/glassdb-concurr/src/rt/native.rs",
+      "sha256": "37187c28a6aebfc6061e993e8af65b140f7158d2d40ec0b496217ac0d598ac8d",
+      "matches_glassdb_revision": true
+    },
+    {
+      "file": "crates/glassdb-concurr/src/rt/sim.rs",
+      "sha256": "3b36964d9a20a32b7d70c3e60a8280521da7a97ec971773e1ff875b073100ef1",
+      "matches_glassdb_revision": true
+    },
+    {
+      "file": "crates/glassdb-concurr/src/shard.rs",
+      "sha256": "5ef752357271deb9b2b7e9637e08713f83ae373aae7ab3f2fd81471694776f78",
+      "matches_glassdb_revision": true
+    },
+    {
+      "file": "crates/glassdb-data/src/paths.rs",
+      "sha256": "75b1ed1396841b050b3b1be2a16a259428c1d079b74b5768f3616b80b9e9ed71",
+      "matches_glassdb_revision": true
+    },
+    {
+      "file": "crates/glassdb-proto/src/generated.rs",
+      "sha256": "301a16048fc905fbb923399be8f6c4c8a78f5b9b7c66dfc94c27981cea6184cb",
+      "matches_glassdb_revision": true
+    },
+    {
+      "file": "crates/glassdb-proto/src/lib.rs",
+      "sha256": "5eae819fbcc88ff8df354fc832aff62e6fb72213c9a79053023ee61bb436773f",
+      "matches_glassdb_revision": true
+    },
+    {
+      "file": "crates/glassdb-storage/src/cached_store.rs",
+      "sha256": "c7814ab6f31059b8c5acb137de337502cdf852354dfd375feefae48ebac8474d",
+      "matches_glassdb_revision": true
+    },
+    {
+      "file": "crates/glassdb-storage/src/collection_store.rs",
+      "sha256": "1a0d253e0f0e743e2d3e1e5bc33abf166b64b22023a6d143289dc5c84f45bc20",
+      "matches_glassdb_revision": true
+    },
+    {
+      "file": "crates/glassdb-storage/src/structural_intent.rs",
+      "sha256": "ddc425ba85d865b4633147651131520449dc7c42c337efe5ce76ab0eb4dd612f",
+      "matches_glassdb_revision": true
+    }
+  ]
+}
