@@ -13,7 +13,10 @@ GlassDB build/proc-macro execution with incomplete results labelled partial.
 The [decision record](../design.md#glassdb-semantic-coverage-decision-2026-09-18)
 keeps native/simulation contexts distinct and excludes the separate fuzz
 workspace. The prerequisite passed review at `18a9dfd`, integrated as `5ba3cad`, and
-completed cleanup. Start B20 from the current integration baseline; those three choices no longer require human input.
+completed cleanup. B20 is active in `/tmp/overarcher-b20`, branch
+`backlog/b20-glassdb-semantic`, base `21ce454`, owned by the coordinator.
+Semantic extraction, isolated Cargo target loading, and report integration
+are underway; those three choices no longer require human input.
 
 The four older question worktree directories are absent on this machine.
 Their branch tips still match the table below and preserve committed work.
