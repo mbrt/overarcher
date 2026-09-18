@@ -39,6 +39,18 @@ pub const fn before_import_shadow() -> u8 { forward!() }
 macro_rules! forward { () => { two() } }
 pub const fn after_import_shadow() -> u8 { forward!() }
 
+mod generated {
+    use semantic_shadowing_macros::selected;
+
+    // The two expansions share one input span, so source ranges alone cannot
+    // order the earlier call relative to the later legacy macro definition.
+    #[derive(semantic_shadowing_macros::BeforeShadow, semantic_shadowing_macros::AfterShadow)]
+    pub struct Generated;
+
+    const _: [(); 1] = [(); generated_before() as usize];
+    const _: [(); 2] = [(); generated_after() as usize];
+}
+
 // Compiler proof of the lexical bindings, independent of analyzer inference.
 const _: [(); 1] = [(); module_before() as usize];
 const _: [(); 2] = [(); module_after() as usize];

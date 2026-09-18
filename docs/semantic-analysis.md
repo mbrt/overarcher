@@ -155,7 +155,8 @@ as unresolved observations or coverage notes.
 The pinned backend has a lexical `macro_rules!` shadowing limitation. It can
 substitute a later definition for an earlier invocation, including an invocation
 that should still use an imported macro. Detected ambiguous or forward legacy
-macro bindings remain unresolved and their unreliable expansion is omitted,
+macro bindings remain unresolved, as do generated bindings whose lexical order
+cannot be established from their source ranges. Their unreliable expansion is omitted,
 making the report partial. Ordinary unshadowed macros and path-qualified calls
 continue through semantic expansion. This guard does not change the vendored
 derive-body patch or repair the backend's type inference elsewhere in an

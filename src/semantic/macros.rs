@@ -75,7 +75,10 @@ impl Collector<'_> {
         let call_frames = self.lexical_source_frames(call);
         for (file, definition_range) in self.lexical_source_frames(definition) {
             if let Some((_, call_range)) = call_frames.iter().find(|(other, _)| *other == file) {
-                return Some(definition_range.start() >= call_range.end());
+                // Separate expansions can map to the same input span, notably
+                // multiple derives on one item. Overlapping frames establish
+                // neither lexical order; do not infer it from outer frames.
+                return definition_follows_call(definition_range, *call_range);
             }
         }
         None
@@ -95,5 +98,47 @@ impl Collector<'_> {
             frames.push((file, parent.value.text_range()));
         }
         frames
+    }
+}
+
+fn definition_follows_call(definition: TextRange, call: TextRange) -> Option<bool> {
+    if definition.is_empty() || call.is_empty() {
+        None
+    } else if definition.end() <= call.start() {
+        Some(false)
+    } else if call.end() <= definition.start() {
+        Some(true)
+    } else {
+        None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lexical_order_requires_disjoint_nonempty_ranges() {
+        let range = |start: u32, end: u32| TextRange::new(start.into(), end.into());
+        for (definition, call, expected) in [
+            ((0, 5), (10, 15), Some(false)),
+            ((10, 15), (0, 5), Some(true)),
+            ((0, 5), (5, 10), Some(false)),
+            ((5, 10), (0, 5), Some(true)),
+            ((0, 10), (0, 10), None),
+            ((0, 10), (5, 15), None),
+            ((5, 15), (0, 10), None),
+            ((0, 15), (5, 10), None),
+            ((5, 10), (0, 15), None),
+            ((0, 0), (5, 10), None),
+            ((5, 10), (0, 0), None),
+            ((0, 0), (0, 0), None),
+        ] {
+            assert_eq!(
+                definition_follows_call(range(definition.0, definition.1), range(call.0, call.1)),
+                expected,
+                "definition {definition:?}, call {call:?}"
+            );
+        }
     }
 }

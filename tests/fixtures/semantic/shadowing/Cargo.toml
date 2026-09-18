@@ -3,4 +3,8 @@ name = "semantic-shadowing"
 version = "0.0.0"
 edition = "2024"
 
+[dependencies]
+semantic-shadowing-macros = { path = "macros" }
+
 [workspace]
+members = ["macros"]

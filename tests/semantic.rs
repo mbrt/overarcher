@@ -449,7 +449,7 @@ fn semantic_exposes_unsupported_lexical_macro_shadowing() {
         String::from_utf8_lossy(&check.stderr)
     );
 
-    let report = workspace.analyze(&[]);
+    let report = workspace.analyze(&["--allow-build"]);
     assert_eq!(report["snapshot"]["analysis"]["complete"], false);
     for owner in [
         "module_before",
@@ -458,6 +458,7 @@ fn semantic_exposes_unsupported_lexical_macro_shadowing() {
         "nested_before",
         "nested_after",
         "before_import_shadow",
+        "generated_before",
     ] {
         let unresolved: Vec<_> = uses(&report)
             .iter()
@@ -484,6 +485,7 @@ fn semantic_exposes_unsupported_lexical_macro_shadowing() {
     edge(&report, "qualified_control", "call", "one");
     edge(&report, "qualified_control", "call", "two");
     edge(&report, "after_import_shadow", "call", "two");
+    edge(&report, "generated_after", "call", "two");
 }
 
 #[test]
