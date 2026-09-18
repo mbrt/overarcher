@@ -432,6 +432,230 @@ fn semantic_keeps_an_unresolved_call_visible_in_partial_output() {
 }
 
 #[test]
+fn semantic_preserves_expansion_identity_and_collects_implicit_uses() {
+    let _analysis = ANALYSIS.lock().unwrap_or_else(|error| error.into_inner());
+    let workspace = Workspace::copy("review");
+    let report = workspace.analyze(&["--allow-build"]);
+    let file = "app/src/lib.rs";
+
+    // Two derives introduce identically named methods at the same input span.
+    // Their callers and distinct generated bodies must stay connected.
+    let first = target(&report, edge(&report, "first", "call", "ping")).unwrap();
+    let second = target(&report, edge(&report, "second", "call", "ping")).unwrap();
+    assert_ne!(first["id"], second["id"]);
+    for (method, callee, other) in [(first, "one", "two"), (second, "two", "one")] {
+        let body: Vec<_> = uses(&report)
+            .iter()
+            .filter(|usage| usage["member"] == method["id"] && usage["kind"] == "call")
+            .collect();
+        assert!(body.iter().any(|usage| {
+            target(&report, usage).is_some_and(|target| target["name"] == callee)
+        }));
+        assert!(
+            !body.iter().any(|usage| {
+                target(&report, usage).is_some_and(|target| target["name"] == other)
+            })
+        );
+    }
+    let inner_a = target(&report, edge(&report, "nested_a", "call", "inner")).unwrap();
+    let inner_b = target(&report, edge(&report, "nested_b", "call", "inner")).unwrap();
+    assert_ne!(inner_a["id"], inner_b["id"]);
+    for (inner, callee) in [(inner_a, "one"), (inner_b, "two")] {
+        assert!(uses(&report).iter().any(|usage| {
+            usage["from"] == inner["id"]
+                && usage["kind"] == "call"
+                && target(&report, usage).is_some_and(|target| target["name"] == callee)
+        }));
+    }
+
+    for name in ["Marker", "Associated", "u8"] {
+        let paths: Vec<_> = uses(&report)
+            .iter()
+            .filter(|usage| {
+                from_owner(&report, usage, "qualified_types")
+                    && target(&report, usage).is_some_and(|target| target["name"] == name)
+            })
+            .collect();
+        assert!(!paths.is_empty(), "missing qualified type {name}");
+        assert!(
+            paths
+                .iter()
+                .all(|usage| { matches!(usage["kind"].as_str(), Some("type" | "signature")) }),
+            "a qualified type was recorded as a call or value: {paths:#?}"
+        );
+    }
+    assert!(uses(&report).iter().any(|usage| {
+        from_owner(&report, usage, "turbofish_types")
+            && usage["kind"] == "type"
+            && target(&report, usage).is_some_and(|target| target["name"] == "Marker")
+    }));
+    edge(&report, "turbofish_types", "call", "new");
+
+    for (owner, method, receiver) in [
+        ("implicit_for", "into_iter", "Iter"),
+        ("implicit_for", "next", "Cursor"),
+        ("generic_for", "into_iter", "IntoIterator"),
+        ("generic_for", "next", "Iterator"),
+        ("awaiting", "into_future", "ReadyValue"),
+        ("awaiting", "poll", "FutureValue"),
+        ("residual", "branch", "Result"),
+        ("residual", "from_residual", "Result"),
+        ("implicit_deref", "deref", "Wrapper"),
+        ("implicit_deref_mut", "deref_mut", "Wrapper"),
+    ] {
+        let usage = edge(&report, owner, "operator", method);
+        assert!(
+            endpoint_has_name(&report, usage["target_member"].as_str(), receiver),
+            "wrong implicit method endpoint: {usage:#?}"
+        );
+        assert!(source_is(usage, file));
+    }
+    for (owner, receiver, expected) in [
+        ("destructure", "Triple", vec!["0", "1", "2"]),
+        ("destructure_rest", "Payload", vec!["0", "3"]),
+    ] {
+        let mut fields: Vec<_> = uses(&report)
+            .iter()
+            .filter(|usage| {
+                from_owner(&report, usage, owner)
+                    && usage["kind"] == "field_access"
+                    && endpoint_has_name(&report, usage["target_member"].as_str(), receiver)
+            })
+            .map(|usage| {
+                let field = target(&report, usage).unwrap();
+                assert_eq!(field["kind"], "field");
+                field["name"].as_str().unwrap()
+            })
+            .collect();
+        fields.sort_unstable();
+        fields.dedup();
+        assert_eq!(fields, expected, "wrong tuple fields for {owner}");
+    }
+
+    let formatted = |owner: &str| -> Vec<&Value> {
+        uses(&report)
+            .iter()
+            .filter(|usage| {
+                from_owner(&report, usage, owner)
+                    && usage["kind"] == "operator"
+                    && target(&report, usage).is_some_and(|target| target["name"] == "fmt")
+            })
+            .collect()
+    };
+    let formatting = formatted("formatting");
+    assert_eq!(
+        formatting.len(),
+        2,
+        "width and precision must not dispatch fmt"
+    );
+    let mut methods = std::collections::BTreeSet::new();
+    for usage in formatting {
+        let method = target(&report, usage).unwrap();
+        assert!(endpoint_has_name(&report, method["id"].as_str(), "Show"));
+        methods.insert(method["source"]["line"].as_u64().unwrap());
+        assert_source_line(&workspace, usage, file, "{s:width$.precision$} {s:?}");
+    }
+    for snippet in [
+        "fn fmt(&self, display_formatter:",
+        "fn fmt(&self, debug_formatter:",
+    ] {
+        let line = workspace
+            .read(file)
+            .lines()
+            .position(|line| line.contains(snippet))
+            .unwrap()
+            + 1;
+        assert!(
+            methods.contains(&(line as u64)),
+            "missing handwritten {snippet}"
+        );
+    }
+    for name in ["s", "width", "precision"] {
+        let capture = uses(&report)
+            .iter()
+            .find(|usage| {
+                from_owner(&report, usage, "formatting")
+                    && usage["kind"] == "value"
+                    && usage["spelling"] == name
+                    && usage["resolution"] == "local_binding"
+            })
+            .unwrap_or_else(|| panic!("missing captured formatting name {name}"));
+        assert_source_line(&workspace, capture, file, "{s:width$.precision$} {s:?}");
+    }
+    let named = formatted("formatting_named");
+    assert_eq!(named.len(), 1);
+    assert!(endpoint_has_name(
+        &report,
+        named[0]["target_member"].as_str(),
+        "Named"
+    ));
+    assert!(
+        !uses(&report).iter().any(|usage| {
+            from_owner(&report, usage, "formatting_named")
+                && usage["spelling"] == "s"
+                && usage["resolution"] == "local_binding"
+        }),
+        "explicit named arguments must override same-named locals"
+    );
+    let raw_named = formatted("formatting_named_raw");
+    assert_eq!(raw_named.len(), 1);
+    assert!(endpoint_has_name(
+        &report,
+        raw_named[0]["target_member"].as_str(),
+        "Named"
+    ));
+    assert!(!uses(&report).iter().any(|usage| {
+        from_owner(&report, usage, "formatting_named_raw")
+            && usage["spelling"] == "type"
+            && usage["resolution"] == "local_binding"
+    }));
+    for owner in [
+        "formatting_positional",
+        "formatting_star",
+        "formatting_concat",
+        "formatting_multiline",
+        "formatting_escaped",
+    ] {
+        let methods = formatted(owner);
+        assert_eq!(methods.len(), 1, "wrong formatting dispatch for {owner}");
+        assert_source_line(
+            &workspace,
+            target(&report, methods[0]).unwrap(),
+            file,
+            "fn fmt(&self, display_formatter:",
+        );
+    }
+    let multiline_capture = uses(&report)
+        .iter()
+        .find(|usage| {
+            from_owner(&report, usage, "formatting_multiline")
+                && usage["spelling"] == "s"
+                && usage["resolution"] == "local_binding"
+        })
+        .unwrap();
+    assert_source_line(&workspace, multiline_capture, file, "capture:{s}");
+    let generic = formatted("formatting_generic");
+    assert_eq!(generic.len(), 1);
+    assert!(endpoint_has_name(
+        &report,
+        generic[0]["target_member"].as_str(),
+        "Display"
+    ));
+    assert_eq!(formatted("formatting_styles").len(), 9);
+
+    assert_eq!(
+        report["snapshot"]["analysis"]["complete"], true,
+        "valid review fixture has missing coverage: {:#?}",
+        report["snapshot"]["limitations"]
+    );
+    assert!(
+        uses(&report)
+            .iter()
+            .all(|usage| usage["resolution"] != "unresolved")
+    );
+}
+
+#[test]
 fn semantic_build_and_proc_macro_execution_requires_each_invocations_opt_in() {
     let _analysis = ANALYSIS.lock().unwrap_or_else(|error| error.into_inner());
     let workspace = Workspace::copy("execution");

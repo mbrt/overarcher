@@ -140,6 +140,18 @@ trait's declaration or an implementation item according to the available
 semantic information. A resolved trait method does not prove which implementation
 will run through dynamic dispatch or a generic instantiation.
 
+Implicit trait calls appear as `operator` observations. These include iteration
+conversion and advancement in `for`, future conversion and polling in `await`,
+branching and residual conversion in `?`, and overloaded dereferencing inserted
+by type inference. Tuple-struct and tuple-variant patterns retain field accesses,
+including explicit `_` positions on either side of a rest pattern.
+
+Formatting records the selected formatting trait's `fmt` method and names
+captured from the surrounding scope. Explicit named arguments take precedence
+over same-named locals. Width and precision arguments are reads, not formatting
+calls. Missing dispatch types, trait methods, or format arguments remain visible
+as unresolved observations or coverage notes.
+
 Referenced dependency and standard-library definitions appear under **External
 dependencies**. This supplies concrete endpoints for workspace uses; it does not
 turn every dependency's implementation bodies into part of the analyzed workspace.

@@ -1,4 +1,6 @@
 //! Cargo semantic extraction through one pinned rust-analyzer boundary.
+mod dispatch;
+mod formatting;
 pub mod load;
 
 use crate::{
@@ -1017,6 +1019,8 @@ impl Collector<'_> {
             let target = self.definition(operator.into());
             self.emit(&owner, Some(target), "operator", &node, "semantic", None);
         }
+        self.collect_dispatch(&node, &owner);
+        self.collect_formatting(&node, &owner);
         for child in node.children() {
             self.walk(child, &owner, depth);
         }
