@@ -24,7 +24,11 @@ from `4fe7f5f` records 94,463 observations across 16 native roots and 96,304 acr
 gaps. The source-case audit and runnable demo in `artifacts/demos/b20/` retain
 the exact verified report bytes. Independent review passed candidate `face620`
 with all nine findings addressed. B20 now awaits feature acceptance using the
-prepared reports and review steps; no product changes are merged into main.
+prepared reports and review steps. The artifact-only publication passed review
+at `3af7a2a`, integrated as `b51601a`, and passed main checks. Its temporary
+publication worktree was removed; the feature worktree remains at `d3a9355`.
+The review page is available from the durable main checkout. No product changes
+are merged into main, and no human feature acceptance has been inferred.
 The user selected Q19's reviewed current-backend patch. Q19 used the now-removed worktree
 `/tmp/overarcher-q19`, branch `backlog/q19-builtin-derive-coverage`, base `1201b1b`.
 Its decision comparison passed independent review at `db55f65`; the user
