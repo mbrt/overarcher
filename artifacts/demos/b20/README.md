@@ -11,17 +11,18 @@ The user has already approved the architecture, non-test workspace scope,
 GlassDB build/macro execution, and the pinned backend patch. This final review
 concerns the implemented behavior.
 
-The extraction code is recorded at `d8e120e` (including the approved patch at
-`b2512f4`). Subsequent changes prepare evidence and correct one test's expected
-macro-input line. The final reviewed candidate and outcome are recorded in
+The extraction code is recorded at
+`179995a7dacb024e28fb4ab5ffeac8d3fcb470e2`, including the approved backend patch
+and all six corrections from the first independent review. The final reviewed
+candidate and outcome are recorded in
 [the B20 task](../../../docs/tasks/b20.md). Human acceptance is pending.
 
 ## Prepared reports
 
 | Profile | Targets | Observations | Unresolved | Coverage gaps |
 | --- | ---: | ---: | ---: | ---: |
-| Native, all features | 16 | 88,292 | 0 | 0 |
-| Simulation | 11 | 89,762 | 0 | 0 |
+| Native, all features | 16 | 94,463 | 0 | 0 |
+| Simulation | 11 | 96,304 | 0 | 0 |
 
 GlassDB revision: `774925b434000f84a1d91512ff4b8fbc2dd35a0d`.
 Backend: rust-analyzer `0.0.352`, patch `local-derived-bodies`.
@@ -91,9 +92,12 @@ directly comparable to the old syntax report that included tests and mixed cfgs.
 
 ## Verification
 
-All 30 Rust tests passed. The new derived-body test proves the concrete generated
-call to a handwritten field method, and ordinary deep AST nesting no longer
-consumes the macro-expansion limit. Other checks cover retained unresolved uses,
+All 31 Rust tests passed, including all five semantic regressions on the corrected
+extractor. They cover distinct generated methods, path kinds, implicit language
+and formatting calls, tuple-pattern fields, and mutable/immutable dereferencing.
+The derived-body test proves the concrete generated call to a handwritten field
+method, and ordinary deep AST nesting no longer consumes the macro-expansion
+limit. Other checks cover retained unresolved uses,
 build/proc-macro permission on every invocation, Cargo root isolation,
 configuration, source navigation, and existing views. The route comparison and
 saved-view codec and projection-conformance checks also passed. Desktop native
@@ -103,6 +107,15 @@ source evidence, the audited generated-body use, and filtering. Existing static
 and served source-navigation browser suites also passed with substitute editors.
 The independent-review evidence is recorded in the linked task before this demo
 is presented for acceptance.
+
+The browser check reads expected counts from the adjacent gzip snapshots and
+also checks the landing-page totals. To rerun it with an installed Playwright
+module and Chrome:
+
+```sh
+PLAYWRIGHT_MODULE=/path/to/playwright CHROME_PATH=/path/to/chrome \
+  node artifacts/demos/b20/check_browser.cjs
+```
 
 Complete means no recorded extraction gap or unresolved use in the selected
 configuration. It excludes inactive code, test code, the separate fuzz workspace,

@@ -1,7 +1,7 @@
 {
   "recorded_date": "2026-09-18",
   "glassdb_revision": "774925b434000f84a1d91512ff4b8fbc2dd35a0d",
-  "implementation_revision": "d8e120e61b21c8d6de2c5bc2b11f4aae2cd95e6f",
+  "implementation_revision": "179995a7dacb024e28fb4ab5ffeac8d3fcb470e2",
   "source_root": "/home/mbrt/priv/glassdb-rs",
   "baseline": {
     "observations": 58529,
@@ -11,26 +11,26 @@
   "profiles": {
     "native": {
       "profile": "native",
-      "report_sha256": "37d684469174be1f0fe522e9611a30509774a99fd80747dfd0a489a5bd7b6ac6",
-      "elements": 10441,
-      "observations": 88292,
+      "report_sha256": "3ce3a60a9ed46db4b8aa32e63c68a98fb2814e1e55b3d9772bc8bb1249a7bd6c",
+      "elements": 10620,
+      "observations": 94463,
       "targets": 16,
       "unresolved": 0,
       "coverage_notes": 0,
       "complete": true,
       "resolution_states": {
         "generic_parameter": 766,
-        "local_binding": 22112,
-        "semantic": 65310,
+        "local_binding": 22318,
+        "semantic": 71275,
         "semantic_callable": 64,
         "tuple_field": 40
       },
       "source_precision": {
-        "exact": 61109,
-        "macro_callsite": 27183
+        "exact": 66536,
+        "macro_callsite": 27927
       },
       "runtime_source_observations": {
-        "native": 348,
+        "native": 367,
         "sim": 0
       },
       "targets_metadata": [
@@ -82,7 +82,7 @@
           "id": "glassdb-backend-gcs::lib::glassdb_backend_gcs",
           "kind": "lib",
           "name": "glassdb_backend_gcs",
-          "observations": 1346,
+          "observations": 1499,
           "package": "glassdb-backend-gcs",
           "unresolved_observations": 0
         },
@@ -137,7 +137,7 @@
           "id": "glassdb-backend-s3::lib::glassdb_backend_s3",
           "kind": "lib",
           "name": "glassdb_backend_s3",
-          "observations": 2687,
+          "observations": 2924,
           "package": "glassdb-backend-s3",
           "unresolved_observations": 0
         },
@@ -189,7 +189,7 @@
           "id": "glassdb-backend::lib::glassdb_backend",
           "kind": "lib",
           "name": "glassdb_backend",
-          "observations": 5968,
+          "observations": 6289,
           "package": "glassdb-backend",
           "unresolved_observations": 0
         },
@@ -241,7 +241,7 @@
           "id": "glassdb-bench-scale::bin::backendbench",
           "kind": "bin",
           "name": "backendbench",
-          "observations": 580,
+          "observations": 682,
           "package": "glassdb-bench-scale",
           "unresolved_observations": 0
         },
@@ -293,7 +293,7 @@
           "id": "glassdb-bench-scale::bin::perfbench",
           "kind": "bin",
           "name": "perfbench",
-          "observations": 7341,
+          "observations": 7815,
           "package": "glassdb-bench-scale",
           "unresolved_observations": 0
         },
@@ -345,7 +345,7 @@
           "id": "glassdb-bench-scale::lib::glassdb_bench_scale",
           "kind": "lib",
           "name": "glassdb_bench_scale",
-          "observations": 1354,
+          "observations": 1424,
           "package": "glassdb-bench-scale",
           "unresolved_observations": 0
         },
@@ -397,7 +397,7 @@
           "id": "glassdb-concurr::lib::glassdb_concurr",
           "kind": "lib",
           "name": "glassdb_concurr",
-          "observations": 4798,
+          "observations": 5044,
           "package": "glassdb-concurr",
           "unresolved_observations": 0
         },
@@ -449,7 +449,7 @@
           "id": "glassdb-data::lib::glassdb_data",
           "kind": "lib",
           "name": "glassdb_data",
-          "observations": 3287,
+          "observations": 3548,
           "package": "glassdb-data",
           "unresolved_observations": 0
         },
@@ -504,7 +504,7 @@
           "id": "glassdb-proto::bin::regen-proto",
           "kind": "bin",
           "name": "regen-proto",
-          "observations": 38,
+          "observations": 48,
           "package": "glassdb-proto",
           "unresolved_observations": 0
         },
@@ -559,7 +559,7 @@
           "id": "glassdb-proto::lib::glassdb_proto",
           "kind": "lib",
           "name": "glassdb_proto",
-          "observations": 6209,
+          "observations": 6370,
           "package": "glassdb-proto",
           "unresolved_observations": 0
         },
@@ -616,7 +616,7 @@
           "id": "glassdb-storage::bench::cache",
           "kind": "bench",
           "name": "cache",
-          "observations": 214,
+          "observations": 232,
           "package": "glassdb-storage",
           "unresolved_observations": 0
         },
@@ -673,7 +673,7 @@
           "id": "glassdb-storage::lib::glassdb_storage",
           "kind": "lib",
           "name": "glassdb_storage",
-          "observations": 19987,
+          "observations": 21275,
           "package": "glassdb-storage",
           "unresolved_observations": 0
         },
@@ -725,7 +725,7 @@
           "id": "glassdb-trans::lib::glassdb_trans",
           "kind": "lib",
           "name": "glassdb_trans",
-          "observations": 27181,
+          "observations": 29283,
           "package": "glassdb-trans",
           "unresolved_observations": 0
         },
@@ -788,7 +788,7 @@
           "id": "glassdb::bench::diagnostics",
           "kind": "bench",
           "name": "diagnostics",
-          "observations": 1528,
+          "observations": 1651,
           "package": "glassdb",
           "unresolved_observations": 0
         },
@@ -851,7 +851,7 @@
           "id": "glassdb::bench::transactions",
           "kind": "bench",
           "name": "transactions",
-          "observations": 1617,
+          "observations": 1904,
           "package": "glassdb",
           "unresolved_observations": 0
         },
@@ -914,7 +914,7 @@
           "id": "glassdb::lib::glassdb",
           "kind": "lib",
           "name": "glassdb",
-          "observations": 4157,
+          "observations": 4475,
           "package": "glassdb",
           "unresolved_observations": 0
         }
@@ -970,33 +970,33 @@
         "Backend patch local-derived-bodies: full builtin derive expansions for workspace and path crates",
         "Procedural macro crate time_macros: no compiled artifact available (proc-macro not yet built); enabled invocations are checked during extraction"
       ],
-      "elapsed_seconds": 321.98,
-      "maximum_resident_kib": 1362428,
+      "elapsed_seconds": 333.09,
+      "maximum_resident_kib": 1351116,
       "extraction_log": "../../artifacts/demos/b20/native.stderr"
     },
     "sim": {
       "profile": "sim",
-      "report_sha256": "fca25d73e5c3481d31daac8213e64a09a60ad50e2169498e7752c89b5b2bb6dd",
-      "elements": 10280,
-      "observations": 89762,
+      "report_sha256": "eeba080b83414fe19fc272469c9147162db8609600044d85796a21addd9c2303",
+      "elements": 10479,
+      "observations": 96304,
       "targets": 11,
       "unresolved": 0,
       "coverage_notes": 0,
       "complete": true,
       "resolution_states": {
         "generic_parameter": 801,
-        "local_binding": 22502,
-        "semantic": 66341,
+        "local_binding": 22741,
+        "semantic": 72644,
         "semantic_callable": 72,
         "tuple_field": 46
       },
       "source_precision": {
-        "exact": 62627,
-        "macro_callsite": 27135
+        "exact": 68427,
+        "macro_callsite": 27877
       },
       "runtime_source_observations": {
         "native": 0,
-        "sim": 525
+        "sim": 559
       },
       "targets_metadata": [
         {
@@ -1049,7 +1049,7 @@
           "id": "glassdb-backend-gcs::lib::glassdb_backend_gcs",
           "kind": "lib",
           "name": "glassdb_backend_gcs",
-          "observations": 1346,
+          "observations": 1499,
           "package": "glassdb-backend-gcs",
           "unresolved_observations": 0
         },
@@ -1106,7 +1106,7 @@
           "id": "glassdb-backend-s3::lib::glassdb_backend_s3",
           "kind": "lib",
           "name": "glassdb_backend_s3",
-          "observations": 2687,
+          "observations": 2924,
           "package": "glassdb-backend-s3",
           "unresolved_observations": 0
         },
@@ -1160,7 +1160,7 @@
           "id": "glassdb-backend::lib::glassdb_backend",
           "kind": "lib",
           "name": "glassdb_backend",
-          "observations": 5968,
+          "observations": 6289,
           "package": "glassdb-backend",
           "unresolved_observations": 0
         },
@@ -1214,7 +1214,7 @@
           "id": "glassdb-bench-scale::lib::glassdb_bench_scale",
           "kind": "lib",
           "name": "glassdb_bench_scale",
-          "observations": 1354,
+          "observations": 1424,
           "package": "glassdb-bench-scale",
           "unresolved_observations": 0
         },
@@ -1268,7 +1268,7 @@
           "id": "glassdb-concurr::lib::glassdb_concurr",
           "kind": "lib",
           "name": "glassdb_concurr",
-          "observations": 5874,
+          "observations": 6227,
           "package": "glassdb-concurr",
           "unresolved_observations": 0
         },
@@ -1322,7 +1322,7 @@
           "id": "glassdb-data::lib::glassdb_data",
           "kind": "lib",
           "name": "glassdb_data",
-          "observations": 3287,
+          "observations": 3548,
           "package": "glassdb-data",
           "unresolved_observations": 0
         },
@@ -1376,7 +1376,7 @@
           "id": "glassdb-proto::lib::glassdb_proto",
           "kind": "lib",
           "name": "glassdb_proto",
-          "observations": 6209,
+          "observations": 6370,
           "package": "glassdb-proto",
           "unresolved_observations": 0
         },
@@ -1435,7 +1435,7 @@
           "id": "glassdb-storage::bench::cache",
           "kind": "bench",
           "name": "cache",
-          "observations": 214,
+          "observations": 232,
           "package": "glassdb-storage",
           "unresolved_observations": 0
         },
@@ -1494,7 +1494,7 @@
           "id": "glassdb-storage::lib::glassdb_storage",
           "kind": "lib",
           "name": "glassdb_storage",
-          "observations": 20797,
+          "observations": 22106,
           "package": "glassdb-storage",
           "unresolved_observations": 0
         },
@@ -1548,7 +1548,7 @@
           "id": "glassdb-trans::lib::glassdb_trans",
           "kind": "lib",
           "name": "glassdb_trans",
-          "observations": 27181,
+          "observations": 29283,
           "package": "glassdb-trans",
           "unresolved_observations": 0
         },
@@ -1613,7 +1613,7 @@
           "id": "glassdb::lib::glassdb",
           "kind": "lib",
           "name": "glassdb",
-          "observations": 14845,
+          "observations": 16402,
           "package": "glassdb",
           "unresolved_observations": 0
         }
@@ -1670,20 +1670,22 @@
         "Backend patch local-derived-bodies: full builtin derive expansions for workspace and path crates",
         "Procedural macro crate time_macros: no compiled artifact available (proc-macro not yet built); enabled invocations are checked during extraction"
       ],
-      "elapsed_seconds": 321.72,
-      "maximum_resident_kib": 1356252,
+      "elapsed_seconds": 343.72,
+      "maximum_resident_kib": 1353272,
       "extraction_log": "../../artifacts/demos/b20/sim.stderr"
     }
   },
   "source_sha256": {
-    "Cargo.toml": "4f9be04a9cb7f9b99b726c36d6eb8c885ea656b29fc2735a3c12eb6b7df02548",
-    "Cargo.lock": "e2960bebaff99ea7ace586652a082579bddc63c252e674f39afe655e31dca853",
-    "src/semantic/mod.rs": "0213b155ab9d281613236c3822ece8966dfc0487464fdd12d3e8480097f751db",
-    "src/semantic/load.rs": "bdcb663cb903e30a93f0a0868224809ea2a1c98817365ebb22e1ce163fdbcd50",
-    "src/model.rs": "362e51ddaa5bfb6a109a61dbf57545254d5d5a078910baadabcfefc949cee58a",
-    "src/main.rs": "660822ccedfa1b34456aba1d2f9b90a506bb20cfcc608718148b48e664b22af2",
+    "Cargo.lock": "550f3de240aa573fb35074157f955dbe71a7c962af484953cec457a5706dd7dd",
+    "Cargo.toml": "7364e14fc2528ff583c7bf2a46a89753fb94dbfc29d9277611600dbfc8db3ce8",
     "src/html.rs": "446869580b3d846a407cbf497006c04b86de952e1ce2efc1ffc0a577eb927b23",
     "src/html_explorer.js": "4db3947bc93d1702014fc2d1b72bf9b166d62c07a4f792132cb4877a19815756",
+    "src/main.rs": "660822ccedfa1b34456aba1d2f9b90a506bb20cfcc608718148b48e664b22af2",
+    "src/model.rs": "362e51ddaa5bfb6a109a61dbf57545254d5d5a078910baadabcfefc949cee58a",
+    "src/semantic/dispatch.rs": "7d49bc51a723c000c480559d2ea75c02bbe09e7a92d32c1364c80e695a9de81b",
+    "src/semantic/formatting.rs": "f8b4942b369f76a13c9d8ae5c357c19877dc95fcb5f9c37e8779abb7854ad175",
+    "src/semantic/load.rs": "bdcb663cb903e30a93f0a0868224809ea2a1c98817365ebb22e1ce163fdbcd50",
+    "src/semantic/mod.rs": "9a5eab54ebbdac6a428164a0058a007457bfa9667d247835ad3eb23f62a914db",
     "vendor/ra_ap_hir_def/src/nameres/collector.rs": "4a0ce9f2acfc422363e81ce4aff3eb902af6758a76e53a224b1b79a8cd739524"
   }
 }

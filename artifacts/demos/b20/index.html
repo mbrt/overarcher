@@ -27,11 +27,12 @@ The new backend resolves methods, fields, trait implementations, and generated b
 Both prepared reports below have <strong>zero unresolved observations and zero coverage gaps</strong>.</p>
 <p>These are actual GlassDB snapshots at revision <code>774925b4</code>, with native and simulation configurations kept separate.
 Tests and the separate fuzz workspace are excluded. Counts include observations from generated code and different Cargo roots.</p>
+<p class="muted">Extraction candidate: <code>179995a7dacb024e28fb4ab5ffeac8d3fcb470e2</code>.</p>
 <div class="reports">
-  <section class="report"><h2>Native · all features</h2><div class="count">88,292 observations</div>
+  <section class="report"><h2>Native · all features</h2><div class="count">94,463 observations</div>
   <p>All 16 non-test workspace targets, including the three benchmarks and feature-gated protobuf generator.</p>
   <p><strong>Complete</strong> · 0 unresolved · 0 gaps</p><a class="launch" href="native.html">Explore native report →</a></section>
-  <section class="report"><h2>Simulation</h2><div class="count">89,762 observations</div>
+  <section class="report"><h2>Simulation</h2><div class="count">96,304 observations</div>
   <p>All ten workspace libraries and the supported cache benchmark, with simulation features and cfgs enabled.</p>
   <p><strong>Complete</strong> · 0 unresolved · 0 gaps</p><a class="launch" href="sim.html">Explore simulation report →</a></section>
 </div>
@@ -49,7 +50,7 @@ cargo run --quiet --locked -- ~/priv/glassdb-rs \
   --semantic --allow-build --all-features --serve</code></pre>
 <p>Analysis took about five minutes per profile on this machine. To serve the already prepared snapshot immediately, with project-aware source navigation, use the <a href="README.md#prepared-local-server">prepared local server</a>.</p>
 <h2>Verification and limits</h2>
-<p>All 30 Rust checks passed, including derived-body resolution, retained partial output, execution opt-in, target isolation, and source navigation. See the <a href="../../../docs/research/glassdb-semantic-results.md">measured results</a> and <a href="../../../docs/tasks/b20.md">independent review record</a>.</p>
+<p>All 31 Rust checks passed, including generated-method identity, implicit language and formatting calls, field uses, retained partial output, execution opt-in, target isolation, and source navigation. See the <a href="../../../docs/research/glassdb-semantic-results.md">measured results</a> and <a href="../../../docs/tasks/b20.md">independent review record</a>.</p>
 <p>Completeness applies to the recorded source and configurations. Inactive code and dependency implementation bodies are outside the report. Trait resolution does not prove a dynamic receiver. Generated expressions link to macro input rather than a physical generated-expression span. Static report source links open files; the prepared server also opens their project.</p>
 <p class="feedback"><strong>Feedback requested:</strong> Accept B20 if these reports provide the GlassDB coverage and evidence you need, or identify the behavior to change. The feature remains on its review branch until acceptance.</p>
 </main>

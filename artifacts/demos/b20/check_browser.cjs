@@ -1,22 +1,33 @@
 // Run the prepared reports through the actual explorer without opening editors.
 const assert = require('node:assert/strict');
+const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const {pathToFileURL} = require('node:url');
+const {gunzipSync} = require('node:zlib');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 (async () => {
+  const expected = Object.fromEntries(['native', 'sim'].map(profile => {
+    const {snapshot} = JSON.parse(gunzipSync(readFileSync(join(__dirname, `${profile}.json.gz`))));
+    return [profile, {observations: snapshot.uses.length, targets: snapshot.analysis.targets.length}];
+  }));
   const browser = await chromium.launch({executablePath: process.env.CHROME_PATH || '/opt/google/chrome/chrome', headless: true, args: ['--no-sandbox']});
   try {
     for (const width of [1280, 390]) {
       const page = await browser.newPage({viewport: {width, height: 1000}});
       await page.goto(pathToFileURL(join(__dirname, 'index.html')).href);
       assert.equal(await page.locator('a.launch').count(), 2);
+      for (const [index, profile] of ['native', 'sim'].entries()) {
+        assert.equal(await page.locator('.report .count').nth(index).innerText(),
+          `${expected[profile].observations.toLocaleString('en-US')} observations`);
+      }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       await page.close();
     }
-    for (const [profile, width, observations, targets] of [
-      ['native', 1280, 88292, 16], ['sim', 1280, 89762, 11], ['native', 390, 88292, 16],
+    for (const [profile, width] of [
+      ['native', 1280], ['sim', 1280], ['native', 390],
     ]) {
+      const {observations, targets} = expected[profile];
       const page = await browser.newPage({viewport: {width, height: 1000}}), errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(pathToFileURL(join(__dirname, `${profile}.html`)).href);
