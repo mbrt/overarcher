@@ -2,6 +2,7 @@
 mod dispatch;
 mod formatting;
 pub mod load;
+mod macros;
 
 use crate::{
     extract::Analysis,
@@ -816,6 +817,10 @@ impl Collector<'_> {
             return;
         }
         if let Some(call) = ast::MacroCall::cast(node.clone()) {
+            if let Some(reason) = self.unsupported_lexical_macro(&call) {
+                self.emit(&owner, None, "macro", &node, "unresolved", Some(&reason));
+                return;
+            }
             let target = self
                 .sema
                 .resolve_macro_call(&call)

@@ -432,6 +432,61 @@ fn semantic_keeps_an_unresolved_call_visible_in_partial_output() {
 }
 
 #[test]
+fn semantic_exposes_unsupported_lexical_macro_shadowing() {
+    let _analysis = ANALYSIS.lock().unwrap_or_else(|error| error.into_inner());
+    let workspace = Workspace::copy("shadowing");
+    let check = Command::new("cargo")
+        .args(["check", "--offline", "--locked"])
+        .current_dir(&workspace.0)
+        .env("CARGO_TARGET_DIR", workspace.0.join("target"))
+        .env_remove("RUSTFLAGS")
+        .env_remove("CARGO_ENCODED_RUSTFLAGS")
+        .output()
+        .unwrap();
+    assert!(
+        check.status.success(),
+        "the compiler must confirm the fixture's lexical bindings:\n{}",
+        String::from_utf8_lossy(&check.stderr)
+    );
+
+    let report = workspace.analyze(&[]);
+    assert_eq!(report["snapshot"]["analysis"]["complete"], false);
+    for owner in [
+        "module_before",
+        "module_after",
+        "local_scope",
+        "nested_before",
+        "nested_after",
+        "before_import_shadow",
+    ] {
+        let unresolved: Vec<_> = uses(&report)
+            .iter()
+            .filter(|usage| {
+                from_owner(&report, usage, owner)
+                    && usage["kind"] == "macro"
+                    && usage["resolution"] == "unresolved"
+            })
+            .collect();
+        assert!(!unresolved.is_empty(), "missing shadowing gap for {owner}");
+        for usage in unresolved {
+            assert!(usage["to"].is_null());
+            assert!(usage["reason"].as_str().unwrap().contains("lexical macro"));
+            assert!(source_is(usage, "src/lib.rs"));
+        }
+        assert!(
+            !uses(&report)
+                .iter()
+                .any(|usage| from_owner(&report, usage, owner) && usage["kind"] == "call"),
+            "unsupported macro bodies must not contribute guessed calls for {owner}"
+        );
+    }
+    edge(&report, "unshadowed_control", "call", "one");
+    edge(&report, "qualified_control", "call", "one");
+    edge(&report, "qualified_control", "call", "two");
+    edge(&report, "after_import_shadow", "call", "two");
+}
+
+#[test]
 fn semantic_preserves_expansion_identity_and_collects_implicit_uses() {
     let _analysis = ANALYSIS.lock().unwrap_or_else(|error| error.into_inner());
     let workspace = Workspace::copy("review");

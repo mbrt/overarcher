@@ -152,6 +152,16 @@ over same-named locals. Width and precision arguments are reads, not formatting
 calls. Missing dispatch types, trait methods, or format arguments remain visible
 as unresolved observations or coverage notes.
 
+The pinned backend has a lexical `macro_rules!` shadowing limitation. It can
+substitute a later definition for an earlier invocation, including an invocation
+that should still use an imported macro. Detected ambiguous or forward legacy
+macro bindings remain unresolved and their unreliable expansion is omitted,
+making the report partial. Ordinary unshadowed macros and path-qualified calls
+continue through semantic expansion. This guard does not change the vendored
+derive-body patch or repair the backend's type inference elsewhere in an
+affected body. In such a partial report, dependent inferred relationships also
+need source verification.
+
 Referenced dependency and standard-library definitions appear under **External
 dependencies**. This supplies concrete endpoints for workspace uses; it does not
 turn every dependency's implementation bodies into part of the analyzed workspace.
