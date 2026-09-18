@@ -12,8 +12,8 @@ GlassDB build/macro execution, and the pinned backend patch. This final review
 concerns the implemented behavior.
 
 The extraction code is recorded at
-`179995a7dacb024e28fb4ab5ffeac8d3fcb470e2`, including the approved backend patch
-and all six corrections from the first independent review. The final reviewed
+`9e80fbc0de34cf490e8a6c7c40030e4582c5e4d1`, including the approved backend patch
+and corrections from independent review. The final reviewed
 candidate and outcome are recorded in
 [the B20 task](../../../docs/tasks/b20.md). Human acceptance is pending.
 
@@ -92,9 +92,10 @@ directly comparable to the old syntax report that included tests and mixed cfgs.
 
 ## Verification
 
-All 31 Rust tests passed, including all five semantic regressions on the corrected
+All 32 Rust tests passed, including all six semantic regressions on the corrected
 extractor. They cover distinct generated methods, path kinds, implicit language
-and formatting calls, tuple-pattern fields, and mutable/immutable dereferencing.
+and formatting calls, tuple-pattern fields, mutable/immutable dereferencing,
+anonymous-constant identities, and partial output for unsupported lexical macros.
 The derived-body test proves the concrete generated call to a handwritten field
 method, and ordinary deep AST nesting no longer consumes the macro-expansion
 limit. Other checks cover retained unresolved uses,
@@ -108,6 +109,11 @@ and served source-navigation browser suites also passed with substitute editors.
 The independent-review evidence is recorded in the linked task before this demo
 is presented for acceptance.
 
+The final full runs produced byte-identical report data, and the renderer code
+is unchanged. The verified gzip snapshots, packed HTML, and full browser evidence
+are therefore preserved. The updated landing page was checked separately at
+1280px and 390px.
+
 The browser check reads expected counts from the adjacent gzip snapshots and
 also checks the landing-page totals. To rerun it with an installed Playwright
 module and Chrome:
@@ -117,7 +123,13 @@ PLAYWRIGHT_MODULE=/path/to/playwright CHROME_PATH=/path/to/chrome \
   node artifacts/demos/b20/check_browser.cjs
 ```
 
+Use `--landing-only` to check just the landing page when the report data and
+renderer remain unchanged.
+
 Complete means no recorded extraction gap or unresolved use in the selected
 configuration. It excludes inactive code, test code, the separate fuzz workspace,
 and dependency bodies. Trait dispatch remains a semantic endpoint rather than
 a proven runtime implementation. JSON identity and format are provisional.
+Unsupported lexical macro shadowing makes a report partial and omits the
+substituted expansion; it does not repair dependent type inference. Neither
+GlassDB profile encountered this limitation.

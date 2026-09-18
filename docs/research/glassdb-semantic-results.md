@@ -67,6 +67,15 @@ add 6,171 observations to native and 6,542 to simulation. The counts are backed
 by source-case checks and compiler-valid regressions, not just the completeness
 flag.
 
+A second review found same-line anonymous constants sharing one element and
+an upstream lexical macro-shadowing defect. Source/expansion origins now keep
+those constants distinct. A public-API guard retains unsupported lexical macro
+calls as unresolved, omits their unreliable expansions, and makes affected
+reports partial; the vendored derive-body patch is unchanged. The compiler-valid
+shadowing regression proves the lexical bindings and verifies retained gaps
+and supported unshadowed/qualified controls. The semantic guide records the
+remaining inference limitation in affected partial reports.
+
 ## Reproduction and preserved data
 
 The [machine-readable results](glassdb-semantic-results.json) preserve source
@@ -107,10 +116,11 @@ and configuration, not a performance guarantee.
 
 ## Regression checks
 
-All 31 Rust checks passed: six loader unit tests, five semantic integration tests,
+All 32 Rust checks passed: six loader unit tests, six semantic integration tests,
 and the 20 existing report, view, module-path, and source-navigation tests. All
-five semantic tests were run against the corrected collector. The existing UI
-and source-navigation code is unchanged by these collector corrections.
+six semantic tests passed together against the corrected collector in 320.01
+seconds. The other checks passed on the unchanged loader/UI/source-navigation
+code before these collector corrections.
 
 Fixture coverage includes distinct contexts for shared target source, Cargo
 features/cfgs and test exclusions, generated build/proc-macro output, per-invocation

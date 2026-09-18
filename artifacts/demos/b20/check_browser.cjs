@@ -1,6 +1,6 @@
 // Run the prepared reports through the actual explorer without opening editors.
 const assert = require('node:assert/strict');
-const {readFileSync} = require('node:fs');
+const {existsSync, readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const {pathToFileURL} = require('node:url');
 const {gunzipSync} = require('node:zlib');
@@ -18,12 +18,17 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
       await page.goto(pathToFileURL(join(__dirname, 'index.html')).href);
       assert.equal(await page.locator('a.launch').count(), 2);
       for (const [index, profile] of ['native', 'sim'].entries()) {
+        const href = await page.locator('a.launch').nth(index).getAttribute('href');
+        assert.equal(href, `${profile}.html`);
+        assert.ok(existsSync(join(__dirname, href)));
         assert.equal(await page.locator('.report .count').nth(index).innerText(),
           `${expected[profile].observations.toLocaleString('en-US')} observations`);
       }
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
       await page.close();
+      console.log(`PASS landing ${width}px: snapshot counts, report links, no horizontal overflow`);
     }
+    if (process.argv.includes('--landing-only')) return;
     for (const [profile, width] of [
       ['native', 1280], ['sim', 1280], ['native', 390],
     ]) {

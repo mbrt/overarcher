@@ -16,16 +16,14 @@ workspace. The prerequisite passed review at `18a9dfd`, integrated as `5ba3cad`,
 completed cleanup. B20 is being verified in `/tmp/overarcher-b20`, branch
 `backlog/b20-glassdb-semantic`, base `21ce454`, owned by the coordinator.
 The approved patch is committed at `b2512f4`, with main's decisions combined at
-`d8e120e`. The first complete-metadata candidate `a244388` failed independent
-review on six collector defects, all accepted and implemented at `3e6a37d` and
-`179995a`. All five semantic regressions pass. Final full extraction records
-94,463 observations across 16 native roots and 96,304 across 11 simulation roots,
-both with zero unresolved observations and zero coverage gaps. The case audit
-and runnable demo in `artifacts/demos/b20/` now use these exact reports. All
-56 case/profile pairs and desktop/mobile Chrome checks pass. Independent
-re-review of `3c87ebb` found two remaining defects: same-line anonymous-constant
-identity and lexical macro shadowing. Both are accepted for correction; see
-B20's second-round dispositions. Feature acceptance remains pending.
+`d8e120e`. Independent reviews found six initial defects and two further issues;
+all are implemented at `3e6a37d`, `179995a`, `b800adb`, and `9e80fbc`. All six
+semantic tests pass together, and 32 Rust checks pass in total. Final extraction
+from `9e80fbc` records 94,463 observations across 16 native roots and 96,304 across
+11 simulation roots, both with zero unresolved observations and zero coverage
+gaps. The source-case audit and runnable demo in `artifacts/demos/b20/` retain
+the exact verified report bytes. Final independent re-review precedes feature
+acceptance; no product changes are merged into main.
 The user selected Q19's reviewed current-backend patch. Q19 used the now-removed worktree
 `/tmp/overarcher-q19`, branch `backlog/q19-builtin-derive-coverage`, base `1201b1b`.
 Its decision comparison passed independent review at `db55f65`; the user
