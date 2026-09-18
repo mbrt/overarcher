@@ -27,6 +27,9 @@ pub fn analyze(input: &Path, options: &Options) -> anyhow::Result<Analysis> {
     let mut target_records = Vec::new();
     for target in &targets {
         eprintln!("Analyzing {} ({})", target.name, target.kind);
+        let started = std::time::Instant::now();
+        let first_use = snapshot.uses.len();
+        let first_note = snapshot.limitations.len();
         let krate = match workspace.select_target(target) {
             Ok(krate) => krate,
             Err(error) => {
@@ -55,9 +58,20 @@ pub fn analyze(input: &Path, options: &Options) -> anyhow::Result<Analysis> {
             files: HashMap::new(),
         };
         hir::attach_db(&workspace.db, || collector.collect());
+        let uses = &snapshot.uses[first_use..];
+        let unresolved = uses.iter().filter(|usage| usage.to.is_none()).count();
+        eprintln!(
+            "Analyzed {}: {} observations, {} unresolved, {} coverage notes ({:.1}s)",
+            target.name,
+            uses.len(),
+            unresolved,
+            snapshot.limitations.len() - first_note,
+            started.elapsed().as_secs_f64()
+        );
         target_records.push(serde_json::json!({
             "id": target.id, "package": target.package, "name": target.name,
             "kind": target.kind, "features": target.active_features, "cfg": target.effective_cfgs,
+            "observations": uses.len(), "unresolved_observations": unresolved,
         }));
     }
     snapshot.limitations.extend(workspace.notes);
@@ -123,6 +137,16 @@ impl Collector<'_> {
     fn collect(&mut self) {
         for module in self.root_crate.modules(self.db) {
             self.module(module);
+            if let Some(file) = module.as_source_file_id(self.db) {
+                if let Some(errors) = file.parse_errors(self.db) {
+                    for error in errors {
+                        self.snapshot.limitations.push(format!(
+                            "{}: syntax error {error:?}",
+                            self.vfs.file_path(file.file_id(self.db))
+                        ));
+                    }
+                }
+            }
             let mut diagnostics = Vec::new();
             module.diagnostics(self.db, &mut diagnostics, false);
             for diagnostic in diagnostics {
@@ -131,14 +155,14 @@ impl Collector<'_> {
                         .push((code.node.file_id, code.node.value.text_range()));
                 } else {
                     let message = format!("{diagnostic:?}");
-                    if [
-                        "Unresolved",
-                        "UnimplementedBuiltinMacro",
-                        "MacroError",
-                        "MacroExpansionParseError",
-                        "MacroDefError",
-                        "MissingBody",
-                        "MalformedDerive",
+                    if ![
+                        "IncorrectCase",
+                        "RemoveTrailingReturn",
+                        "RemoveUnnecessaryElse",
+                        "UnusedMustUse",
+                        "ReplaceFilterMapNextWithFindMap",
+                        "ElidedLifetimesInPath",
+                        "UnreachableLabel",
                     ]
                     .iter()
                     .any(|name| message.starts_with(name))
@@ -593,7 +617,7 @@ impl Collector<'_> {
         if depth > 128 {
             self.snapshot
                 .limitations
-                .push(format!("{owner}: macro/source traversal depth exceeds 128"));
+                .push(format!("{owner}: macro expansion depth exceeds 128"));
             return;
         }
         let file = self.sema.hir_file_for(&node);
@@ -652,6 +676,20 @@ impl Collector<'_> {
                         }
                         owner = self.definition(definition);
                     } else {
+                        let is_test = node
+                            .children()
+                            .filter_map(ast::Attr::cast)
+                            .any(|attr| attr.simple_name().as_deref() == Some("test"));
+                        if !is_test {
+                            let source = self
+                                .source(&node)
+                                .map(|(source, _)| format!("{}:{}", source.file, source.line))
+                                .unwrap_or_else(|| owner.clone());
+                            self.snapshot.limitations.push(format!(
+                                "{source}: source declaration has no semantic definition ({:?})",
+                                node.kind()
+                            ));
+                        }
                         return;
                     }
                 }
@@ -886,7 +924,7 @@ impl Collector<'_> {
             self.emit(&owner, Some(target), "operator", &node, "semantic", None);
         }
         for child in node.children() {
-            self.walk(child, &owner, depth + 1);
+            self.walk(child, &owner, depth);
         }
     }
 }

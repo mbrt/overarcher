@@ -5,9 +5,14 @@ Explore Rust project structure at successive levels of detail, for people and au
 This is an early design exploration with a runnable Rust CLI prototype.
 
 - [Working high-level design](docs/design.md)
+- [Semantic analysis and configuration](docs/semantic-analysis.md)
 - [TODO](TODO.md)
 - [Domain vocabulary](CONTEXT.md)
 - [Editable example Rust project](fixtures/catalog/src/search.rs)
+
+The default mode collects partial syntax-based observations. Add `--semantic` to resolve uses with the pinned rust-analyzer backend; add `--allow-build` for each invocation that may execute project and dependency build scripts or procedural macros. Semantic reports record their configuration and remain partial when unresolved observations or coverage gaps remain.
+
+Building Overarcher requires Rust 1.98; semantic analysis also needs the matching `rust-src` component. See the [semantic analysis guide](docs/semantic-analysis.md) for setup and coverage details.
 
 ## Play with the project
 
@@ -112,11 +117,19 @@ This iteration explores whether direct expansion and filtering make real project
 
 See the [generated first-level diagram](docs/examples/glassdb.md).
 
+For the native semantic profile, including all Cargo features and allowing build scripts and procedural macros, run:
+
 ```sh
-# The first level has 11 workspace packages.
+cargo run --quiet -- ~/priv/glassdb-rs --semantic --allow-build --all-features --serve
+```
+
+Inspect **Analysis coverage** for the result's completeness, configuration, and remaining limitations. Native and simulation profiles are separate; the [simulation profile](docs/semantic-analysis.md#glassdb-profiles) selects the workspace libraries and storage cache benchmark explicitly. The examples below retain the default syntax mode.
+
+```sh
+# Show workspace packages at the first level.
 cargo run -- ~/priv/glassdb-rs
 
-# Hide both benchmark packages with one pattern.
+# Hide matching benchmark packages with one pattern.
 cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*'
 
 # Combine an exact name and a wildcard pattern in a diagram.
@@ -139,14 +152,16 @@ cargo run -- ~/priv/glassdb-rs --level glassdb_storage --expand node_store tree_
 cargo run -- ~/priv/glassdb-rs --level glassdb_storage --expand node_store tree_router --format json
 ```
 
-The prototype includes all Cargo targets and does not evaluate conditional compilation, so observations can include tests, benchmarks, and alternative configurations. Counts describe collected observations, not unique runtime calls or a purity score.
+The default syntax mode includes all Cargo targets and does not evaluate conditional compilation, so its observations can include tests, benchmarks, and alternative configurations. Semantic mode evaluates the selected configuration and includes non-test workspace targets, including benchmarks, while excluding integration tests and `cfg(test)` code. Counts in either mode describe collected observations, not unique runtime calls or a purity score.
 
 ## Prototype scope
 
-Cargo metadata discovers workspace packages, compilation targets, and the import names of workspace path dependencies. The prototype parses real Rust with `syn`, follows ordinary module files, inventories modules/types/functions/fields/inherent methods, and collects type paths and selected expression uses. Simple imports and re-exports support syntactic name matching within and between workspace packages. Imports and Cargo dependency declarations are not counted as uses themselves.
+In syntax mode, Cargo metadata discovers workspace packages, compilation targets, and the import names of workspace path dependencies. The extractor parses real Rust with `syn`, follows ordinary module files and supported [literal module paths](docs/module-paths.md), inventories modules/types/functions/fields/inherent methods, and collects type paths and selected expression uses. Simple imports and re-exports support syntactic name matching within and between workspace packages. Imports and Cargo dependency declarations are not counted as uses themselves.
 
-Public module glob re-exports such as `pub use generated::*` expose known public bindings for matching, including chains and cycles of these re-exports. Uses still point to the original definitions. Ambiguous names stay unresolved, explicit bindings take precedence, and private or restricted declarations are not promoted. Other glob imports and exports that need further name resolution remain incomplete; see the [GlassDB diagnosis](docs/design.md#missing-dependencies-on-glassdb-proto).
+Syntax mode handles public module glob re-exports such as `pub use generated::*` by exposing known public bindings for matching, including chains and cycles of these re-exports. Uses still point to the original definitions. Ambiguous names stay unresolved, explicit bindings take precedence, and private or restricted declarations are not promoted. Other glob imports and exports that need further name resolution remain incomplete in this mode; see the [GlassDB diagnosis](docs/design.md#missing-dependencies-on-glassdb-proto).
 
-This is not compiler analysis: matches are marked `syntactic_candidate` in detailed evidence; unresolved observations remain in coverage counts and detailed output. Method receivers and field accesses are not inferred, and macros, conditional compilation, trait impls, local shadowing, `#[path]`, and dependencies outside the workspace are incomplete or unsupported. Partial results cannot establish purity. There is no automatic encapsulation assessment or snapshot comparison yet; these remain design work.
+Syntax matches are marked `syntactic_candidate` in detailed evidence; unresolved observations remain in coverage counts and detailed output. This mode does not infer method receivers or field accesses; macros, conditional compilation, trait impls, local shadowing, and dependencies outside the workspace remain incomplete or unsupported.
+
+Semantic mode uses rust-analyzer `0.0.352` for declaration and body traversal, name resolution, receiver inference, and macro expansion. It retains trait implementations, member evidence, referenced external definitions, and classified local or generic bindings. Coverage depends on the recorded toolchain, targets, features, cfgs, and available build output; see [semantic analysis](docs/semantic-analysis.md). Requesting `--all` includes all collected data, without changing its coverage status. Neither mode establishes purity. Automatic encapsulation assessment and snapshot comparison remain design work.
 
 The CLI and JSON format are provisional. We refine the runnable project directly as the design develops.
