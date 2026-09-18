@@ -923,6 +923,8 @@ impl Uses<'_> {
                 line: span.start().line,
             },
             resolution: resolution.into(),
+            reason: None,
+            source_precision: None,
         });
     }
 }

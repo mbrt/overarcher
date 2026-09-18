@@ -1,6 +1,7 @@
 mod extract;
 mod html;
 mod model;
+mod semantic;
 mod serve;
 
 use model::{Exclusions, Level, Snapshot};
@@ -22,6 +23,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let mut format = String::from("text");
     let mut explicit_format = false;
     let mut serve_mode = false;
+    let mut semantic_mode = false;
+    let mut semantic_options = semantic::Options::default();
     let mut scope = None;
     let mut expand = Vec::new();
     let mut exclude = Vec::new();
@@ -38,7 +41,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         match arg.as_str() {
             "--help" | "-h" => {
                 println!(
-                    "overarcher [PROJECT | FILE.rs] [OPTIONS]\n\nDefault: the workspace's first level, with aggregate actual uses.\n\n  --expand BLOCK...               Open blocks, keeping siblings collapsed\n  --exclude PATTERN...            Exclude blocks, descendants, and connected uses\n  --level BLOCK                   Focus on a block's immediate children\n  --focus BLOCK                  Focus here after the starting level/expansion\n  --context incoming|outgoing|both  Reveal direct external neighbors\n  --context-expand BLOCK...       Open revealed neighbors without another hop\n  --remove BLOCK...               Remove boxes from view, retaining their uses\n  --kinds KIND...                 Show selected kinds; retain hidden kinds' uses\n  --format text|json|mermaid|html  Select output (default: text)\n  --serve                        Serve one local report; source clicks open editor + project\n  --details                      Include source evidence and coverage notes\n  --all                          Dump all remaining elements and observations\n\nBlocks accept exact IDs, package names, or unambiguous names/module paths.\nDeep expansion opens its ancestors too. --expand and --exclude can be repeated.\nExclusions match names, IDs, or module paths; * spans any characters and ? one.\nQuote wildcard patterns to keep your shell from expanding them.\nKinds: struct, enum, trait, type_alias, function, method, field; all resets, none keeps hierarchy.\nPackages, crates, modules, and ancestors of selected kinds remain navigable.\nHTML embeds the complete snapshot; options set its initial, reversible view.\nOpen the generated file locally to remove boxes, reveal context, and inspect evidence.\n\nExamples:\n  cargo run -- ~/priv/glassdb-rs\n  cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*'\n  cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans\n  cargo run -- ~/priv/glassdb-rs --level glassdb_storage\n  cargo run -- ~/priv/glassdb-rs --format html > /tmp/glassdb.html\n  cargo run -- ~/priv/glassdb-rs --serve\n\nPrototype: syntax-based observations, not compiler resolution or a purity verdict."
+                    "overarcher [PROJECT | FILE.rs] [OPTIONS]\n\nDefault: the workspace's first level, with aggregate actual uses.\n\n  --expand BLOCK...               Open blocks, keeping siblings collapsed\n  --exclude PATTERN...            Exclude blocks, descendants, and connected uses\n  --level BLOCK                   Focus on a block's immediate children\n  --focus BLOCK                  Focus here after the starting level/expansion\n  --context incoming|outgoing|both  Reveal direct external neighbors\n  --context-expand BLOCK...       Open revealed neighbors without another hop\n  --remove BLOCK...               Remove boxes from view, retaining their uses\n  --kinds KIND...                 Show selected kinds; retain hidden kinds' uses\n  --format text|json|mermaid|html  Select output (default: text)\n  --serve                        Serve one local report; source clicks open editor + project\n  --semantic                     Resolve uses with pinned rust-analyzer libraries\n  --allow-build                  Allow build scripts and proc macros (with --semantic)\n  --all-features                 Enable all Cargo features (with --semantic)\n  --features A,B                 Enable named Cargo features (with --semantic)\n  --cfg FLAG                     Add a cfg flag; repeat for more (with --semantic)\n  --target TRIPLE                Analyze a Cargo target triple (with --semantic)\n  --details                      Include source evidence and coverage notes\n  --all                          Dump all remaining elements and observations\n\nBlocks accept exact IDs, package names, or unambiguous names/module paths.\nDeep expansion opens its ancestors too. --expand and --exclude can be repeated.\nExclusions match names, IDs, or module paths; * spans any characters and ? one.\nQuote wildcard patterns to keep your shell from expanding them.\nKinds: struct, enum, trait, type_alias, function, method, field; all resets, none keeps hierarchy.\nPackages, crates, modules, and ancestors of selected kinds remain navigable.\nSemantic analysis includes workspace targets and benchmarks, excluding integration tests\nand cfg(test) code. Coverage is complete only for its recorded configuration; gaps remain visible.\nBuild scripts and procedural macros require --allow-build.\nHTML embeds the complete snapshot; options set its initial, reversible view.\nOpen the generated file locally to remove boxes, reveal context, and inspect evidence.\n\nExamples:\n  cargo run -- ~/priv/glassdb-rs\n  cargo run -- ~/priv/glassdb-rs --exclude 'glassdb-bench-*'\n  cargo run -- ~/priv/glassdb-rs --expand glassdb-storage glassdb-trans\n  cargo run -- ~/priv/glassdb-rs --level glassdb_storage\n  cargo run -- ~/priv/glassdb-rs --format html > /tmp/glassdb.html\n  cargo run -- ~/priv/glassdb-rs --serve\n  cargo run -- ~/priv/glassdb-rs --semantic --allow-build --serve\n  cargo run -- ~/priv/glassdb-rs --semantic --allow-build --cfg sim --format json --all\n\nDefault: partial syntax-based observations. --semantic selects semantic resolution.\nNeither analysis establishes a purity verdict."
                 );
                 return Ok(());
             }
@@ -121,6 +124,21 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                     .ok_or("--format needs text, json, mermaid, or html")?
             }
             "--serve" => serve_mode = true,
+            "--semantic" => semantic_mode = true,
+            "--allow-build" => semantic_options.allow_build = true,
+            "--all-features" => semantic_options.all_features = true,
+            "--features" => semantic_options.features.extend(
+                args.next()
+                    .ok_or("--features needs comma-separated feature names")?
+                    .split(',')
+                    .map(str::to_owned),
+            ),
+            "--cfg" => semantic_options
+                .cfg
+                .push(args.next().ok_or("--cfg needs a configuration flag")?),
+            "--target" => {
+                semantic_options.target = Some(args.next().ok_or("--target needs a target triple")?)
+            }
             "--details" => details = true,
             "--all" => all = true,
             _ if !arg.starts_with('-') && !input_set => {
@@ -162,7 +180,20 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let extract::Analysis {
         mut snapshot,
         source_root,
-    } = extract::analyze(&input)?;
+    } = if semantic_mode {
+        semantic::analyze(&input, &semantic_options)
+            .map_err(|error| format!("semantic analysis failed: {error:#}"))?
+    } else {
+        if semantic_options.allow_build
+            || semantic_options.all_features
+            || !semantic_options.features.is_empty()
+            || !semantic_options.cfg.is_empty()
+            || semantic_options.target.is_some()
+        {
+            return Err("semantic configuration options require --semantic".into());
+        }
+        extract::analyze(&input)?
+    };
     let scope = scope
         .as_deref()
         .map(|s| snapshot.select(s, "workspace"))
@@ -305,8 +336,9 @@ fn print_json(
     details: bool,
     exclusions: Option<&Exclusions>,
 ) -> Result<(), serde_json::Error> {
+    let analysis = html::analysis_status(snapshot);
     if all {
-        let mut output = serde_json::json!({"schema":"overarcher-prototype-1","analysis":"syntax-only","snapshot":snapshot});
+        let mut output = serde_json::json!({"schema":"overarcher-prototype-1","analysis":analysis.mode,"snapshot":snapshot});
         if let Some(exclusions) = exclusions {
             output["exclusions"] = serde_json::to_value(exclusions)?;
         }
@@ -321,14 +353,17 @@ fn print_json(
         .copied()
         .collect();
     let mut output = serde_json::json!({
-        "schema":"overarcher-prototype-1", "analysis":"syntax-only",
+        "schema":"overarcher-prototype-1", "analysis":analysis.mode,
         "scope":&snapshot.elements[&level.scope],
         "expanded":level.expanded,
         "view_removed":level.view_removed,
         "blocks":level.nodes.iter().map(|id| &snapshot.elements[id]).collect::<Vec<_>>(),
         "relationships":level.links.iter().map(|l|serde_json::json!({"from":l.from,"to":l.to,"kind":l.kind,"observations":l.evidence.len()})).collect::<Vec<_>>(),
-        "coverage":{"internal_observations":level.hidden_uses.len(),"unresolved_observations":level.unresolved_uses.len(),"notes":snapshot.limitations.len(),"complete":false},
+        "coverage":{"internal_observations":level.hidden_uses.len(),"unresolved_observations":level.unresolved_uses.len(),"notes":snapshot.limitations.len(),"complete":analysis.complete},
     });
+    if let Some(metadata) = &snapshot.analysis {
+        output["analysis_metadata"] = metadata.clone();
+    }
     if let Some(context) = &level.context {
         output["context"] = serde_json::to_value(context)?;
         output["roots"] = serde_json::to_value(&level.roots)?;
@@ -354,7 +389,8 @@ fn print_json(
 }
 
 fn print_text(snapshot: &Snapshot, level: &Level, all: bool, details: bool) {
-    println!("Overarcher · syntax-only · {}\n", level.scope);
+    let analysis = html::analysis_status(snapshot);
+    println!("Overarcher · {} · {}\n", analysis.label, level.scope);
     if let Some(kinds) = &level.kinds {
         println!(
             "Displayed kinds: {} (hierarchy retained; hidden kinds keep their uses).\n",
@@ -434,9 +470,37 @@ fn print_text(snapshot: &Snapshot, level: &Level, all: bool, details: bool) {
         );
     }
     println!(
-        "Partial analysis; {} coverage notes. Use --details for evidence and limitations.",
+        "{} {} coverage notes. Use --details for evidence and limitations.",
+        analysis.summary,
         snapshot.limitations.len()
     );
+    if let Some(metadata) = &snapshot.analysis {
+        let targets = metadata["targets"].as_array();
+        println!(
+            "Snapshot: {} recorded Cargo targets; {} unresolved observations before view exclusions.",
+            targets.map_or(0, Vec::len),
+            metadata["unresolved_observations"].as_u64().unwrap_or(0)
+        );
+        if metadata["tests"] == false {
+            println!("Integration tests and cfg(test) code excluded.");
+        }
+        if details || all {
+            println!("Recorded configuration:");
+            for entry in metadata["configuration"].as_array().into_iter().flatten() {
+                if let Some(entry) = entry.as_str() {
+                    println!("  - {entry}");
+                }
+            }
+            for target in targets.into_iter().flatten() {
+                println!(
+                    "  - target {}: features {}; cfg {}",
+                    target["id"].as_str().unwrap_or("unknown"),
+                    target["features"],
+                    target["cfg"]
+                );
+            }
+        }
+    }
     if details || all {
         for limitation in &snapshot.limitations {
             println!("  - {limitation}");
@@ -454,6 +518,20 @@ fn print_use(usage: &model::ActualUse) {
         usage.source.line,
         usage.spelling
     );
+    if let Some(precision) = &usage.source_precision {
+        let source = match precision.as_str() {
+            "exact" => "exact source location",
+            "macro_callsite" => "macro call site (expanded code)",
+            precision => precision,
+        };
+        println!(
+            "    Resolution: {}; source: {source}.",
+            usage.resolution.replace('_', " ")
+        );
+    }
+    if let Some(reason) = &usage.reason {
+        println!("    {reason}");
+    }
 }
 
 fn print_blocks(
@@ -525,7 +603,19 @@ fn label<'a>(id: &'a str, level: &Level) -> &'a str {
 }
 
 fn print_mermaid(snapshot: &Snapshot, level: &Level, all: bool) {
-    println!("flowchart LR\n  %% Partial syntax analysis; no purity verdict.");
+    let analysis = html::analysis_status(snapshot);
+    println!(
+        "flowchart LR\n  %% {}. {} No purity verdict.",
+        analysis.label, analysis.summary
+    );
+    if let Some(metadata) = &snapshot.analysis {
+        println!(
+            "  %% Snapshot: {} recorded Cargo targets; {} unresolved observations before view exclusions; {} coverage notes.",
+            metadata["targets"].as_array().map_or(0, Vec::len),
+            metadata["unresolved_observations"].as_u64().unwrap_or(0),
+            snapshot.limitations.len()
+        );
+    }
     let mut ids: BTreeSet<String> = if all {
         snapshot.elements.keys().cloned().collect()
     } else {

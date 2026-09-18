@@ -1,0 +1,7 @@
+[package]
+name = "semantic-generated"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+semantic-macros = { path = "../macros" }

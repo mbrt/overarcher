@@ -26,6 +26,10 @@ pub struct ActualUse {
     pub target_member: Option<String>,
     pub source: Source,
     pub resolution: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub source_precision: Option<String>,
 }
 
 #[derive(Clone, Default, Serialize)]
@@ -33,6 +37,8 @@ pub struct Snapshot {
     pub elements: BTreeMap<String, Element>,
     pub uses: Vec<ActualUse>,
     pub limitations: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub analysis: Option<serde_json::Value>,
 }
 
 #[derive(Serialize)]

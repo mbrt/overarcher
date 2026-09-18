@@ -1,0 +1,3 @@
+[workspace]
+members = ["generated", "macros"]
+resolver = "2"

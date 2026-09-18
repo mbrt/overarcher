@@ -1,0 +1,6 @@
+[workspace]
+members = ["provider", "consumer"]
+resolver = "2"
+
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(sim)'] }

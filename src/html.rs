@@ -9,6 +9,43 @@ pub struct SourceNavigation {
     pub token: String,
 }
 
+#[derive(serde::Serialize)]
+pub struct AnalysisStatus {
+    pub mode: &'static str,
+    pub label: String,
+    pub complete: bool,
+    pub summary: &'static str,
+}
+
+pub fn analysis_status(snapshot: &Snapshot) -> AnalysisStatus {
+    let Some(metadata) = &snapshot.analysis else {
+        return AnalysisStatus {
+            mode: "syntax-only",
+            label: "syntax-only".into(),
+            complete: false,
+            summary: "Partial syntax analysis.",
+        };
+    };
+    // Completeness belongs to the original analysis, not the current projection.
+    // Removing unresolved evidence from a view must never make it complete.
+    let complete = metadata["complete"].as_bool() == Some(true);
+    let backend = metadata["backend"].as_str().unwrap_or("semantic backend");
+    let version = metadata["version"]
+        .as_str()
+        .map(|version| format!(" {version}"))
+        .unwrap_or_default();
+    AnalysisStatus {
+        mode: "semantic",
+        label: format!("semantic · {backend}{version}"),
+        complete,
+        summary: if complete {
+            "Complete for the recorded configuration."
+        } else {
+            "Partial semantic analysis."
+        },
+    }
+}
+
 pub fn render(
     snapshot: &Snapshot,
     level: &Level,
@@ -24,6 +61,7 @@ pub fn render(
     let data = serde_json::to_string(&serde_json::json!({
         "snapshot": snapshot,
         "snapshot_id": snapshot_id,
+        "analysis_status": analysis_status(snapshot),
         "project": project,
         "source_root": source_root.display().to_string(),
         "source_path_style": if cfg!(windows) { "windows" } else { "unix" },

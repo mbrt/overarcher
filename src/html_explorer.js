@@ -1,6 +1,7 @@
 // Interactive snapshot prototype; source extraction stays in Rust.
 const payload = JSON.parse(document.getElementById('snapshot').textContent);
 const model = OverarcherModel.index(payload.snapshot), elements = payload.snapshot.elements;
+const analysis = payload.analysis_status;
 const initialState = () => ({scope: payload.initial.scope, expanded: new Set(payload.initial.expanded), patterns: [...payload.initial.patterns], kinds: payload.initial.kinds == null ? null : [...payload.initial.kinds], context: payload.initial.context ? structuredClone(payload.initial.context) : null, viewRemoved: new Set(payload.initial.view_removed || [])});
 let state = initialState(), view, selection = null, camera, bounds;
 const undoHistory = [];
@@ -399,6 +400,12 @@ function evidenceList(container, ids) {
   for (const id of ids.slice(0, limit)) {
     const use = payload.snapshot.uses[id], row = element('div', undefined, 'evidence');
     row.append(element('strong', use.kind.replaceAll('_', ' ')), element('div', use.spelling), sourceLink(use.source, id), element('div', `${use.member || use.from} → ${use.target_member || use.to || 'unresolved'}`, 'path'));
+    if (use.source_precision) {
+      const precision = use.source_precision === 'exact' ? 'exact source location'
+        : use.source_precision === 'macro_callsite' ? 'macro call site (expanded code)' : use.source_precision;
+      row.append(element('div', `Resolution: ${use.resolution.replaceAll('_', ' ')}; source: ${precision}.`, 'muted'));
+    }
+    if (use.reason) row.append(element('div', use.reason, 'muted'));
     container.append(row);
   }
   if (ids.length > limit) container.append(element('p', `Showing the first ${limit} of ${count(ids.length)} observations. Export view JSON for all evidence.`, 'muted'));
@@ -467,6 +474,29 @@ function search() {
   }
   results.append(element('small', matches.length ? `${matches.length} matches${matches.length > 15 ? ' · showing first 15' : ''}` : 'No matches. Try all element kinds or restore excluded components.'));
 }
+function renderCoverage() {
+  const coverage = $('coverage'), metadata = payload.snapshot.analysis;
+  coverage.replaceChildren(element('p', analysis.label));
+  coverage.append(element('p', `${count(view.hidden.length)} observations inside collapsed components.`));
+  coverage.append(button(`${count(view.unresolved.length)} unresolved observations in this view`, () => { select({unresolved: true}); }));
+  if (!metadata) {
+    coverage.append(element('p', 'Partial syntax analysis. Counts include scanned targets and conditional alternatives; they do not establish purity.', 'muted'));
+    return;
+  }
+  coverage.append(element('p', analysis.summary));
+  coverage.append(element('p', `${count(metadata.unresolved_observations)} unresolved observations in the full snapshot; ${count(payload.snapshot.limitations.length)} coverage notes.`, 'muted'));
+  if (metadata.tests === false) coverage.append(element('p', 'Integration tests and cfg(test) code excluded.', 'muted'));
+  const configuration = element('details');
+  configuration.append(element('summary', `Recorded configuration (${count(metadata.targets.length)} Cargo targets)`));
+  for (const entry of metadata.configuration) configuration.append(element('p', entry, 'path'));
+  for (const target of metadata.targets) {
+    const details = element('details');
+    details.append(element('summary', target.id), element('p', `Features: ${target.features.join(', ') || '(none)'}`, 'path'), element('p', `cfg: ${target.cfg.join(', ') || '(none)'}`, 'path'));
+    configuration.append(details);
+  }
+  coverage.append(configuration);
+}
+
 function render(message = '') {
   const focused = document.activeElement;
   const focusedId = focused?.dataset.node;
@@ -496,9 +526,7 @@ function render(message = '') {
   $('exclusion-summary').textContent = `This file starts with ${count(view.removed.size)} elements and ${count(view.removedObservations)} observations excluded.`;
   for (const input of $('kinds').querySelectorAll('input')) input.checked = state.kinds == null || state.kinds.includes(input.value);
   $('kind-summary').textContent = state.kinds == null ? 'All kinds shown.' : `Selected: ${state.kinds.length ? state.kinds.join(', ') : 'hierarchy only'}. Observations retained.`;
-  $('coverage').replaceChildren(element('p', `${count(view.hidden.length)} observations inside collapsed components.`));
-  $('coverage').append(button(`${count(view.unresolved.length)} unresolved observations`, () => { select({unresolved: true}); }));
-  $('coverage').append(element('p', 'Partial syntax analysis. Counts include scanned targets and conditional alternatives; they do not establish purity.', 'muted'));
+  renderCoverage();
   $('status').textContent = message || 'Snapshot loaded. Focus, context and removal shape this view; run Overarcher again to refresh source analysis.';
   draw(); inspect(); search();
   if (focusedId) {
@@ -660,13 +688,14 @@ $('source-editor').onchange = inspect;
 $('export').onclick = () => {
   const evidence = [...new Set([...view.links.flatMap(l => l.evidence), ...view.unresolved])].sort((a, b) => a - b);
   const output = {
-    schema: 'overarcher-prototype-1', analysis: 'syntax-only', scope: elements[view.scope],
+    schema: 'overarcher-prototype-1', analysis: analysis.mode, scope: elements[view.scope],
     expanded: [...view.expanded].sort(), blocks: [...view.visible].sort().map(id => elements[id]), relationships: view.links,
     evidence: Object.fromEntries(evidence.map(id => [id, payload.snapshot.uses[id]])),
     exclusions: {patterns: state.patterns, matched_roots: view.matchedRoots, removed_elements: view.removed.size, removed_observations: view.removedObservations},
-    coverage: {internal_observations: view.hidden.length, unresolved_observations: view.unresolved.length, notes: payload.snapshot.limitations.length, complete: false},
+    coverage: {internal_observations: view.hidden.length, unresolved_observations: view.unresolved.length, notes: payload.snapshot.limitations.length, complete: analysis.complete},
     limitations: payload.snapshot.limitations,
   };
+  if (payload.snapshot.analysis) output.analysis_metadata = payload.snapshot.analysis;
   output.context = view.context; output.roots = view.roots; output.view_removed = view.removalRoots;
   if (state.kinds != null) output.kinds = [...state.kinds].sort();
   const url = URL.createObjectURL(new Blob([JSON.stringify(output, null, 2)], {type: 'application/json'}));
