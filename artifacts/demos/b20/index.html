@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GlassDB · Complete semantic reports</title>
+<style>
+:root {font:16px/1.6 system-ui,sans-serif;color:#20343b;background:#f4f6f5}
+* {box-sizing:border-box} body {margin:0;padding:28px 18px}
+main {max-width:920px;margin:auto;background:white;border:1px solid #d7e0dc;border-radius:10px;padding:30px}
+h1 {font-size:28px;line-height:1.25;margin:8px 0 18px} h2 {font-size:19px;margin-top:26px}
+p {margin:12px 0} a {color:#075f54;overflow-wrap:anywhere} code {font-size:.88em;overflow-wrap:anywhere}
+.badge {color:#21685b;background:#e5f2ee;padding:4px 9px;border-radius:4px;font-size:14px}
+.reports {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+.report {padding:19px;border:1px solid #c8dad4;border-radius:8px;background:#f4faf7}
+.report h2 {margin:0 0 12px}.count {font-size:26px;font-weight:650;line-height:1.2}
+.launch {display:inline-block;margin-top:12px;padding:9px 14px;background:#137d73;color:white;border-radius:6px;text-decoration:none}
+small,.muted {color:#61736e} li {margin:10px 0}.feedback {border-top:1px solid #d7e0dc;padding-top:16px;margin-top:24px}
+pre {white-space:pre-wrap;background:#f4f6f5;border-radius:6px;padding:14px;line-height:1.5}
+a:focus-visible {outline:3px solid #137d73;outline-offset:3px}
+@media(max-width:600px) {body{padding:12px}main{padding:18px}.reports{grid-template-columns:1fr}h1{font-size:24px}}
+</style>
+<main>
+<span class="badge">B20 · Feature review</span>
+<h1>GlassDB reports with complete semantic coverage</h1>
+<p>The original syntax report had <strong>46,432 unresolved observations</strong>.
+The new backend resolves methods, fields, trait implementations, and generated bodies.
+Both prepared reports below have <strong>zero unresolved observations and zero coverage gaps</strong>.</p>
+<p>These are actual GlassDB snapshots at revision <code>774925b4</code>, with native and simulation configurations kept separate.
+Tests and the separate fuzz workspace are excluded. Counts include observations from generated code and different Cargo roots.</p>
+<p class="muted">Extraction candidate: <code>4fe7f5f7413ac650c4ce618012eea752d0d2d2ac</code>.</p>
+<div class="reports">
+  <section class="report"><h2>Native · all features</h2><div class="count">94,463 observations</div>
+  <p>All 16 non-test workspace targets, including the three benchmarks and feature-gated protobuf generator.</p>
+  <p><strong>Complete</strong> · 0 unresolved · 0 gaps</p><a class="launch" href="native.html">Explore native report →</a></section>
+  <section class="report"><h2>Simulation</h2><div class="count">96,304 observations</div>
+  <p>All ten workspace libraries and the supported cache benchmark, with simulation features and cfgs enabled.</p>
+  <p><strong>Complete</strong> · 0 unresolved · 0 gaps</p><a class="launch" href="sim.html">Explore simulation report →</a></section>
+</div>
+<p class="muted">The reports contain the full snapshots. They unpack locally in a modern browser; no server or new analysis is needed.</p>
+<h2>What to review</h2>
+<ol>
+  <li>Open either report. Under <strong>Analysis coverage</strong>, confirm “Complete for the recorded configuration,” zero unresolved uses, and zero notes. Expand its configuration to see the exact Cargo roots.</li>
+  <li>Use <strong>Find a component</strong> to locate <code>structural_intent::StructuralIntent</code>. Select the storage definition, choose <strong>Focus here</strong>, and reveal outgoing context. Click a relationship to inspect concrete method/field targets and source lines.</li>
+  <li>Compare the profiles using <code>glassdb_concurr::rt</code>: native and simulation runtime bodies belong to their respective report. Generated evidence is labelled with its macro source precision.</li>
+</ol>
+<h2>Run the current checkout</h2>
+<p>The original command still selects the syntax extractor. Add the semantic and execution flags for the complete native profile:</p>
+<pre><code>cd /tmp/overarcher-b20
+cargo run --quiet --locked -- ~/priv/glassdb-rs \
+  --semantic --allow-build --all-features --serve</code></pre>
+<p>Analysis took about five minutes per profile on this machine. To serve the already prepared snapshot immediately, with project-aware source navigation, use the <a href="README.md#prepared-local-server">prepared local server</a>.</p>
+<h2>Verification and limits</h2>
+<p>All 33 Rust checks passed, including generated-method and anonymous-constant identity, implicit language and formatting calls, field uses, retained partial output, execution opt-in, target isolation, and source navigation. See the <a href="../../../docs/research/glassdb-semantic-results.md">measured results</a> and <a href="../../../docs/tasks/b20.md">independent review record</a>.</p>
+<p>Completeness applies to the recorded source and configurations. Inactive code and dependency implementation bodies are outside the report. Trait resolution does not prove a dynamic receiver. Generated expressions link to macro input rather than a physical generated-expression span. Static report source links open files; the prepared server also opens their project.</p>
+<p>Unsupported lexical macro shadowing produces partial output and skips the substituted expansion. Neither GlassDB profile encountered this limitation.</p>
+<p class="feedback"><strong>Feedback requested:</strong> Accept B20 if these reports provide the GlassDB coverage and evidence you need, or identify the behavior to change. The feature remains on its review branch until acceptance.</p>
+</main>
+</html>

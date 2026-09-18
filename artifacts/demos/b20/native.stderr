@@ -1,0 +1,113 @@
+semantic: discovering sysroot
+semantic: querying project metadata
+semantic: cargo metadata: started
+semantic: cargo metadata: started
+semantic: cargo metadata:     Blocking waiting for file lock on package cache
+semantic: cargo metadata: finished
+semantic: cargo metadata: finished
+semantic: build script proc-macro2 run
+semantic: build script quote run
+semantic: build script libc run
+semantic: build script aws-lc-sys run
+semantic: build script anyhow run
+semantic: build script aws-lc-rs run
+semantic: build script rustversion run
+semantic: build script ring run
+semantic: build script zmij run
+semantic: build script proc-macro2 run
+semantic: build script prettyplease run
+semantic: build script crossbeam-utils run
+semantic: build script rustls run
+semantic: build script getrandom run
+semantic: build script serde run
+semantic: build script crc32fast run
+semantic: build script serde_json run
+semantic: build script icu_normalizer_data run
+semantic: build script serde_core run
+semantic: build script rayon-core run
+semantic: build script getrandom run
+semantic: proc-macro clap_derive built
+semantic: build script rustix run
+semantic: build script icu_properties_data run
+semantic: build script zerocopy run
+semantic: build script libm run
+semantic: build script quote run
+semantic: build script httparse run
+semantic: build script portable-atomic run
+semantic: build script thiserror run
+semantic: build script alloca run
+semantic: build script parking_lot_core run
+semantic: build script aws-types run
+semantic: proc-macro prost-derive built
+semantic: proc-macro rustversion built
+semantic: build script generic-array run
+semantic: build script num-traits run
+semantic: proc-macro yoke-derive built
+semantic: proc-macro zerofrom-derive built
+semantic: proc-macro tokio-macros built
+semantic: proc-macro zerovec-derive built
+semantic: proc-macro displaydoc built
+semantic: proc-macro thiserror-impl built
+semantic: proc-macro serde_derive built
+semantic: proc-macro futures-macro built
+semantic: proc-macro async-trait built
+semantic: proc-macro tracing-attributes built
+semantic: proc-macro pin-project-internal built
+semantic: proc-macro aws-smithy-runtime-api-macros built
+semantic: proc-macro zerocopy-derive built
+semantic: build script libc run
+Analyzing glassdb_backend_gcs (lib)
+Analyzed glassdb_backend_gcs: 1499 observations, 0 unresolved, 0 coverage notes (69.3s)
+Analyzing glassdb_backend_s3 (lib)
+Analyzed glassdb_backend_s3: 2924 observations, 0 unresolved, 0 coverage notes (37.8s)
+Analyzing glassdb_backend (lib)
+Analyzed glassdb_backend: 6289 observations, 0 unresolved, 0 coverage notes (11.3s)
+Analyzing backendbench (bin)
+Analyzed backendbench: 682 observations, 0 unresolved, 0 coverage notes (32.0s)
+Analyzing perfbench (bin)
+Analyzed perfbench: 7815 observations, 0 unresolved, 0 coverage notes (19.7s)
+Analyzing glassdb_bench_scale (lib)
+Analyzed glassdb_bench_scale: 1424 observations, 0 unresolved, 0 coverage notes (2.9s)
+Analyzing glassdb_concurr (lib)
+Analyzed glassdb_concurr: 5044 observations, 0 unresolved, 0 coverage notes (19.7s)
+Analyzing glassdb_data (lib)
+Analyzed glassdb_data: 3548 observations, 0 unresolved, 0 coverage notes (3.7s)
+Analyzing regen-proto (bin)
+Analyzed regen-proto: 48 observations, 0 unresolved, 0 coverage notes (0.7s)
+Analyzing glassdb_proto (lib)
+Analyzed glassdb_proto: 6370 observations, 0 unresolved, 0 coverage notes (6.2s)
+Analyzing cache (bench)
+Analyzed cache: 232 observations, 0 unresolved, 0 coverage notes (1.7s)
+Analyzing glassdb_storage (lib)
+Analyzed glassdb_storage: 21275 observations, 0 unresolved, 0 coverage notes (34.5s)
+Analyzing glassdb_trans (lib)
+Analyzed glassdb_trans: 29283 observations, 0 unresolved, 0 coverage notes (58.5s)
+Analyzing diagnostics (bench)
+Analyzed diagnostics: 1651 observations, 0 unresolved, 0 coverage notes (8.4s)
+Analyzing transactions (bench)
+Analyzed transactions: 1904 observations, 0 unresolved, 0 coverage notes (8.2s)
+Analyzing glassdb (lib)
+Analyzed glassdb: 4475 observations, 0 unresolved, 0 coverage notes (15.9s)
+	Command being timed: "target/debug/overarcher /home/mbrt/priv/glassdb-rs --semantic --allow-build --all-features --all --format json"
+	User time (seconds): 339.74
+	System time (seconds): 1.19
+	Percent of CPU this job got: 100%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:37.73
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1371152
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 29
+	Minor (reclaiming a frame) page faults: 451007
+	Voluntary context switches: 47438
+	Involuntary context switches: 13770
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 124584
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
