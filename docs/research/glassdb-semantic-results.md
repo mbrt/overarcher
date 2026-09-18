@@ -73,8 +73,10 @@ those constants distinct. A public-API guard retains unsupported lexical macro
 calls as unresolved, omits their unreliable expansions, and makes affected
 reports partial; the vendored derive-body patch is unchanged. The compiler-valid
 shadowing regression proves the lexical bindings and verifies retained gaps
-and supported unshadowed/qualified controls. The semantic guide records the
-remaining inference limitation in affected partial reports.
+and supported unshadowed/qualified controls. Third review extended this guard
+to generated definitions and calls with overlapping source spans, such as
+separate derives on one input. The semantic guide records the remaining
+inference limitation in affected partial reports.
 
 ## Reproduction and preserved data
 
@@ -116,11 +118,12 @@ and configuration, not a performance guarantee.
 
 ## Regression checks
 
-All 32 Rust checks passed: six loader unit tests, six semantic integration tests,
-and the 20 existing report, view, module-path, and source-navigation tests. All
-six semantic tests passed together against the corrected collector in 320.01
-seconds. The other checks passed on the unchanged loader/UI/source-navigation
-code before these collector corrections.
+All 33 Rust checks passed: six loader unit tests, one macro-order unit test,
+six semantic integration tests, and the 20 existing report, view, module-path,
+and source-navigation tests. The six semantic tests passed together in 320.01
+seconds; after the last guard correction, the extended shadowing regression
+passed again in 29.52 seconds, along with 12 lexical-order boundary cases in
+the new unit test. The other checks cover unchanged product code.
 
 Fixture coverage includes distinct contexts for shared target source, Cargo
 features/cfgs and test exclusions, generated build/proc-macro output, per-invocation

@@ -16,10 +16,10 @@ workspace. The prerequisite passed review at `18a9dfd`, integrated as `5ba3cad`,
 completed cleanup. B20 is being verified in `/tmp/overarcher-b20`, branch
 `backlog/b20-glassdb-semantic`, base `21ce454`, owned by the coordinator.
 The approved patch is committed at `b2512f4`, with main's decisions combined at
-`d8e120e`. Independent reviews found six initial defects and two further issues;
-all are implemented at `3e6a37d`, `179995a`, `b800adb`, and `9e80fbc`. All six
-semantic tests pass together, and 32 Rust checks pass in total. Final extraction
-from `9e80fbc` records 94,463 observations across 16 native roots and 96,304 across
+`d8e120e`. Independent reviews found nine defects; all are implemented at
+`3e6a37d`, `179995a`, `b800adb`, `9e80fbc`, and `4fe7f5f`. All 33 Rust checks
+pass, including the final generated-macro ordering regression. Final extraction
+from `4fe7f5f` records 94,463 observations across 16 native roots and 96,304 across
 11 simulation roots, both with zero unresolved observations and zero coverage
 gaps. The source-case audit and runnable demo in `artifacts/demos/b20/` retain
 the exact verified report bytes. Final independent re-review precedes feature

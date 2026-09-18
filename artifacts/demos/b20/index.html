@@ -27,7 +27,7 @@ The new backend resolves methods, fields, trait implementations, and generated b
 Both prepared reports below have <strong>zero unresolved observations and zero coverage gaps</strong>.</p>
 <p>These are actual GlassDB snapshots at revision <code>774925b4</code>, with native and simulation configurations kept separate.
 Tests and the separate fuzz workspace are excluded. Counts include observations from generated code and different Cargo roots.</p>
-<p class="muted">Extraction candidate: <code>9e80fbc0de34cf490e8a6c7c40030e4582c5e4d1</code>.</p>
+<p class="muted">Extraction candidate: <code>4fe7f5f7413ac650c4ce618012eea752d0d2d2ac</code>.</p>
 <div class="reports">
   <section class="report"><h2>Native · all features</h2><div class="count">94,463 observations</div>
   <p>All 16 non-test workspace targets, including the three benchmarks and feature-gated protobuf generator.</p>
@@ -50,7 +50,7 @@ cargo run --quiet --locked -- ~/priv/glassdb-rs \
   --semantic --allow-build --all-features --serve</code></pre>
 <p>Analysis took about five minutes per profile on this machine. To serve the already prepared snapshot immediately, with project-aware source navigation, use the <a href="README.md#prepared-local-server">prepared local server</a>.</p>
 <h2>Verification and limits</h2>
-<p>All 32 Rust checks passed, including generated-method and anonymous-constant identity, implicit language and formatting calls, field uses, retained partial output, execution opt-in, target isolation, and source navigation. See the <a href="../../../docs/research/glassdb-semantic-results.md">measured results</a> and <a href="../../../docs/tasks/b20.md">independent review record</a>.</p>
+<p>All 33 Rust checks passed, including generated-method and anonymous-constant identity, implicit language and formatting calls, field uses, retained partial output, execution opt-in, target isolation, and source navigation. See the <a href="../../../docs/research/glassdb-semantic-results.md">measured results</a> and <a href="../../../docs/tasks/b20.md">independent review record</a>.</p>
 <p>Completeness applies to the recorded source and configurations. Inactive code and dependency implementation bodies are outside the report. Trait resolution does not prove a dynamic receiver. Generated expressions link to macro input rather than a physical generated-expression span. Static report source links open files; the prepared server also opens their project.</p>
 <p>Unsupported lexical macro shadowing produces partial output and skips the substituted expansion. Neither GlassDB profile encountered this limitation.</p>
 <p class="feedback"><strong>Feedback requested:</strong> Accept B20 if these reports provide the GlassDB coverage and evidence you need, or identify the behavior to change. The feature remains on its review branch until acceptance.</p>

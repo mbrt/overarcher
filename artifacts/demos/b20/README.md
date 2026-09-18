@@ -12,7 +12,7 @@ GlassDB build/macro execution, and the pinned backend patch. This final review
 concerns the implemented behavior.
 
 The extraction code is recorded at
-`9e80fbc0de34cf490e8a6c7c40030e4582c5e4d1`, including the approved backend patch
+`4fe7f5f7413ac650c4ce618012eea752d0d2d2ac`, including the approved backend patch
 and corrections from independent review. The final reviewed
 candidate and outcome are recorded in
 [the B20 task](../../../docs/tasks/b20.md). Human acceptance is pending.
@@ -92,10 +92,13 @@ directly comparable to the old syntax report that included tests and mixed cfgs.
 
 ## Verification
 
-All 32 Rust tests passed, including all six semantic regressions on the corrected
-extractor. They cover distinct generated methods, path kinds, implicit language
+All 33 Rust checks passed, including six semantic regressions. The extended
+shadowing regression and new ordering unit test passed after the last guard
+correction; the other checks cover unchanged product code. They cover distinct
+generated methods, path kinds, implicit language
 and formatting calls, tuple-pattern fields, mutable/immutable dereferencing,
-anonymous-constant identities, and partial output for unsupported lexical macros.
+anonymous-constant identities, and partial output for unsupported lexical macros,
+including ambiguous generated bindings from separate derives at one input span.
 The derived-body test proves the concrete generated call to a handwritten field
 method, and ordinary deep AST nesting no longer consumes the macro-expansion
 limit. Other checks cover retained unresolved uses,
