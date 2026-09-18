@@ -29,3 +29,7 @@ ra_ap_span = "=0.0.352"
 ra_ap_syntax = "=0.0.352"
 ra_ap_vfs = "=0.0.352"
 rustc-hash = "2.1"
+
+[patch.crates-io]
+# Preserve built-in derive bodies for local source; see docs/rust-analyzer-patch.md.
+ra_ap_hir_def = { path = "vendor/ra_ap_hir_def" }

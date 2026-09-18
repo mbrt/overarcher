@@ -14,6 +14,8 @@ The default mode collects partial syntax-based observations. Add `--semantic` to
 
 Building Overarcher requires Rust 1.98; semantic analysis also needs the matching `rust-src` component. See the [semantic analysis guide](docs/semantic-analysis.md) for setup and coverage details.
 
+The pinned backend includes a [small documented patch](docs/rust-analyzer-patch.md) that preserves built-in derive bodies for workspace crates and path dependencies, allowing their generated calls to appear in the report.
+
 ## Play with the project
 
 ```sh

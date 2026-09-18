@@ -1,0 +1,11 @@
+--- ra_ap_hir_def/src/nameres/collector.rs
++++ ra_ap_hir_def/src/nameres/collector.rs
+@@ -1597,6 +1597,8 @@
+                                         }
+ 
+                                         if super::enable_builtin_derive_fast_path()
++                                            // Retain source bodies for local analysis roots.
++                                            && !self.def_map.krate.data(self.db).origin.is_local()
+                                             && let MacroDefKind::BuiltInDerive(_, builtin_derive) =
+                                                 def_id.kind
+                                             && crate::builtin_derive::has_builtin_derive_impl(

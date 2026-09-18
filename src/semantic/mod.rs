@@ -21,6 +21,10 @@ pub use load::Options;
 
 pub fn analyze(input: &Path, options: &Options) -> anyhow::Result<Analysis> {
     let mut workspace = load::load(input, options)?;
+    workspace.configuration.push(
+        "Backend patch local-derived-bodies: full builtin derive expansions for workspace and path crates"
+            .to_owned(),
+    );
     let targets = workspace.targets().to_vec();
     let mut snapshot = Snapshot::default();
     snapshot.insert("workspace", None, "workspace", "workspace", None);
@@ -102,6 +106,7 @@ pub fn analyze(input: &Path, options: &Options) -> anyhow::Result<Analysis> {
         .count();
     snapshot.analysis = Some(serde_json::json!({
         "backend": "rust-analyzer", "version": "0.0.352",
+        "patches": ["local-derived-bodies"],
         "complete": unresolved == 0 && snapshot.limitations.is_empty(),
         "unresolved_observations": unresolved,
         "configuration": workspace.configuration,

@@ -54,6 +54,10 @@ impl Workspace {
         assert_eq!(report["analysis"], "semantic");
         assert_eq!(report["snapshot"]["analysis"]["backend"], "rust-analyzer");
         assert_eq!(report["snapshot"]["analysis"]["version"], "0.0.352");
+        assert_eq!(
+            report["snapshot"]["analysis"]["patches"],
+            serde_json::json!(["local-derived-bodies"])
+        );
         assert!(report["snapshot"]["analysis"]["complete"].is_boolean());
         report
     }
@@ -180,8 +184,21 @@ fn assert_runtime(report: &Value, selected: &str, excluded: &str, file: &str) {
 fn semantic_observes_members_impl_bodies_globs_values_and_macro_expansions() {
     let _analysis = ANALYSIS.lock().unwrap_or_else(|error| error.into_inner());
     let workspace = Workspace::copy("core");
-    let report = workspace.analyze(&[]);
     let consumer = "consumer/src/lib.rs";
+    // Ordinary syntax nesting must not consume the macro-expansion depth limit.
+    let nested_call = format!(
+        "{}semantic_provider::records::make_record(){}",
+        "(".repeat(160),
+        ")".repeat(160)
+    );
+    workspace.write(
+        consumer,
+        &format!(
+            "{}\n#[allow(unused_parens)]\npub fn deep_ordinary_source() -> Record {{\n    {nested_call}\n}}\n",
+            workspace.read(consumer)
+        ),
+    );
+    let report = workspace.analyze(&[]);
 
     let call = edge(&report, "direct_edges", "method_call", "amount");
     assert_source_line(&workspace, call, consumer, "record.amount() + record.value");
@@ -273,6 +290,34 @@ fn semantic_observes_members_impl_bodies_globs_values_and_macro_expansions() {
             .as_u64()
             .is_some_and(|line| line > 0)
     );
+
+    // The derived body calls the field's handwritten implementation, even
+    // though nothing in the fixture explicitly invokes CloneHolder::clone.
+    let derived = edge(&report, "CloneHolder", "method_call", "clone");
+    assert_eq!(derived["resolution"], "semantic");
+    assert_eq!(derived["source_precision"], "macro_callsite");
+    assert!(endpoint_has_name(
+        &report,
+        derived["target_member"].as_str(),
+        "CloneLeaf"
+    ));
+    assert_source_line(
+        &workspace,
+        derived,
+        "provider/src/derived.rs",
+        "pub struct CloneHolder",
+    );
+    assert_source_line(
+        &workspace,
+        target(&report, derived).unwrap(),
+        "provider/src/derived.rs",
+        "fn clone(&self)",
+    );
+
+    let deep = edge(&report, "deep_ordinary_source", "call", "make_record");
+    assert_eq!(deep["resolution"], "semantic");
+    assert_eq!(deep["source_precision"], "exact");
+    assert_source_line(&workspace, deep, consumer, &nested_call);
     assert!(
         uses(&report).iter().all(|usage| {
             target(&report, usage).is_none_or(|target| target["name"] != "UnusedImport")

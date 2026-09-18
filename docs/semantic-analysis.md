@@ -24,6 +24,15 @@ The `ra_ap_*` library dependencies are pinned to `0.0.352`. Their interfaces are
 unstable; keep Overarcher's checked-in `Cargo.lock` with this compatible
 dependency set when reproducing a report, including its transitive versions.
 
+The pinned backend includes the `local-derived-bodies` patch. Built-in derives
+such as `Clone` use rust-analyzer's full macro expansion for local crates so that
+their generated bodies and field calls can be analyzed. This includes workspace
+members and path dependencies outside the workspace. Registry and Git dependencies,
+and the sysroot, retain rust-analyzer's optimized synthetic implementations.
+The [patch maintenance notes](rust-analyzer-patch.md) document the change and its
+verification. The upstream version remains `0.0.352`; report metadata records
+`patches: ["local-derived-bodies"]` alongside it.
+
 Loading the analyzed workspace also uses Cargo's `--locked` mode. Prepare its
 `Cargo.lock` before analysis; Overarcher does not regenerate it. Dependency or
 metadata failures can prevent loading or leave a partial report.
@@ -120,6 +129,11 @@ refers to the definition selected by rust-analyzer, including paths reached
 through imports or re-exports. An unused import or Cargo dependency declaration
 does not create an actual-use relationship.
 
+Generated built-in derive bodies contribute observations even when the derived
+method has no explicit caller. For example, a derived `Clone` implementation's
+call to a field's handwritten `clone` method resolves to that concrete method.
+Its generated expression uses macro-callsite source evidence.
+
 Method and field relationships aggregate under the owning type while preserving
 the specific source `member` and `target_member`. Trait calls can resolve to a
 trait's declaration or an implementation item according to the available
@@ -147,7 +161,7 @@ The HTML inspector and detailed text output display the precision and any reason
 
 ## Coverage and report identity
 
-Full JSON reports have `analysis: "semantic"` and store backend, version,
+Full JSON reports have `analysis: "semantic"` and store backend, version, patches,
 configuration, targets, unresolved count, and completeness in `snapshot.analysis`.
 Selected JSON views and HTML exports include those details as `analysis_metadata`.
 Syntax reports retain `analysis: "syntax-only"` and partial coverage.
