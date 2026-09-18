@@ -1,0 +1,384 @@
+{
+  "analysis": "semantic",
+  "schema": "overarcher-prototype-1",
+  "snapshot": {
+    "analysis": {
+      "backend": "rust-analyzer",
+      "complete": false,
+      "configuration": [
+        "backend: rust-analyzer libraries 0.0.352",
+        "toolchain: rustc 1.98.1 (48a229cea 2026-09-01); binary: rustc; commit-hash: 48a229ceaefd4985c50990b14116b6d856af0985; commit-date: 2026-09-01; host: x86_64-unknown-linux-gnu; release: 1.98.1; LLVM version: 22.1.8",
+        "host: x86_64-unknown-linux-gnu; analysis target: x86_64-unknown-linux-gnu",
+        "scope: workspace Cargo targets excluding integration tests and cfg(test); benchmarks included",
+        "features: Selected { features: [], no_default_features: false }",
+        "explicit cfgs: []; cfg(test): false; debug_assertions: true",
+        "build scripts and procedural macros: false",
+        "requested Cargo target roots: []; an empty selection includes every non-test target available for the selected features",
+        "Cargo target root selection is applied after workspace metadata loading; workspace-wide feature unification and dependencies are retained",
+        "build output: /tmp/overarcher-semantic/19335cb2377fa2ed",
+        "target derive-probe-fixture::lib::derive_probe_fixture: /tmp/overarcher-builtin-derive-probe/fixture/src/lib.rs; features []; cfg [\"debug_assertions\", \"panic = \\\"unwind\\\"\", \"rust_analyzer\", \"target_abi = \\\"\\\"\", \"target_arch = \\\"x86_64\\\"\", \"target_endian = \\\"little\\\"\", \"target_env = \\\"gnu\\\"\", \"target_family = \\\"unix\\\"\", \"target_feature = \\\"fxsr\\\"\", \"target_feature = \\\"sse\\\"\", \"target_feature = \\\"sse2\\\"\", \"target_has_atomic\", \"target_has_atomic = \\\"16\\\"\", \"target_has_atomic = \\\"32\\\"\", \"target_has_atomic = \\\"64\\\"\", \"target_has_atomic = \\\"8\\\"\", \"target_has_atomic = \\\"ptr\\\"\", \"target_has_atomic_equal_alignment = \\\"128\\\"\", \"target_has_atomic_equal_alignment = \\\"16\\\"\", \"target_has_atomic_equal_alignment = \\\"32\\\"\", \"target_has_atomic_equal_alignment = \\\"64\\\"\", \"target_has_atomic_equal_alignment = \\\"8\\\"\", \"target_has_atomic_equal_alignment = \\\"ptr\\\"\", \"target_has_atomic_load_store\", \"target_has_atomic_load_store = \\\"128\\\"\", \"target_has_atomic_load_store = \\\"16\\\"\", \"target_has_atomic_load_store = \\\"32\\\"\", \"target_has_atomic_load_store = \\\"64\\\"\", \"target_has_atomic_load_store = \\\"8\\\"\", \"target_has_atomic_load_store = \\\"ptr\\\"\", \"target_has_atomic_primitive_alignment = \\\"16\\\"\", \"target_has_atomic_primitive_alignment = \\\"32\\\"\", \"target_has_atomic_primitive_alignment = \\\"64\\\"\", \"target_has_atomic_primitive_alignment = \\\"8\\\"\", \"target_has_atomic_primitive_alignment = \\\"ptr\\\"\", \"target_os = \\\"linux\\\"\", \"target_pointer_width = \\\"64\\\"\", \"target_thread_local\", \"target_vendor = \\\"unknown\\\"\", \"true\", \"unix\"]",
+        "rust-analyzer's Cargo model makes development dependencies available to member library/binary targets; this is an IDE semantic environment, not an exact compiler-unit dependency graph"
+      ],
+      "targets": [
+        {
+          "cfg": [
+            "debug_assertions",
+            "panic = \"unwind\"",
+            "rust_analyzer",
+            "target_abi = \"\"",
+            "target_arch = \"x86_64\"",
+            "target_endian = \"little\"",
+            "target_env = \"gnu\"",
+            "target_family = \"unix\"",
+            "target_feature = \"fxsr\"",
+            "target_feature = \"sse\"",
+            "target_feature = \"sse2\"",
+            "target_has_atomic",
+            "target_has_atomic = \"16\"",
+            "target_has_atomic = \"32\"",
+            "target_has_atomic = \"64\"",
+            "target_has_atomic = \"8\"",
+            "target_has_atomic = \"ptr\"",
+            "target_has_atomic_equal_alignment = \"128\"",
+            "target_has_atomic_equal_alignment = \"16\"",
+            "target_has_atomic_equal_alignment = \"32\"",
+            "target_has_atomic_equal_alignment = \"64\"",
+            "target_has_atomic_equal_alignment = \"8\"",
+            "target_has_atomic_equal_alignment = \"ptr\"",
+            "target_has_atomic_load_store",
+            "target_has_atomic_load_store = \"128\"",
+            "target_has_atomic_load_store = \"16\"",
+            "target_has_atomic_load_store = \"32\"",
+            "target_has_atomic_load_store = \"64\"",
+            "target_has_atomic_load_store = \"8\"",
+            "target_has_atomic_load_store = \"ptr\"",
+            "target_has_atomic_primitive_alignment = \"16\"",
+            "target_has_atomic_primitive_alignment = \"32\"",
+            "target_has_atomic_primitive_alignment = \"64\"",
+            "target_has_atomic_primitive_alignment = \"8\"",
+            "target_has_atomic_primitive_alignment = \"ptr\"",
+            "target_os = \"linux\"",
+            "target_pointer_width = \"64\"",
+            "target_thread_local",
+            "target_vendor = \"unknown\"",
+            "true",
+            "unix"
+          ],
+          "features": [],
+          "id": "derive-probe-fixture::lib::derive_probe_fixture",
+          "kind": "lib",
+          "name": "derive_probe_fixture",
+          "observations": 11,
+          "package": "derive-probe-fixture",
+          "unresolved_observations": 0
+        }
+      ],
+      "tests": false,
+      "unresolved_observations": 0,
+      "version": "0.0.352"
+    },
+    "elements": {
+      "derive-probe-fixture::lib::derive_probe_fixture": {
+        "id": "derive-probe-fixture::lib::derive_probe_fixture",
+        "kind": "crate",
+        "name": "derive_probe_fixture",
+        "parent": "package:derive-probe-fixture",
+        "source": null
+      },
+      "derive-probe-fixture::lib::derive_probe_fixture::Holder": {
+        "id": "derive-probe-fixture::lib::derive_probe_fixture::Holder",
+        "kind": "struct",
+        "name": "Holder",
+        "parent": "derive-probe-fixture::lib::derive_probe_fixture",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 5
+        }
+      },
+      "derive-probe-fixture::lib::derive_probe_fixture::Holder::<field>::leaf": {
+        "id": "derive-probe-fixture::lib::derive_probe_fixture::Holder::<field>::leaf",
+        "kind": "field",
+        "name": "leaf",
+        "parent": "derive-probe-fixture::lib::derive_probe_fixture::Holder",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 6
+        }
+      },
+      "derive-probe-fixture::lib::derive_probe_fixture::Holder::<impl@a237ac186fc5>::clone": {
+        "id": "derive-probe-fixture::lib::derive_probe_fixture::Holder::<impl@a237ac186fc5>::clone",
+        "kind": "method",
+        "name": "clone",
+        "parent": "derive-probe-fixture::lib::derive_probe_fixture::Holder",
+        "source": null
+      },
+      "derive-probe-fixture::lib::derive_probe_fixture::Leaf": {
+        "id": "derive-probe-fixture::lib::derive_probe_fixture::Leaf",
+        "kind": "struct",
+        "name": "Leaf",
+        "parent": "derive-probe-fixture::lib::derive_probe_fixture",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 1
+        }
+      },
+      "derive-probe-fixture::lib::derive_probe_fixture::Leaf::<impl@cbf931078027>::clone": {
+        "id": "derive-probe-fixture::lib::derive_probe_fixture::Leaf::<impl@cbf931078027>::clone",
+        "kind": "method",
+        "name": "clone",
+        "parent": "derive-probe-fixture::lib::derive_probe_fixture::Leaf",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 3
+        }
+      },
+      "derive-probe-fixture::lib::derive_probe_fixture::clone_holder": {
+        "id": "derive-probe-fixture::lib::derive_probe_fixture::clone_holder",
+        "kind": "function",
+        "name": "clone_holder",
+        "parent": "derive-probe-fixture::lib::derive_probe_fixture",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 7
+        }
+      },
+      "external": {
+        "id": "external",
+        "kind": "package",
+        "name": "External dependencies",
+        "parent": "workspace",
+        "source": null
+      },
+      "external:core:bed088fcdc3e": {
+        "id": "external:core:bed088fcdc3e",
+        "kind": "crate",
+        "name": "core",
+        "parent": "external",
+        "source": null
+      },
+      "external:core:bed088fcdc3e::clone": {
+        "id": "external:core:bed088fcdc3e::clone",
+        "kind": "module",
+        "name": "clone",
+        "parent": "external:core:bed088fcdc3e",
+        "source": {
+          "file": "/home/mbrt/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/clone.rs",
+          "line": 1
+        }
+      },
+      "external:core:bed088fcdc3e::clone::<macro@a6de92cda135>::Clone": {
+        "id": "external:core:bed088fcdc3e::clone::<macro@a6de92cda135>::Clone",
+        "kind": "macro",
+        "name": "Clone",
+        "parent": "external:core:bed088fcdc3e::clone",
+        "source": {
+          "file": "/home/mbrt/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/clone.rs",
+          "line": 285
+        }
+      },
+      "external:core:bed088fcdc3e::clone::Clone": {
+        "id": "external:core:bed088fcdc3e::clone::Clone",
+        "kind": "trait",
+        "name": "Clone",
+        "parent": "external:core:bed088fcdc3e::clone",
+        "source": {
+          "file": "/home/mbrt/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/clone.rs",
+          "line": 43
+        }
+      },
+      "external:core:bed088fcdc3e::clone::Clone::clone": {
+        "id": "external:core:bed088fcdc3e::clone::Clone::clone",
+        "kind": "method",
+        "name": "clone",
+        "parent": "external:core:bed088fcdc3e::clone::Clone",
+        "source": {
+          "file": "/home/mbrt/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/clone.rs",
+          "line": 195
+        }
+      },
+      "external:core:bed088fcdc3e::clone::Clone::clone_from": {
+        "id": "external:core:bed088fcdc3e::clone::Clone::clone_from",
+        "kind": "method",
+        "name": "clone_from",
+        "parent": "external:core:bed088fcdc3e::clone::Clone",
+        "source": {
+          "file": "/home/mbrt/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/clone.rs",
+          "line": 238
+        }
+      },
+      "package:derive-probe-fixture": {
+        "id": "package:derive-probe-fixture",
+        "kind": "package",
+        "name": "derive-probe-fixture",
+        "parent": "workspace",
+        "source": null
+      },
+      "workspace": {
+        "id": "workspace",
+        "kind": "workspace",
+        "name": "workspace",
+        "parent": null,
+        "source": null
+      }
+    },
+    "limitations": [
+      "Generated method derive-probe-fixture::lib::derive_probe_fixture::Holder::<impl@a237ac186fc5>::clone has no source body exposed by the semantic analyzer."
+    ],
+    "uses": [
+      {
+        "from": "derive-probe-fixture::lib::derive_probe_fixture::Holder",
+        "kind": "macro",
+        "member": null,
+        "resolution": "semantic",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 5
+        },
+        "source_precision": "exact",
+        "spelling": "#[derive(Clone)]",
+        "target_member": null,
+        "to": "external:core:bed088fcdc3e::clone::<macro@a6de92cda135>::Clone"
+      },
+      {
+        "from": "derive-probe-fixture::lib::derive_probe_fixture::Holder",
+        "kind": "field_type",
+        "member": "derive-probe-fixture::lib::derive_probe_fixture::Holder::<field>::leaf",
+        "resolution": "semantic",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 6
+        },
+        "source_precision": "exact",
+        "spelling": "Leaf",
+        "target_member": null,
+        "to": "derive-probe-fixture::lib::derive_probe_fixture::Leaf"
+      },
+      {
+        "from": "derive-probe-fixture::lib::derive_probe_fixture::Leaf",
+        "kind": "implements",
+        "member": null,
+        "resolution": "semantic",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 2
+        },
+        "source_precision": "exact",
+        "spelling": "impl Clone for Leaf {\n    fn clone(&self) -> Self { Leaf }\n}",
+        "target_member": null,
+        "to": "external:core:bed088fcdc3e::clone::Clone"
+      },
+      {
+        "from": "derive-probe-fixture::lib::derive_probe_fixture::Leaf",
+        "kind": "type",
+        "member": null,
+        "resolution": "semantic",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 2
+        },
+        "source_precision": "exact",
+        "spelling": "Clone",
+        "target_member": null,
+        "to": "external:core:bed088fcdc3e::clone::Clone"
+      },
+      {
+        "from": "derive-probe-fixture::lib::derive_probe_fixture::Leaf",
+        "kind": "type",
+        "member": null,
+        "resolution": "semantic",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 2
+        },
+        "source_precision": "exact",
+        "spelling": "Leaf",
+        "target_member": null,
+        "to": "derive-probe-fixture::lib::derive_probe_fixture::Leaf"
+      },
+      {
+        "from": "derive-probe-fixture::lib::derive_probe_fixture::Leaf",
+        "kind": "signature",
+        "member": "derive-probe-fixture::lib::derive_probe_fixture::Leaf::<impl@cbf931078027>::clone",
+        "resolution": "semantic",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 3
+        },
+        "source_precision": "exact",
+        "spelling": "Self",
+        "target_member": null,
+        "to": "derive-probe-fixture::lib::derive_probe_fixture::Leaf"
+      },
+      {
+        "from": "derive-probe-fixture::lib::derive_probe_fixture::Leaf",
+        "kind": "value",
+        "member": "derive-probe-fixture::lib::derive_probe_fixture::Leaf::<impl@cbf931078027>::clone",
+        "resolution": "semantic",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 3
+        },
+        "source_precision": "exact",
+        "spelling": "Leaf",
+        "target_member": null,
+        "to": "derive-probe-fixture::lib::derive_probe_fixture::Leaf"
+      },
+      {
+        "from": "derive-probe-fixture::lib::derive_probe_fixture::clone_holder",
+        "kind": "method_call",
+        "member": null,
+        "resolution": "semantic",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 7
+        },
+        "source_precision": "exact",
+        "spelling": "value.clone()",
+        "target_member": "derive-probe-fixture::lib::derive_probe_fixture::Holder::<impl@a237ac186fc5>::clone",
+        "to": "derive-probe-fixture::lib::derive_probe_fixture::Holder"
+      },
+      {
+        "from": "derive-probe-fixture::lib::derive_probe_fixture::clone_holder",
+        "kind": "signature",
+        "member": null,
+        "resolution": "semantic",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 7
+        },
+        "source_precision": "exact",
+        "spelling": "Holder",
+        "target_member": null,
+        "to": "derive-probe-fixture::lib::derive_probe_fixture::Holder"
+      },
+      {
+        "from": "derive-probe-fixture::lib::derive_probe_fixture::clone_holder",
+        "kind": "signature",
+        "member": null,
+        "resolution": "semantic",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 7
+        },
+        "source_precision": "exact",
+        "spelling": "Holder",
+        "target_member": null,
+        "to": "derive-probe-fixture::lib::derive_probe_fixture::Holder"
+      },
+      {
+        "from": "derive-probe-fixture::lib::derive_probe_fixture::clone_holder",
+        "kind": "value",
+        "member": null,
+        "resolution": "local_binding",
+        "source": {
+          "file": "src/lib.rs",
+          "line": 7
+        },
+        "source_precision": "exact",
+        "spelling": "value",
+        "target_member": null,
+        "to": "derive-probe-fixture::lib::derive_probe_fixture::clone_holder"
+      }
+    ]
+  }
+}

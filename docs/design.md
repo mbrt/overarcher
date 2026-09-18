@@ -35,6 +35,19 @@ gap. The rationale is the user's complete-report goal and chosen test exclusion;
 human acceptance of the resulting feature still follows implementation and
 independent review.
 
+### Builtin-derived bodies (2026-09-18)
+
+After a reviewed fixture experiment exposed an upstream optimization that omits
+builtin-derived method bodies, the user selected **"Patch the current pinned
+backend (Recommended)"**. Keep rust-analyzer `0.0.352` and maintain the small
+`ra_ap_hir_def` patch that requests upstream full derive expansion for local
+crates. Local includes workspace members and outside-workspace path dependencies;
+registry/git dependencies and the sysroot retain the optimization. Preserve
+upstream source, licenses, exact patch provenance, and a regression that checks
+an actual generated call against its resolved method identity. Validate full
+native/simulation reports and performance after integration. This dependency
+maintenance choice does not replace final feature review and human acceptance.
+
 ## Goals
 
 Given a Rust project, discover its crates, modules, types, and their relationships. Present this structure hierarchically, so opening an element reveals its internal structure. A level is pure when it can be explained through its elements' interfaces without inspecting their implementations.
