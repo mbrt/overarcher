@@ -17,11 +17,12 @@ completed cleanup. B20 is checkpointed at `b1d833a` in `/tmp/overarcher-b20`, br
 `backlog/b20-glassdb-semantic`, base `21ce454`, owned by the coordinator.
 Native and supported simulation runs have zero unresolved observations;
 stock rust-analyzer omits builtin-derived bodies, so both reports remain partial.
-The user selected Q19's reviewed current-backend patch; B20 resumes implementation. Q19 lives in
+The user selected Q19's reviewed current-backend patch; B20 resumes implementation. Q19 used the now-removed worktree
 `/tmp/overarcher-q19`, branch `backlog/q19-builtin-derive-coverage`, base `1201b1b`.
 Its decision comparison passed independent review at `db55f65`; the user
-answered **"Patch the current pinned backend (Recommended)"**. Q19 is in cleanup
-while B20 implements and validates the selected patch.
+answered **"Patch the current pinned backend (Recommended)"**. Q19
+was integrated as `c0b7339` and its clean, released worktree was removed; B20
+implements and validates the selected patch.
 The earlier architecture, scope and GlassDB execution choices remain settled.
 
 The four older question worktree directories are absent on this machine.

@@ -20,7 +20,7 @@ Implementation work and open questions from the ongoing design discussion. See [
 
 ## Open questions
 
-- [ ] **Q19 — Builtin-derived body coverage** — `active (cleanup)`, owner `coordinator`, worktree `/tmp/overarcher-q19`, branch `backlog/q19-builtin-derive-coverage`, base `1201b1b`. User selected the reviewed current-backend patch. Decision recorded; integrate and remove the released question worktree. [Decision brief](docs/tasks/q19.md); [comparison](artifacts/demos/q19/index.html).
+- [x] **Q19 — Builtin-derived body coverage** — `done`, owner `coordinator`, removed worktree `/tmp/overarcher-q19`, branch `backlog/q19-builtin-derive-coverage`, base `1201b1b`. User selected the reviewed current-backend patch. Independent brief review passed `db55f65`; decision integrated as `c0b7339`; worktree removed. Retained because B20 references it. [Decision brief](docs/tasks/q19.md); [comparison](artifacts/demos/q19/index.html).
 
 - [ ] **Q01 — Large-diagram navigation** — `waiting-human (decision)`. Make focus primary for large components while retaining explicit expansion, or keep expansion primary and improve layout/camera stability? Recommended: focused navigation prototype. [Measured comparison](docs/research/html-performance.md#bottlenecks-and-follow-up-choices).
 - [ ] **Q02 — Snapshot or watch mode** — `blocked (Q09)`. Keep generated snapshots or refresh analysis locally as files change? Decide in context of the next leading workflow.
