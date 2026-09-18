@@ -1,0 +1,10 @@
+{
+  "backend": "rust-analyzer 0.0.352 with local-derive scratch patch",
+  "derived_body": "fnclone(&self)->Self{matchself{Holder{leaf:leaf,}=>Holder{leaf:leaf.clone(),},}}",
+  "derived_call_source_precision": "macro_callsite",
+  "generated_call": "leaf.clone()",
+  "resolved_target_body": "fn clone(&self) -> Self { Leaf }",
+  "resolved_to_handwritten_leaf_clone": true,
+  "sysroot_ordering_synthetic_methods": 6,
+  "target": "derive-probe-fixture::lib::derive_probe_fixture"
+}

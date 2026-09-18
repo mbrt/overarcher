@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GlassDB derived-body coverage — decision</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#243329;background:#f5f7f3;line-height:1.5}body{max-width:1050px;margin:0 auto;padding:28px}h1{font-size:2rem;line-height:1.2;margin:10px 0}h2{font-size:1.2rem;margin-top:28px}p{max-width:86ch}a{color:#245d45}code,pre{font-family:ui-monospace,monospace;font-size:.88rem}pre{overflow:auto;background:#f3f5f1;padding:16px;border-radius:8px}.intro,.card{background:white;border:1px solid #cfd8cc;border-radius:12px;padding:22px;margin-bottom:20px}.tag{color:#496344;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.metrics strong{font-size:1.8rem;display:block}.muted{color:#5b665d;font-size:.92rem}.status{display:inline-block;padding:3px 10px;border-radius:20px;background:#fff1ce;color:#73520e}table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;vertical-align:top;padding:14px;border-bottom:1px solid #d9dfd6}th{background:#eaf0e5}td:first-child{width:25%}.recommended{background:#f2f7ec}.flow{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.flow span{border:1px solid #cbd7c5;background:#eff5e9;border-radius:7px;padding:14px}.flow .gap{background:#fff5db;border-color:#dec888}footer{font-size:.9rem;color:#5b665d;margin:25px 0}@media(max-width:650px){body{padding:14px}.metrics{grid-template-columns:1fr}.intro,.card{padding:16px}table{font-size:.9rem}th,td{padding:9px}}
+</style>
+<section class="intro">
+<div class="tag">Q19 · maintenance decision · feature not yet accepted</div>
+<h1>Zero unresolved observations, with derived bodies still missing</h1>
+<p>The semantic backend resolves the collected GlassDB uses, including methods, fields, traits and protobuf methods. The report remains <span class="status">partial</span> because the pinned analyzer deliberately omits bodies for built-in derives such as <code>Clone</code> and <code>Debug</code>.</p>
+<p><strong>Feedback needed:</strong> choose whether to maintain a small patch to the current analyzer, migrate to an older unmodified release, or keep this coverage gap explicit. The current feature branch is paused for this decision.</p>
+</section>
+<section class="metrics">
+<div class="card"><strong>16 targets</strong>Native: all non-test roots<br><span class="muted">72,754 observations · 0 unresolved</span></div>
+<div class="card"><strong>11 targets</strong>Supported simulation profile<br><span class="muted">71,888 observations · 0 unresolved</span></div>
+<div class="card"><strong>784 / 873</strong>Derived bodies unavailable<br><span class="muted">Native / simulation · still partial</span></div>
+</section>
+<section class="card">
+<h2>What is absent</h2>
+<p>GlassDB’s <code>DbRoot</code> is one concrete example:</p>
+<pre>#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct DbRoot(Arc&lt;str&gt;);</pre>
+<div class="flow"><span>Call in GlassDB</span><b>→</b><span>DbRoot::clone<br>Resolved</span><b>→</b><span class="gap">Derived method body<br>Not exposed by stock analyzer</span></div>
+<p class="muted">The report keeps the resolved endpoint and records the omitted body. It cannot claim the body’s internal relationships are covered.</p>
+</section>
+<h2>Choose the maintenance approach</h2>
+<table><thead><tr><th>Option</th><th>Coverage approach</th><th>Cost</th></tr></thead><tbody>
+<tr class="recommended"><td><strong>Patch current pin</strong><br>Recommended</td><td>Use the analyzer’s existing full derive expansion for local crates. Keep its current type inference and registry/git and sysroot optimization.</td><td>Vendor about 1.43 MiB of published source (71 files), with a two-line delta and license/provenance records. Rerun both full GlassDB profiles.</td></tr>
+<tr><td><strong>Older unmodified pin</strong></td><td>Move from 0.0.352 to 0.0.311, the last published version before this optimization.</td><td>Adapt changed APIs and validate an older frontend against Rust 1.98. Whole-project compatibility is unverified.</td></tr>
+<tr><td><strong>Keep report partial</strong></td><td>Keep the resolved uses and explicit derived-body gaps.</td><td>No backend migration or vendor patch; full derived-body coverage remains unfinished.</td></tr>
+</tbody></table>
+<section class="card" style="margin-top:22px">
+<h2>Focused patch experiment</h2>
+<p id="probe">The isolated fixture went from <strong>11 observations and one missing body</strong> to <strong>22 observations, zero unresolved, and zero coverage notes</strong>. Its generated <code>leaf.clone()</code> call resolves to the actual handwritten <code>Leaf::clone</code>. Source evidence points to the derive invocation and is labelled <code>macro_callsite</code>. The sysroot optimization remains active.</p>
+<p><a href="probe/local-derive-bodies.patch">Inspect the two-line patch</a> · <a href="probe/result-summary.json">Probe results</a> · <a href="probe/fixture/src/lib.rs">Fixture source</a></p><p class="muted">“Local” includes workspace members and other path dependencies; registry/git dependencies and the sysroot retain the optimization. A small fixture proves capability only. Full GlassDB coverage and runtime/memory checks must follow the chosen approach; no complete patched GlassDB report is claimed here.</p>
+</section>
+<footer>
+<p>Live-run measurements on GlassDB revision <code>774925b</code>, 2026-09-18. Tests and the separate fuzz workspace are excluded. Native and simulation are separate reports. Other initial depth/artifact notes were addressed; these measurements precede final feature acceptance.</p>
+<p><a href="../../../docs/tasks/q19.md">Detailed decision brief</a> · <a href="../../../docs/research/glassdb-semantic-progress.json">Measured counts and report hashes</a></p>
+</footer>
+</html>
