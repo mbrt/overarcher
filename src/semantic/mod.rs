@@ -60,6 +60,7 @@ pub fn analyze(input: &Path, options: &Options) -> anyhow::Result<Analysis> {
             visited: HashSet::new(),
             inactive: Vec::new(),
             files: HashMap::new(),
+            file_keys: HashMap::new(),
         };
         hir::attach_db(&workspace.db, || collector.collect());
         let uses = &snapshot.uses[first_use..];
@@ -136,6 +137,7 @@ struct Collector<'a> {
     visited: HashSet<(hir::HirFileId, TextRange, ra_ap_syntax::SyntaxKind)>,
     inactive: Vec<(hir::HirFileId, TextRange)>,
     files: HashMap<FileId, String>,
+    file_keys: HashMap<hir::HirFileId, String>,
 }
 
 impl Collector<'_> {
@@ -463,7 +465,7 @@ impl Collector<'_> {
         id
     }
 
-    fn impl_key(&self, implementation: hir::Impl) -> String {
+    fn impl_key(&mut self, implementation: hir::Impl) -> String {
         if let Some(node) = self.sema.source(implementation) {
             return self.node_key(node.value.syntax());
         }
@@ -527,15 +529,67 @@ impl Collector<'_> {
         }
     }
 
-    fn node_key(&self, node: &SyntaxNode) -> String {
+    fn file_key(&mut self, file: hir::HirFileId) -> String {
+        if let Some(key) = self.file_keys.get(&file) {
+            return key.clone();
+        }
+        let key = match file {
+            hir::HirFileId::FileId(file) => format!(
+                "{:?}:{:?}",
+                self.vfs.file_path(file.file_id(self.db)),
+                file.edition(self.db)
+            ),
+            hir::HirFileId::MacroFile(call) => {
+                // Source callsites alone cannot distinguish separate derives or
+                // nested expansions. Keep their complete expansion origin, using
+                // file-local AST IDs rather than database-local Salsa identities.
+                let location = call.loc(self.db);
+                let definition = location.def.kind.erased_ast_id();
+                let detail = match &location.kind {
+                    ra_ap_hir_expand::MacroCallKind::FnLike {
+                        expand_to, eager, ..
+                    } => {
+                        format!("call:{expand_to:?}:eager={}", eager.is_some())
+                    }
+                    ra_ap_hir_expand::MacroCallKind::Derive {
+                        derive_attr_index,
+                        derive_index,
+                        ..
+                    } => format!("derive:{derive_attr_index:?}:{derive_index}"),
+                    ra_ap_hir_expand::MacroCallKind::Attr {
+                        censored_attr_ids, ..
+                    } => {
+                        format!("attribute:{:?}", censored_attr_ids.invoc_attr())
+                    }
+                };
+                let invocation = location.kind.erased_ast_id();
+                let parent = self.file_key(location.kind.file_id());
+                let definition_file = self.file_key(definition.file_id);
+                short_hash(&format!(
+                    "{parent}:{invocation:?}:{detail}:{definition_file}:{:?}",
+                    definition.value
+                ))
+            }
+        };
+        self.file_keys.insert(file, key.clone());
+        key
+    }
+
+    fn node_key(&mut self, node: &SyntaxNode) -> String {
         let range = self.sema.original_range(node);
-        short_hash(&format!(
+        let mut identity = format!(
             "{:?}:{}:{}:{:?}",
             self.vfs.file_path(range.file_id.file_id(self.db)),
             u32::from(range.range.start()),
             u32::from(node.text_range().start()),
             node.kind()
-        ))
+        );
+        let file = self.sema.hir_file_for(node);
+        if file.is_macro() {
+            identity.push(':');
+            identity.push_str(&self.file_key(file));
+        }
+        short_hash(&identity)
     }
 
     fn source(&mut self, node: &SyntaxNode) -> Option<(Source, bool)> {
@@ -910,6 +964,41 @@ impl Collector<'_> {
                 (resolution == "unresolved").then_some("pattern field inference failed"),
             );
         }
+        if let Some(pattern) = ast::TupleStructPat::cast(node.clone()) {
+            let fields = self.sema.resolve_tuple_struct_pat_fields(&pattern);
+            let patterns: Vec<_> = pattern.fields().collect();
+            let rest = patterns
+                .iter()
+                .position(|pattern| matches!(pattern, ast::Pat::RestPat(_)));
+            for (index, pattern) in patterns.iter().enumerate() {
+                if Some(index) == rest {
+                    continue;
+                }
+                let target = fields.as_ref().and_then(|fields| {
+                    let position = if rest.is_some_and(|rest| index > rest) {
+                        fields.len().checked_sub(patterns.len() - index)?
+                    } else {
+                        index
+                    };
+                    fields.get(position).map(|(field, _)| *field)
+                });
+                let target = target.map(|field| self.field(field));
+                let resolution = if target.is_some() {
+                    "semantic"
+                } else {
+                    "unresolved"
+                };
+                self.emit(
+                    &owner,
+                    target,
+                    "field_access",
+                    pattern.syntax(),
+                    resolution,
+                    (resolution == "unresolved")
+                        .then_some("positional pattern field inference failed"),
+                );
+            }
+        }
         // Operator syntax can select an overloaded trait method without spelling its name.
         let operator = if let Some(expr) = ast::BinExpr::cast(node.clone()) {
             self.sema.resolve_bin_expr(&expr)
@@ -938,6 +1027,9 @@ fn path_kind(node: &SyntaxNode) -> &'static str {
     let mut in_type = false;
     for parent in node.ancestors().skip(1) {
         if let Some(call) = ast::CallExpr::cast(parent.clone()) {
+            if in_type {
+                break;
+            }
             if call
                 .expr()
                 .is_some_and(|expr| expr.syntax().text_range().contains_range(node.text_range()))
@@ -947,6 +1039,9 @@ fn path_kind(node: &SyntaxNode) -> &'static str {
             break;
         }
         if let Some(record) = ast::RecordExpr::cast(parent.clone()) {
+            if in_type {
+                break;
+            }
             if record
                 .path()
                 .is_some_and(|path| path.syntax().text_range().contains_range(node.text_range()))

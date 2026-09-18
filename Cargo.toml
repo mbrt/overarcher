@@ -19,6 +19,7 @@ syn = { version = "2.0.117", features = ["full", "visit"] }
 ra_ap_base_db = "=0.0.352"
 ra_ap_cfg = "=0.0.352"
 ra_ap_hir = "=0.0.352"
+ra_ap_hir_expand = "=0.0.352"
 ra_ap_ide_db = "=0.0.352"
 ra_ap_intern = "=0.0.352"
 ra_ap_load-cargo = "=0.0.352"
@@ -29,6 +30,7 @@ ra_ap_span = "=0.0.352"
 ra_ap_syntax = "=0.0.352"
 ra_ap_vfs = "=0.0.352"
 rustc-hash = "2.1"
+ra-ap-rustc_parse_format = "=0.166.0"
 
 [patch.crates-io]
 # Preserve built-in derive bodies for local source; see docs/rust-analyzer-patch.md.
