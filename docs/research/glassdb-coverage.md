@@ -87,8 +87,12 @@ the cost of compiling that backend, or a zero-unresolved result.
 
 ## Choices needed for implementation
 
-These are proposals awaiting the user's answers; no backend or configuration
-policy has been selected by this audit.
+The comparison below was presented with this audit. The user subsequently
+selected the pinned library backend, all workspace targets **excluding tests**,
+and execution allowed for GlassDB with partial results labelled. The
+[recorded decision](../design.md#glassdb-semantic-coverage-decision-2026-09-18)
+governs implementation; the original recommendations below are retained to show
+the choices that were presented.
 
 ```mermaid
 flowchart LR
@@ -104,12 +108,12 @@ flowchart LR
 | GlassDB scope | Cover the main workspace's native targets, including tests/benches, and its supported simulation targets in separate contexts. | Native libraries/binaries first is narrower. The excluded fuzz workspace needs its own toolchain and configuration if requested. |
 | Execution and incomplete output | Explicitly allow GlassDB/dependency build scripts and proc macros for semantic analysis; label incomplete output partial. | Disabling them leaves derived code unavailable. Failing incomplete runs instead of producing a partial report is another policy choice. |
 
-The HIR recommendation follows rust-analyzer's documented semantic boundary;
+The selected HIR approach follows rust-analyzer's documented semantic boundary;
 library integration and version pinning carry upgrade costs. See the official
 [architecture](https://rust-analyzer.github.io/book/contributing/architecture.html)
 and [execution configuration](https://rust-analyzer.github.io/book/configuration.html).
-This audit uses the existing LSP research tool only; it does not implement or
-select LSP as Overarcher's backend.
+This audit uses the existing LSP research tool only; it does not implement the
+selected library backend or select LSP as Overarcher's backend.
 
 GlassDB's `Makefile` distinguishes native all-target/all-feature linting, native
 tests, benchmarks, and simulation. Simulation sets both `--cfg sim` and
@@ -119,8 +123,8 @@ selects mutually exclusive runtimes. One undifferentiated graph of every cfg
 branch does not represent either program faithfully. Exact feature/target
 profiles still need to be recorded before claiming completeness.
 
-The proposed acceptance target is complete source relationships within the
-agreed configuration contexts: methods, fields, trait impls, external targets,
+The acceptance target is complete source relationships within the agreed
+non-test configuration contexts: methods, fields, trait impls, external targets,
 generic bindings, and expanded source must all be accounted for. Runtime
 dispatch can resolve to its trait contract without inventing a concrete
 implementation. Any unknown target, unsupported construct, loading failure or

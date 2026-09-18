@@ -2,6 +2,39 @@
 
 Status: working proposal. The goals below come from the opening discussion; the model and implementation direction are hypotheses to refine.
 
+## GlassDB semantic coverage decision (2026-09-18)
+
+The user requested a complete GlassDB report after the existing command showed
+46,432 unresolved observations. They selected **"Pinned rust-analyzer library
+backend (Recommended)"** for implementation and validation. Use a pinned,
+compatible rust-analyzer crate set behind the extraction boundary; the decision
+accepts the library integration and build cost rather than selecting external
+LSP as the report backend.
+
+For the proposed main-workspace scope with native and simulation contexts kept
+distinct, the user answered **"all workspace targets, but we should exclude
+tests"**. Cover the non-test workspace targets, including benchmarks; omit
+integration-test targets and code enabled only by `cfg(test)`. Keep native and
+simulation contexts distinct, record effective features/target/cfg inputs, and
+leave the separately excluded fuzz workspace outside this scope. Configuration
+selection must not silently combine mutually exclusive runtimes.
+
+The user selected **"Allow for GlassDB; label incomplete output partial
+(Recommended)"** for local project/dependency build scripts and procedural
+macros. This permits execution needed for GlassDB's semantic analysis. It does
+not establish automatic trust of other repositories. Preserve explicit opt-in
+and show remaining loading, expansion, traversal or resolution gaps as partial
+coverage. The source-regeneration binary and project tests need not be run just
+to analyze their source.
+
+Completeness requires accounting for source previously skipped as well as
+resolving the existing observations. A known generic binding or trait dispatch
+contract is a valid semantic target; it does not require inventing a concrete
+runtime type or callee. An unknown target or relevant omitted source remains a
+gap. The rationale is the user's complete-report goal and chosen test exclusion;
+human acceptance of the resulting feature still follows implementation and
+independent review.
+
 ## Goals
 
 Given a Rust project, discover its crates, modules, types, and their relationships. Present this structure hierarchically, so opening an element reveals its internal structure. A level is pure when it can be explained through its elements' interfaces without inspecting their implementations.

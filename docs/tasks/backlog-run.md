@@ -6,10 +6,13 @@ The user requested a complete GlassDB report after seeing 46,432 unresolved
 observations. B19 reproduced the count on current source and prepared the
 [coverage audit](../research/glassdb-coverage.md); its branch is
 `backlog/b19-glassdb-coverage`, worktree `/tmp/overarcher-b19`, base `35c1e9f`.
-B20 tracks the requested implementation. Backend, configuration scope and
-GlassDB build/proc-macro execution choices were asked through the conversation
-input mechanism; no answers have been received. Continue independent research
-and review, but keep B20 implementation paused until answers are recorded.
+B20 tracks the requested implementation. The user selected the pinned
+rust-analyzer library backend, all workspace targets excluding tests, and
+GlassDB build/proc-macro execution with incomplete results labelled partial.
+The [decision record](../design.md#glassdb-semantic-coverage-decision-2026-09-18)
+keeps native/simulation contexts distinct and excludes the separate fuzz
+workspace. Integrate the reviewed audit/decision prerequisite, then start B20
+from that baseline; those three choices no longer require human input.
 
 The four older question worktree directories are absent on this machine.
 Their branch tips still match the table below and preserve committed work.
