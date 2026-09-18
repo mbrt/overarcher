@@ -1,5 +1,25 @@
 # Backlog resumption
 
+## GlassDB completeness request, 2026-09-18
+
+The user requested a complete GlassDB report after seeing 46,432 unresolved
+observations. B19 reproduced the count on current source and prepared the
+[coverage audit](../research/glassdb-coverage.md); its branch is
+`backlog/b19-glassdb-coverage`, worktree `/tmp/overarcher-b19`, base `35c1e9f`.
+B20 tracks the requested implementation. Backend, configuration scope and
+GlassDB build/proc-macro execution choices were asked through the conversation
+input mechanism; no answers have been received. Continue independent research
+and review, but keep B20 implementation paused until answers are recorded.
+
+The four older question worktree directories are absent on this machine.
+Their branch tips still match the table below and preserve committed work.
+The dry-run prune identified only those missing directories; their stale
+registrations were pruned after checking branch preservation and process users.
+Their briefs on main remain available. Recreate a question worktree from its preserved branch
+when needed, combine current main, and avoid restoring obsolete artifacts.
+
+## Previously completed features
+
 Canonical queue: [TODO.md](../../TODO.md), in `/home/mbrt/priv/overarcher` on `main`. The queue owns statuses and unanswered choices; [design.md](../design.md) holds lasting decisions. Owner for pending coordination: `coordinator`. The user answered “Accept B18” for candidate `3931554`, after the Rust/browser checks and independent review passed. The accepted feature was integrated as `7ebe08c`, with no product changes from the reviewed candidate. All 20 Rust integration tests and served browser checks passed on main. Review server `31697` is stopped, and `/tmp/overarcher-b18` was removed after clean-state and process checks. B18 is done; its branch remains preserved. B18 and Q13 remain linked to each other, so both tickets and the example are retained under the skill's cleanup rule. See the [acceptance record](b18.md) and [lasting behavior](../design.md#project-context-requested-during-source-link-review-2026-09-15).
 
 **B15 — Repeatable view URLs** is complete. The user answered “Accept B15” for reviewed candidate `e481acd`. The accepted implementation was combined with current main without product changes, passed all 20 Rust tests, codec/CLI and full static/served browser checks, and was integrated as `aafe862`. Main's codec/CLI and published-demo smoke checks passed; the clean `/tmp/overarcher-b15` worktree was removed after confirming no remaining process users. Branch `backlog/b15-view-urls` remains preserved. The [accepted demo](../../artifacts/demos/b15/index.html) and [review/cleanup record](b15.md) remain because B18 explicitly mentions this feature's title; Q18 remains because B15 references its decision. Their meaningful references were preserved. The demo needs no server and its regeneration commands use the integration checkout. Other implementation items remain blocked on the listed design questions or prerequisites; no further implementation item is ready.
@@ -7,7 +27,7 @@ Canonical queue: [TODO.md](../../TODO.md), in `/home/mbrt/priv/overarcher` on `m
 
 ## Pending decision worktrees
 
-The current reviewed briefs are published under `docs/tasks/` and linked from TODO. These clean worktrees preserve the original question branches and their review history; keep them while the human answers are pending. On resumption, combine current main and preserve its cleaned documentation and updated baseline context rather than restoring obsolete ticket/demo files from an old branch.
+The current reviewed briefs are published under `docs/tasks/` and linked from TODO. The original branches preserve their review history; the listed worktree paths are historical and their directories are now absent. Keep the branches while human answers are pending. On resumption, combine current main and preserve its cleaned documentation and updated baseline context rather than restoring obsolete ticket/demo files from an old branch.
 
 | Question | Worktree / branch | Preserved tip | Reviewed brief |
 | --- | --- | --- | --- |

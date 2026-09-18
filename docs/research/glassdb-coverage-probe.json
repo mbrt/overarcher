@@ -1,0 +1,415 @@
+{
+  "date": "2026-09-18",
+  "glassdb_revision": "774925b434000f84a1d91512ff4b8fbc2dd35a0d",
+  "overarcher_revision": "35c1e9f04da095956e248c488bffe17e976940d0",
+  "version": "rust-analyzer 1.98.1 (48a229c 2026-09-01)",
+  "config": {
+    "cargo": {
+      "buildScripts": {
+        "enable": false,
+        "rebuildOnSave": false
+      },
+      "allTargets": true,
+      "features": [],
+      "noDefaultFeatures": false,
+      "extraArgs": [
+        "--offline",
+        "--locked"
+      ],
+      "targetDir": "/tmp/overarcher-b19-probe/target"
+    },
+    "procMacro": {
+      "enable": false
+    },
+    "checkOnSave": false,
+    "diagnostics": {
+      "enable": false
+    },
+    "cachePriming": {
+      "enable": false
+    },
+    "cfg": {
+      "setTest": true
+    },
+    "numThreads": 2,
+    "linkedProjects": [
+      "/home/mbrt/priv/glassdb-rs/Cargo.toml"
+    ]
+  },
+  "status": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": "Workspaces:\nLoaded 350 packages across 1 workspace.\nWorkspace root folders: [AbsPath(\"/home/mbrt/priv/glassdb-rs/Cargo.toml\")]\nAnalysis:\n\nVersion: \n1.98.1 (48a229c 2026-09-01)\nConfiguration: \nConfig {\n    discovered_projects_from_filesystem: [],\n    discovered_projects_from_command: [],\n    workspace_roots: [\n        AbsPathBuf(\n            \"/home/mbrt/priv/glassdb-rs\",\n        ),\n    ],\n    caps: ClientCapabilities(\n        ClientCapabilities {\n            workspace: None,\n            text_document: None,\n            window: None,\n            general: None,\n            offset_encoding: None,\n            experimental: Some(\n                Object {\n                    \"serverStatusNotification\": Bool(true),\n                },\n            ),\n        },\n    ),\n    root_path: AbsPathBuf(\n        \"/home/mbrt/priv/glassdb-rs\",\n    ),\n    snippets: [\n        Snippet {\n            postfix_triggers: [\n                \"ok\",\n            ],\n            prefix_triggers: [],\n            scope: Expr,\n            description: Some(\n                \"Wrap the expression in a `Result::Ok`\",\n            ),\n            snippet: \"Ok(${receiver})\",\n            requires: [],\n        },\n        Snippet {\n            postfix_triggers: [\n                \"pinbox\",\n            ],\n            prefix_triggers: [],\n            scope: Expr,\n            description: Some(\n                \"Put the expression into a pinned `Box`\",\n            ),\n            snippet: \"Box::pin(${receiver})\",\n            requires: [\n                ModPath {\n                    kind: Plain,\n                    segments: [\n                        Name {\n                            symbol: \"std\",\n                            ctx: (),\n                        },\n                        Name {\n                            symbol: \"boxed\",\n                            ctx: (),\n                        },\n                        Name {\n                            symbol: \"Box\",\n                            ctx: (),\n                        },\n                    ],\n                },\n            ],\n        },\n        Snippet {\n            postfix_triggers: [\n                \"arc\",\n            ],\n            prefix_triggers: [],\n            scope: Expr,\n            description: Some(\n                \"Put the expression into an `Arc`\",\n            ),\n            snippet: \"Arc::new(${receiver})\",\n            requires: [\n                ModPath {\n                    kind: Plain,\n                    segments: [\n                        Name {\n                            symbol: \"std\",\n                            ctx: (),\n                        },\n                        Name {\n                            symbol: \"sync\",\n                            ctx: (),\n                        },\n                        Name {\n                            symbol: \"Arc\",\n                            ctx: (),\n                        },\n                    ],\n                },\n            ],\n        },\n        Snippet {\n            postfix_triggers: [\n                \"some\",\n            ],\n            prefix_triggers: [],\n            scope: Expr,\n            description: Some(\n                \"Wrap the expression in an `Option::Some`\",\n            ),\n            snippet: \"Some(${receiver})\",\n            requires: [],\n        },\n        Snippet {\n            postfix_triggers: [\n                \"err\",\n            ],\n            prefix_triggers: [],\n            scope: Expr,\n            description: Some(\n                \"Wrap the expression in a `Result::Err`\",\n            ),\n            snippet: \"Err(${receiver})\",\n            requires: [],\n        },\n        Snippet {\n            postfix_triggers: [\n                \"rc\",\n            ],\n            prefix_triggers: [],\n            scope: Expr,\n            description: Some(\n                \"Put the expression into an `Rc`\",\n            ),\n            snippet: \"Rc::new(${receiver})\",\n            requires: [\n                ModPath {\n                    kind: Plain,\n                    segments: [\n                        Name {\n                            symbol: \"std\",\n                            ctx: (),\n                        },\n                        Name {\n                            symbol: \"rc\",\n                            ctx: (),\n                        },\n                        Name {\n                            symbol: \"Rc\",\n                            ctx: (),\n                        },\n                    ],\n                },\n            ],\n        },\n    ],\n    client_info: None,\n    client_config: (\n        FullConfigInput {\n            global: GlobalConfigInput {\n                cachePriming_enable: false,\n                linkedProjects: [\n                    Manifest(\n                        \"/home/mbrt/priv/glassdb-rs/Cargo.toml\",\n                    ),\n                ],\n                numThreads: Some(\n                    Concrete(\n                        2,\n                    ),\n                ),\n                procMacro_enable: false,\n            },\n            workspace: WorkspaceConfigInput {\n                cargo_allTargets: true,\n                cargo_buildScripts_enable: false,\n                cargo_buildScripts_rebuildOnSave: false,\n                cargo_extraArgs: [\n                    \"--offline\",\n                    \"--locked\",\n                ],\n                cargo_features: Selected(\n                    [],\n                ),\n                cargo_noDefaultFeatures: false,\n                cargo_targetDir: Some(\n                    Directory(\n                        \"/tmp/overarcher-b19-probe/target\",\n                    ),\n                ),\n                cfg_setTest: true,\n                checkOnSave: false,\n            },\n            local: LocalConfigInput {\n                diagnostics_enable: false,\n            },\n            client: ClientConfigInput,\n        },\n        ConfigErrors(\n            [],\n        ),\n    ),\n    user_config: None,\n    ratoml_file: {},\n    source_root_parent_map: {\n        SourceRootId(\n            328,\n        ): SourceRootId(\n            327,\n        ),\n        SourceRootId(\n            335,\n        ): SourceRootId(\n            327,\n        ),\n        SourceRootId(\n            331,\n        ): SourceRootId(\n            327,\n        ),\n        SourceRootId(\n            327,\n        ): SourceRootId(\n            337,\n        ),\n        SourceRootId(\n            334,\n        ): SourceRootId(\n            327,\n        ),\n        SourceRootId(\n            330,\n        ): SourceRootId(\n            328,\n        ),\n        SourceRootId(\n            333,\n        ): SourceRootId(\n            327,\n        ),\n        SourceRootId(\n            329,\n        ): SourceRootId(\n            328,\n        ),\n        SourceRootId(\n            336,\n        ): SourceRootId(\n            327,\n        ),\n        SourceRootId(\n            332,\n        ): SourceRootId(\n            327,\n        ),\n    },\n    validation_errors: ConfigErrors(\n        [],\n    ),\n    detached_files: [],\n}"
+  },
+  "cases": [
+    {
+      "name": "receiver",
+      "file": "crates/glassdb-storage/src/structural_intent.rs",
+      "snippet": "self.collection.physical_prefix()",
+      "token": "physical_prefix",
+      "position": {
+        "line": 54,
+        "character": 36
+      },
+      "operation": "definition",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": [
+          {
+            "uri": "file:///home/mbrt/priv/glassdb-rs/crates/glassdb-data/src/paths.rs",
+            "range": {
+              "start": {
+                "line": 282,
+                "character": 11
+              },
+              "end": {
+                "line": 282,
+                "character": 26
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "field",
+      "file": "crates/glassdb-storage/src/structural_intent.rs",
+      "snippet": "TxId::from_bytes(raw.participant_id)",
+      "token": "participant_id",
+      "position": {
+        "line": 76,
+        "character": 50
+      },
+      "operation": "definition",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": [
+          {
+            "uri": "file:///home/mbrt/priv/glassdb-rs/crates/glassdb-proto/src/generated.rs",
+            "range": {
+              "start": {
+                "line": 322,
+                "character": 8
+              },
+              "end": {
+                "line": 322,
+                "character": 22
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "inherent_self",
+      "file": "crates/glassdb-storage/src/structural_intent.rs",
+      "snippet": "self.to_proto().encode_to_vec()",
+      "token": "to_proto",
+      "position": {
+        "line": 42,
+        "character": 13
+      },
+      "operation": "definition",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": [
+          {
+            "uri": "file:///home/mbrt/priv/glassdb-rs/crates/glassdb-storage/src/structural_intent.rs",
+            "range": {
+              "start": {
+                "line": 52,
+                "character": 7
+              },
+              "end": {
+                "line": 52,
+                "character": 15
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "derived_method",
+      "file": "crates/glassdb-storage/src/structural_intent.rs",
+      "snippet": "pb::StructuralIntent::decode(buf)",
+      "token": "decode",
+      "position": {
+        "line": 47,
+        "character": 40
+      },
+      "operation": "definition",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": []
+      }
+    },
+    {
+      "name": "dynamic_trait_call",
+      "file": "crates/glassdb-backend/src/middleware/logger.rs",
+      "snippet": "self.inner.read(path).await",
+      "token": "read",
+      "position": {
+        "line": 44,
+        "character": 27
+      },
+      "operation": "definition",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": [
+          {
+            "uri": "file:///home/mbrt/priv/glassdb-rs/crates/glassdb-backend/src/lib.rs",
+            "range": {
+              "start": {
+                "line": 183,
+                "character": 13
+              },
+              "end": {
+                "line": 183,
+                "character": 17
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "trait_impl_header",
+      "file": "crates/glassdb-backend/src/middleware/logger.rs",
+      "snippet": "impl Backend for BackendLogger",
+      "token": "Backend",
+      "position": {
+        "line": 42,
+        "character": 5
+      },
+      "operation": "definition",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": [
+          {
+            "uri": "file:///home/mbrt/priv/glassdb-rs/crates/glassdb-backend/src/lib.rs",
+            "range": {
+              "start": {
+                "line": 181,
+                "character": 10
+              },
+              "end": {
+                "line": 181,
+                "character": 17
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "trait_impl_body",
+      "file": "crates/glassdb-data/src/paths.rs",
+      "snippet": "impl AsRef<str> for DbRoot {\n    fn as_ref(&self) -> &str {\n        self.as_str()",
+      "token": "as_str",
+      "position": {
+        "line": 57,
+        "character": 13
+      },
+      "operation": "definition",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "result": [
+          {
+            "uri": "file:///home/mbrt/priv/glassdb-rs/crates/glassdb-data/src/paths.rs",
+            "range": {
+              "start": {
+                "line": 24,
+                "character": 11
+              },
+              "end": {
+                "line": 24,
+                "character": 17
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "generic_parameter",
+      "file": "crates/glassdb-concurr/src/shard.rs",
+      "snippet": "pub fn for_key(&self, key: &[u8]) -> &T",
+      "token": "T",
+      "position": {
+        "line": 46,
+        "character": 42
+      },
+      "operation": "definition",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "result": [
+          {
+            "uri": "file:///home/mbrt/priv/glassdb-rs/crates/glassdb-concurr/src/shard.rs",
+            "range": {
+              "start": {
+                "line": 34,
+                "character": 5
+              },
+              "end": {
+                "line": 34,
+                "character": 6
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "generic_field",
+      "file": "crates/glassdb-concurr/src/shard.rs",
+      "snippet": "&self.shards[index(key, self.shards.len())]",
+      "token": "shards",
+      "position": {
+        "line": 47,
+        "character": 14
+      },
+      "operation": "definition",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "result": [
+          {
+            "uri": "file:///home/mbrt/priv/glassdb-rs/crates/glassdb-concurr/src/shard.rs",
+            "range": {
+              "start": {
+                "line": 31,
+                "character": 4
+              },
+              "end": {
+                "line": 31,
+                "character": 10
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "private_glob",
+      "file": "crates/glassdb-storage/src/structural_intent.rs",
+      "snippet": "fn intent_round_trips() {\n        let intent = StructuralIntent {",
+      "token": "StructuralIntent",
+      "position": {
+        "line": 138,
+        "character": 21
+      },
+      "operation": "definition",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "result": [
+          {
+            "uri": "file:///home/mbrt/priv/glassdb-rs/crates/glassdb-storage/src/structural_intent.rs",
+            "range": {
+              "start": {
+                "line": 24,
+                "character": 11
+              },
+              "end": {
+                "line": 24,
+                "character": 27
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "public_glob",
+      "file": "crates/glassdb-storage/src/structural_intent.rs",
+      "snippet": "fn to_proto(&self) -> pb::StructuralIntent",
+      "token": "StructuralIntent",
+      "position": {
+        "line": 52,
+        "character": 30
+      },
+      "operation": "definition",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 13,
+        "result": [
+          {
+            "uri": "file:///home/mbrt/priv/glassdb-rs/crates/glassdb-proto/src/generated.rs",
+            "range": {
+              "start": {
+                "line": 307,
+                "character": 11
+              },
+              "end": {
+                "line": 307,
+                "character": 27
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "cfg_glob",
+      "file": "crates/glassdb-concurr/src/shard.rs",
+      "snippet": "rt::available_parallelism()",
+      "token": "available_parallelism",
+      "position": {
+        "line": 18,
+        "character": 46
+      },
+      "operation": "definition",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 14,
+        "result": [
+          {
+            "uri": "file:///home/mbrt/priv/glassdb-rs/crates/glassdb-concurr/src/rt/native.rs",
+            "range": {
+              "start": {
+                "line": 141,
+                "character": 7
+              },
+              "end": {
+                "line": 141,
+                "character": 28
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "load_seconds": 1.696,
+  "elapsed_seconds": 8.072,
+  "notifications": [
+    {
+      "jsonrpc": "2.0",
+      "method": "experimental/serverStatus",
+      "params": {
+        "health": "ok",
+        "quiescent": false,
+        "message": null
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "experimental/serverStatus",
+      "params": {
+        "health": "ok",
+        "quiescent": true,
+        "message": null
+      }
+    }
+  ],
+  "scope_note": "Selected read-only definition probes; not full extraction or embedded-backend validation. Build scripts/proc macros disabled. Inherited cfg overrides not pinned."
+}

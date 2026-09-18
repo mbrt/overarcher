@@ -1,0 +1,86 @@
+[
+  [
+    "receiver",
+    "crates/glassdb-storage/src/structural_intent.rs",
+    "self.collection.physical_prefix()",
+    "physical_prefix",
+    "definition"
+  ],
+  [
+    "field",
+    "crates/glassdb-storage/src/structural_intent.rs",
+    "TxId::from_bytes(raw.participant_id)",
+    "participant_id",
+    "definition"
+  ],
+  [
+    "inherent_self",
+    "crates/glassdb-storage/src/structural_intent.rs",
+    "self.to_proto().encode_to_vec()",
+    "to_proto",
+    "definition"
+  ],
+  [
+    "derived_method",
+    "crates/glassdb-storage/src/structural_intent.rs",
+    "pb::StructuralIntent::decode(buf)",
+    "decode",
+    "definition"
+  ],
+  [
+    "dynamic_trait_call",
+    "crates/glassdb-backend/src/middleware/logger.rs",
+    "self.inner.read(path).await",
+    "read",
+    "definition"
+  ],
+  [
+    "trait_impl_header",
+    "crates/glassdb-backend/src/middleware/logger.rs",
+    "impl Backend for BackendLogger",
+    "Backend",
+    "definition"
+  ],
+  [
+    "trait_impl_body",
+    "crates/glassdb-data/src/paths.rs",
+    "impl AsRef<str> for DbRoot {\n    fn as_ref(&self) -> &str {\n        self.as_str()",
+    "as_str",
+    "definition"
+  ],
+  [
+    "generic_parameter",
+    "crates/glassdb-concurr/src/shard.rs",
+    "pub fn for_key(&self, key: &[u8]) -> &T",
+    "T",
+    "definition"
+  ],
+  [
+    "generic_field",
+    "crates/glassdb-concurr/src/shard.rs",
+    "&self.shards[index(key, self.shards.len())]",
+    "shards",
+    "definition"
+  ],
+  [
+    "private_glob",
+    "crates/glassdb-storage/src/structural_intent.rs",
+    "fn intent_round_trips() {\n        let intent = StructuralIntent {",
+    "StructuralIntent",
+    "definition"
+  ],
+  [
+    "public_glob",
+    "crates/glassdb-storage/src/structural_intent.rs",
+    "fn to_proto(&self) -> pb::StructuralIntent",
+    "StructuralIntent",
+    "definition"
+  ],
+  [
+    "cfg_glob",
+    "crates/glassdb-concurr/src/shard.rs",
+    "rt::available_parallelism()",
+    "available_parallelism",
+    "definition"
+  ]
+]
