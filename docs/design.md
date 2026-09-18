@@ -48,6 +48,20 @@ an actual generated call against its resolved method identity. Validate full
 native/simulation reports and performance after integration. This dependency
 maintenance choice does not replace final feature review and human acceptance.
 
+## Accepted GlassDB semantic reports
+
+The user answered **"Accept B20"** for reviewed candidate `face620`, accepting
+the pinned backend and approved local-derived-body patch as demonstrated in the
+complete native and separate simulation reports, excluding tests. The recorded
+GlassDB revision has 94,463 native and 96,304 simulation observations, with zero
+unresolved observations and zero coverage gaps in both configurations.
+Incomplete analyses remain visibly partial; unsupported lexical macro ordering
+is recorded as a gap. The default syntax extractor remains available, while
+semantic analysis requires `--semantic` and build/proc-macro execution requires
+per-invocation `--allow-build`. See the [semantic guide](semantic-analysis.md),
+[measured results](research/glassdb-semantic-results.md), and
+[accepted reports](../artifacts/demos/b20/index.html).
+
 ## Goals
 
 Given a Rust project, discover its crates, modules, types, and their relationships. Present this structure hierarchically, so opening an element reveals its internal structure. A level is pure when it can be explained through its elements' interfaces without inspecting their implementations.

@@ -20,7 +20,7 @@ a:focus-visible {outline:3px solid #137d73;outline-offset:3px}
 @media(max-width:600px) {body{padding:12px}main{padding:18px}.reports{grid-template-columns:1fr}h1{font-size:24px}}
 </style>
 <main>
-<span class="badge">B20 · Feature review</span>
+<span class="badge">B20 · Accepted reports</span>
 <h1>GlassDB reports with complete semantic coverage</h1>
 <p>The original syntax report had <strong>46,432 unresolved observations</strong>.
 The new backend resolves methods, fields, trait implementations, and generated bodies.
@@ -45,7 +45,7 @@ Tests and the separate fuzz workspace are excluded. Counts include observations 
 </ol>
 <h2>Run the current checkout</h2>
 <p>The original command still selects the syntax extractor. Add the semantic and execution flags for the complete native profile:</p>
-<pre><code>cd /tmp/overarcher-b20
+<pre><code>cd /home/mbrt/priv/overarcher
 cargo run --quiet --locked -- ~/priv/glassdb-rs \
   --semantic --allow-build --all-features --serve</code></pre>
 <p>Analysis took about five minutes per profile on this machine. To serve the already prepared snapshot immediately, with project-aware source navigation, use the <a href="README.md#prepared-local-server">prepared local server</a>.</p>
@@ -53,6 +53,6 @@ cargo run --quiet --locked -- ~/priv/glassdb-rs \
 <p>All 33 Rust checks passed, including generated-method and anonymous-constant identity, implicit language and formatting calls, field uses, retained partial output, execution opt-in, target isolation, and source navigation. See the <a href="../../../docs/research/glassdb-semantic-results.md">measured results</a> and <a href="../../../docs/tasks/b20.md">independent review record</a>.</p>
 <p>Completeness applies to the recorded source and configurations. Inactive code and dependency implementation bodies are outside the report. Trait resolution does not prove a dynamic receiver. Generated expressions link to macro input rather than a physical generated-expression span. Static report source links open files; the prepared server also opens their project.</p>
 <p>Unsupported lexical macro shadowing produces partial output and skips the substituted expansion. Neither GlassDB profile encountered this limitation.</p>
-<p class="feedback"><strong>Feedback requested:</strong> Accept B20 if these reports provide the GlassDB coverage and evidence you need, or identify the behavior to change. The feature remains on its review branch until acceptance.</p>
+<p class="feedback"><strong>Accepted:</strong> The user accepted B20 and these complete GlassDB reports after the checks and independent review passed. The review steps above remain available to inspect the recorded coverage and evidence.</p>
 </main>
 </html>

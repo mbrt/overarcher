@@ -5,17 +5,17 @@ native or simulation report. These are full, measured GlassDB snapshots; the
 diagram, coverage panel, and source evidence use the actual product renderer.
 The static HTML files unpack their embedded report locally in a modern browser.
 
-Feedback requested: **Accept B20**, or name the behavior to change. The feature is
-on `backlog/b20-glassdb-semantic`, implementation worktree `/tmp/overarcher-b20`.
+The user accepted **B20** at reviewed candidate `face620`. Run the preserved
+demo from the integration checkout `/home/mbrt/priv/overarcher`.
 The user has already approved the architecture, non-test workspace scope,
-GlassDB build/macro execution, and the pinned backend patch. This final review
-concerns the implemented behavior.
+GlassDB build/macro execution, and the pinned backend patch. The acceptance covers
+the implemented behavior demonstrated here.
 
 The extraction code is recorded at
 `4fe7f5f7413ac650c4ce618012eea752d0d2d2ac`, including the approved backend patch
 and corrections from independent review. The final reviewed
 candidate and outcome are recorded in
-[the B20 task](../../../docs/tasks/b20.md). Human acceptance is pending.
+[the B20 task](../../../docs/tasks/b20.md), including acceptance and integration.
 
 ## Prepared reports
 
@@ -43,14 +43,14 @@ exclusions, and native/simulation runtime separation. The source-case audit is
 
 ## Prepared local server
 
-This serves the saved snapshot using the candidate's actual HTML and local
+This serves the saved snapshot using the product's actual HTML and local
 source-navigation server. It avoids a new compiler analysis. It needs Python 3,
-Cargo, and the candidate worktree; its small helper does not depend on
+Cargo, and the integrated checkout; its small helper does not depend on
 rust-analyzer. On this checkout its locked dependencies are already cached.
 
 ```sh
 python3 /home/mbrt/priv/overarcher/artifacts/demos/b20/run.py \
-  --implementation /tmp/overarcher-b20 \
+  --implementation /home/mbrt/priv/overarcher \
   --project /home/mbrt/priv/glassdb-rs --profile native --serve
 ```
 
@@ -71,7 +71,7 @@ not a new supported product snapshot-import API.
 For an ordinary uncompressed HTML report from prepared JSON:
 
 ```sh
-python3 artifacts/demos/b20/run.py --implementation /tmp/overarcher-b20 \
+python3 artifacts/demos/b20/run.py --implementation /home/mbrt/priv/overarcher \
   --project /home/mbrt/priv/glassdb-rs --profile native \
   --output /tmp/overarcher-b20-native.html
 python3 artifacts/demos/b20/pack.py /tmp/overarcher-b20-native.html \
@@ -109,8 +109,7 @@ and simulation reports and the mobile native report passed
 `check_browser.cjs`: exact embedded data, search/focus/context navigation, real
 source evidence, the audited generated-body use, and filtering. Existing static
 and served source-navigation browser suites also passed with substitute editors.
-The independent-review evidence is recorded in the linked task before this demo
-is presented for acceptance.
+The independent-review and acceptance evidence is recorded in the linked task.
 
 The final full runs produced byte-identical report data, and the renderer code
 is unchanged. The verified gzip snapshots, packed HTML, and full browser evidence

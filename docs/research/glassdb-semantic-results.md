@@ -92,14 +92,14 @@ Both analyses used the pinned `0.0.352` backend with
 source. The GlassDB main workspace had no source or lockfile changes before or
 after analysis. Unrelated existing fuzz corpus changes were left untouched.
 
-From the B20 implementation worktree, native extraction was:
+From the integrated Overarcher checkout, native extraction is:
 
 ```sh
 CARGO_BUILD_JOBS=2 target/debug/overarcher /home/mbrt/priv/glassdb-rs \
   --semantic --allow-build --all-features --all --format json > native.json
 ```
 
-Simulation extraction was:
+Simulation extraction is:
 
 ```sh
 CARGO_BUILD_JOBS=2 target/debug/overarcher /home/mbrt/priv/glassdb-rs \
