@@ -39,4 +39,4 @@ The current reviewed briefs are published under `docs/tasks/` and linked from TO
 | Q07 | `/tmp/overarcher-q07` · `backlog/q07-identity-comparison` | `8a7c4c0` | `5113331` |
 | Q09 | `/tmp/overarcher-q09` · `backlog/q09-workflow-comparison` | `a8563c1` | `3bbb641` |
 
-Record each actual answer in the design document before implementing dependent work. Q01 uses the retained [layout evidence](../research/html-performance.md); Q05/Q06/Q12 use the retained [semantic research](../research/semantic-extraction.md). Q06 still needs two answers. No unanswered choice is inferred from accepted navigation or this cleanup.
+Record actual answers in the design document before implementing dependent work. Q01 uses the retained [layout evidence](../research/html-performance.md). Q05/Q06/Q12 are now settled for GlassDB in the [semantic coverage decision](../design.md#glassdb-semantic-coverage-decision-2026-09-18). The older question branches listed above remain unanswered; accepted navigation and this cleanup do not infer their answers.
