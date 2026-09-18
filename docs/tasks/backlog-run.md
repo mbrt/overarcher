@@ -26,7 +26,8 @@ the exact verified report bytes. Independent review passed candidate `face620`
 with all nine findings addressed. The user answered **"Accept B20"** to the
 prepared reports and review steps, accepting reviewed candidate `face620`. The artifact-only publication passed review
 at `3af7a2a`, integrated as `b51601a`, and passed main checks. Its temporary
-publication worktree was removed; the feature worktree remains at `d3a9355`.
+publication worktree was removed; the feature worktree was retained at `d3a9355`
+after publication. The accepted integration candidate is `182590f`.
 The review page is available from the durable main checkout. No product changes
 are merged into main yet; the feature is being combined with current main
 and checked before its authorized merge.
