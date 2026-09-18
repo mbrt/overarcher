@@ -19,7 +19,8 @@ Native and supported simulation runs have zero unresolved observations;
 stock rust-analyzer omits builtin-derived bodies, so both reports remain partial.
 Implementation is paused for Q19's maintenance choice. Q19 lives in
 `/tmp/overarcher-q19`, branch `backlog/q19-builtin-derive-coverage`, base `1201b1b`.
-Its decision comparison is being independently reviewed before presentation.
+Its decision comparison passed independent review at `db55f65` and is ready
+for the human maintenance choice. No product patch has been adopted.
 The earlier architecture, scope and GlassDB execution choices remain settled.
 
 The four older question worktree directories are absent on this machine.

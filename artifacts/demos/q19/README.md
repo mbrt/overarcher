@@ -9,7 +9,7 @@ decision, not acceptance of the unfinished B20 feature.
 
 B20 checkpoint: `b1d833a`, `/tmp/overarcher-b20`, branch
 `backlog/b20-glassdb-semantic`. Read `docs/tasks/q19.md` for experiment evidence
-and the reviewed decision revision. The full GlassDB reports are disposable
+and the reviewed decision revision (`db55f65`, passed without material findings). The full GlassDB reports are disposable
 intermediate files; the measurements and hashes are committed in
 `docs/research/glassdb-semantic-progress.json`.
 
