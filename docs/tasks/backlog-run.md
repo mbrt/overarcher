@@ -23,7 +23,9 @@ review on six collector defects, all accepted and implemented at `3e6a37d` and
 both with zero unresolved observations and zero coverage gaps. The case audit
 and runnable demo in `artifacts/demos/b20/` now use these exact reports. All
 56 case/profile pairs and desktop/mobile Chrome checks pass. Independent
-re-review precedes feature acceptance.
+re-review of `3c87ebb` found two remaining defects: same-line anonymous-constant
+identity and lexical macro shadowing. Both are accepted for correction; see
+B20's second-round dispositions. Feature acceptance remains pending.
 The user selected Q19's reviewed current-backend patch. Q19 used the now-removed worktree
 `/tmp/overarcher-q19`, branch `backlog/q19-builtin-derive-coverage`, base `1201b1b`.
 Its decision comparison passed independent review at `db55f65`; the user

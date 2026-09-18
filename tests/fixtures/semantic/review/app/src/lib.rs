@@ -4,6 +4,10 @@ pub fn one() -> u8 {
 pub fn two() -> u8 {
     2
 }
+pub const fn constant_one() -> u8 { 1 }
+pub const fn constant_two() -> u8 { 2 }
+// Keep both declarations on one physical line: their display locations coincide.
+const _: u8 = constant_one(); const _: u8 = constant_two();
 pub trait First {
     fn ping(&self) -> u8;
 }

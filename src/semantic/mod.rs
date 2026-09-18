@@ -30,6 +30,7 @@ pub fn analyze(input: &Path, options: &Options) -> anyhow::Result<Analysis> {
     let targets = workspace.targets().to_vec();
     let mut snapshot = Snapshot::default();
     snapshot.insert("workspace", None, "workspace", "workspace", None);
+    let mut definition_origins = HashMap::new();
     let mut target_records = Vec::new();
     for target in &targets {
         eprintln!("Analyzing {} ({})", target.name, target.kind);
@@ -53,6 +54,7 @@ pub fn analyze(input: &Path, options: &Options) -> anyhow::Result<Analysis> {
             root_crate: krate,
             targets: &targets,
             snapshot: &mut snapshot,
+            definition_origins: &mut definition_origins,
             definitions: HashMap::new(),
             modules: HashMap::new(),
             fields: HashMap::new(),
@@ -130,6 +132,7 @@ struct Collector<'a> {
     root_crate: hir::Crate,
     targets: &'a [load::Target],
     snapshot: &'a mut Snapshot,
+    definition_origins: &'a mut HashMap<String, (&'static str, Option<String>)>,
     definitions: HashMap<hir::ModuleDef, String>,
     modules: HashMap<hir::Module, String>,
     fields: HashMap<hir::Field, String>,
@@ -364,20 +367,31 @@ impl Collector<'_> {
             .as_ref()
             .and_then(|node| self.source(node))
             .map(|(source, _)| source);
+        // Coalesce the same source definition across target contexts, but never
+        // use its display line as identity: anonymous items and macro-generated
+        // declarations can share a line while having distinct syntax origins.
+        let origin = (kind, node.as_ref().map(|node| self.node_key(node)));
         let mut id = format!("{parent}{disambiguator}::{name}");
-        if let Some(existing) = self.snapshot.elements.get(&id) {
-            if existing.kind != kind
-                || existing.source.as_ref().map(|s| (&s.file, s.line))
-                    != source.as_ref().map(|s| (&s.file, s.line))
-            {
-                id = format!(
-                    "{parent}{disambiguator}::<{kind}@{}>::{name}",
-                    node.as_ref()
-                        .map(|node| self.node_key(node))
-                        .unwrap_or_else(|| short_hash(&format!("{definition:?}")))
-                );
-            }
+        if self
+            .definition_origins
+            .get(&id)
+            .is_some_and(|existing| existing != &origin)
+            || self
+                .snapshot
+                .elements
+                .get(&id)
+                .is_some_and(|existing| existing.kind != kind)
+        {
+            id = format!(
+                "{parent}{disambiguator}::<{kind}@{}>::{name}",
+                origin
+                    .1
+                    .as_ref()
+                    .cloned()
+                    .unwrap_or_else(|| short_hash(&format!("{definition:?}")))
+            );
         }
+        self.definition_origins.insert(id.clone(), origin);
         self.snapshot
             .insert(&id, Some(&parent), &name, kind, source);
         self.definitions.insert(definition, id.clone());

@@ -468,6 +468,33 @@ fn semantic_preserves_expansion_identity_and_collects_implicit_uses() {
         }));
     }
 
+    let anonymous_call = |name: &str| {
+        uses(&report)
+            .iter()
+            .find(|usage| {
+                usage["kind"] == "call"
+                    && target(&report, usage).is_some_and(|target| target["name"] == name)
+            })
+            .unwrap()
+    };
+    let one = anonymous_call("constant_one");
+    let two = anonymous_call("constant_two");
+    assert_eq!(one["source"], two["source"]);
+    assert_ne!(one["from"], two["from"]);
+    for usage in [one, two] {
+        let owner = &elements(&report)[usage["from"].as_str().unwrap()];
+        assert_eq!(owner["kind"], "constant");
+        assert_eq!(owner["name"], "<anonymous const>");
+        assert_eq!(
+            uses(&report)
+                .iter()
+                .filter(|other| other["from"] == usage["from"] && other["kind"] == "call")
+                .count(),
+            1,
+            "anonymous constants must retain their individual bodies"
+        );
+    }
+
     for name in ["Marker", "Associated", "u8"] {
         let paths: Vec<_> = uses(&report)
             .iter()
