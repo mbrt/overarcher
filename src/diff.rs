@@ -258,12 +258,19 @@ impl<'a> Renderer<'a> {
             _ => ' ',
         };
         let line = |marker: char, declaration: &str| {
-            // A comment, such as the name of a re-export, goes after the code.
+            // Each attribute goes on a line of its own, and a comment, such as
+            // the name of a re-export, goes after the code.
+            let (attributes, declaration) = split_attributes(declaration);
             let (code, comment) = match declaration.split_once(" // ") {
                 Some((code, comment)) => (code, format!(" // {comment}")),
                 None => (declaration, String::new()),
             };
-            format!("{marker} {indent}{code}{open}{comment}\n")
+            let mut lines = String::new();
+            for attribute in attributes {
+                lines.push_str(&format!("{marker} {indent}{attribute}\n"));
+            }
+            lines.push_str(&format!("{marker} {indent}{code}{open}{comment}\n"));
+            lines
         };
         match (&change.base, &change.head, change.status) {
             (Some(base), Some(head), Status::Changed) => {
@@ -279,6 +286,34 @@ impl<'a> Renderer<'a> {
             let _ = writeln!(out, "{marker} {indent}{close}");
         }
     }
+}
+
+/// The attributes at the start of a declaration, and the rest of it.
+fn split_attributes(declaration: &str) -> (Vec<&str>, &str) {
+    let mut attributes = Vec::new();
+    let mut rest = declaration;
+    while rest.starts_with("#[") {
+        let mut depth = 0;
+        let end = rest.char_indices().find_map(|(i, c)| {
+            match c {
+                '[' => depth += 1,
+                ']' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        return Some(i + 1);
+                    }
+                }
+                _ => {}
+            }
+            None
+        });
+        let Some(end) = end else {
+            break;
+        };
+        attributes.push(&rest[..end]);
+        rest = rest[end..].trim_start();
+    }
+    (attributes, rest)
 }
 
 fn is_number(name: &str) -> bool {
@@ -408,6 +443,31 @@ mod tests {
             "-     C",
             "+     C = 3",
             "  }",
+            "```",
+            "",
+        ];
+        assert_eq!(lines, expected);
+    }
+
+    #[test]
+    fn puts_each_attribute_on_a_line() {
+        let base = listing(&[("a::E", entry("#[derive(Clone)] pub enum E", None, 1))]);
+        let head = listing(&[(
+            "a::E",
+            entry(
+                "#[derive(Clone, Debug)] #[non_exhaustive] pub enum E",
+                None,
+                1,
+            ),
+        )]);
+        let text = diff(&base, &head).markdown("Changes", false);
+        let lines: Vec<&str> = text.lines().skip(7).collect();
+        let expected = [
+            "- #[derive(Clone)]",
+            "- pub enum E",
+            "+ #[derive(Clone, Debug)]",
+            "+ #[non_exhaustive]",
+            "+ pub enum E",
             "```",
             "",
         ];
