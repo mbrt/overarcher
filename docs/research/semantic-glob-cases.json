@@ -1,9 +1,0 @@
-[
-  ["private", "src/lib.rs", "fn observe_private() -> PrivateImport", "PrivateImport", "definition"],
-  ["restricted", "src/lib.rs", "fn observe_restricted() -> RestrictedImport", "RestrictedImport", "definition"],
-  ["enum", "src/lib.rs", "fn observe_variant() -> crate::definitions::Choice {\n        Variant", "Variant", "definition"],
-  ["named_after_glob", "src/lib.rs", "fn observe_named() -> named_after_glob::Renamed", "Renamed", "definition"],
-  ["propagated_name", "src/lib.rs", "fn observe_propagated_name() -> through_named_glob::Renamed", "Renamed", "definition"],
-  ["source_after_glob", "src/lib.rs", "fn observe_source() -> source_after_glob::ThroughModule", "ThroughModule", "definition"],
-  ["shadow", "src/lib.rs", "fn observe_shadow() -> Named", "Named", "definition"]
-]

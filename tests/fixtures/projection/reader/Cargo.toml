@@ -1,8 +1,0 @@
-[package]
-name = "reader"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-provider = { path = "../provider" }
-unrelated = { path = "../unrelated" }

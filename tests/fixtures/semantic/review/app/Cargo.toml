@@ -1,7 +1,0 @@
-[package]
-name = "semantic-review"
-version = "0.0.0"
-edition = "2024"
-
-[dependencies]
-semantic-review-macros = { path = "../macros" }
