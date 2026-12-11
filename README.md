@@ -57,6 +57,9 @@ overarcher --from diff.json --format markdown --tier user --tier crate
 revision and the rustdoc output to `target/overarcher` of the workspace.
 `--all-features` documents the crates with all their features.
 
-In a diff, a path that is in both revisions with another declaration is
-changed. A moved or renamed item is removed at one path and added at the
-other.
+A diff shows each tier of each crate that changed as a unified diff of its
+whole interface: `+` for an added entry, `-` for a removed one, both for a
+changed one, and a space for the others. A path that is in both revisions with
+another declaration is changed. A moved or renamed item is removed at one path
+and added at the other. `--context N` keeps only N unchanged entries around
+each change. The Markdown report has one `diff` block for each tier and crate.

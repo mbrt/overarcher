@@ -50,6 +50,11 @@ struct Args {
     #[arg(long, value_enum, default_value_t = Format::Text)]
     format: Format,
 
+    /// Show only this many unchanged entries around each change, instead of
+    /// the whole interface of each tier and crate that changed.
+    #[arg(long)]
+    context: Option<usize>,
+
     /// The heading of a Markdown report.
     #[arg(long, default_value = "Interface changes")]
     title: String,
@@ -125,8 +130,8 @@ fn list(
 fn render_diff(mut diff: Diff, args: &Args, tiers: &[Tier]) -> Result<String> {
     diff.retain_tiers(tiers);
     Ok(match args.format {
-        Format::Text => diff.text(),
-        Format::Markdown => diff.markdown(&args.title),
+        Format::Text => diff.text(args.context),
+        Format::Markdown => diff.markdown(&args.title, args.context),
         Format::Json => serde_json::to_string_pretty(&diff)? + "\n",
     })
 }
