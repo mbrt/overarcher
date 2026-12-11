@@ -4,6 +4,12 @@ Lists the interfaces of a Rust workspace, and shows how they change between
 two revisions. Use it to review the interface changes of a branch or a
 commit, locally or in CI.
 
+The interface diff is the first part of a larger goal: the structure of a
+workspace at successive levels of detail, with the actual uses between its
+items. [docs/design.md](docs/design.md) explains the goals and the plan to port
+the earlier prototype (tag `prototype-v0`), and [TODO.md](TODO.md) tracks the
+work.
+
 The tool sorts each item into one interface tier of its crate:
 
 - **User interface:** what the user crate (`--user-crate`) exports, including
