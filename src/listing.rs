@@ -75,8 +75,8 @@ pub struct Entry {
     /// which is the order of the source.
     pub order: u64,
     /// The entry is only a container for other entries of its tier, such as
-    /// an impl block, or an exported struct with an internal field. A change
-    /// to its declaration is not a change of the tier.
+    /// an exported struct with an internal field. It is not part of the tier,
+    /// so it is never a change of the tier.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub context: bool,
 }
@@ -324,7 +324,6 @@ impl Walk<'_> {
             module: place.module,
             parent: None,
         };
-        let block = impl_block(path);
         for impl_id in impls {
             let Some(impl_item) = doc.index.get(&impl_id) else {
                 continue;
@@ -341,11 +340,14 @@ impl Walk<'_> {
             if krate == self.home {
                 self.exported.insert(impl_id);
             }
+            let declaration = render_impl(self.sources, impl_item, imp);
+            let block = format!("{path} {declaration}");
             if imp.trait_.is_some() {
-                let declaration = render_impl(self.sources, impl_item, imp);
-                self.insert(format!("{path} {declaration}"), declaration, top, false);
+                self.insert(block, declaration, top, false);
                 continue;
             }
+            // Each inherent impl is a block of its own, which shows its
+            // generics and bounds.
             for method in &imp.items {
                 let Some(method_item) = doc.index.get(method) else {
                     continue;
@@ -354,8 +356,7 @@ impl Walk<'_> {
                     continue;
                 }
                 if !self.entries.contains_key(&block) {
-                    let declaration = render_impl(self.sources, impl_item, imp);
-                    self.insert(block.clone(), declaration, top, true);
+                    self.insert(block.clone(), declaration.clone(), top, false);
                 }
                 let name = method_item.name.as_deref().unwrap_or_default();
                 let in_block = Place {
@@ -366,12 +367,6 @@ impl Walk<'_> {
             }
         }
     }
-}
-
-/// The path of the block that holds the inherent methods of the type at
-/// `path`. All the inherent impls of a type share one block.
-fn impl_block(path: &str) -> String {
-    format!("{path} impl")
 }
 
 fn is_glob(doc: &Crate, id: &Id) -> bool {
@@ -493,12 +488,18 @@ impl Internal<'_> {
             order,
             context,
         };
-        // A container can be an entry of its own, which wins.
-        match self.entries.get(&path) {
-            Some(existing) if !existing.context => {}
-            _ => {
-                self.entries.insert(path, entry);
+        // A container can be an entry of its own, which wins. Two impls can
+        // have the same header, and the first in the source wins, so that the
+        // listing does not depend on the order of the rustdoc index.
+        let replace = match self.entries.get(&path) {
+            None => true,
+            Some(existing) => {
+                (existing.context, existing.order, &existing.declaration)
+                    > (entry.context, entry.order, &entry.declaration)
             }
+        };
+        if replace {
+            self.entries.insert(path, entry);
         }
     }
 
@@ -508,41 +509,30 @@ impl Internal<'_> {
         Some(self.doc.paths.get(&module)?.path.join("::"))
     }
 
-    /// The path of the container of a member, which it adds as a context
-    /// entry. An item of a module has no container.
+    /// The path of the container of a member, which it adds if it is not an
+    /// entry yet. An item of a module has no container.
     fn parent(&mut self, id: &Id, sources: &mut Sources) -> Option<String> {
         let owner = *self.owners.get(id)?;
         let owner_item = &self.doc.index[&owner];
-        let (path, declaration, owner_id) = match &owner_item.inner {
-            ItemEnum::Impl(imp) => {
-                let ty = impl_owner(self.doc, imp)?;
-                let path = path_of(self.doc, self.owners, &ty)?;
-                (
-                    impl_block(&path),
-                    render_impl(sources, owner_item, imp),
-                    owner,
-                )
+        if let ItemEnum::Impl(imp) = &owner_item.inner {
+            // An impl block is part of the interface, because it shows the
+            // generics and the bounds of its methods.
+            let ty = impl_owner(self.doc, imp)?;
+            let declaration = render_impl(sources, owner_item, imp);
+            let path = format!("{} {declaration}", path_of(self.doc, self.owners, &ty)?);
+            if !self.entries.contains_key(&path) {
+                let module = self.module(&ty)?;
+                self.insert(path.clone(), declaration, module, None, &owner, false);
             }
-            _ => (
-                path_of(self.doc, self.owners, &owner)?,
-                render(sources, self.doc, owner_item),
-                owner,
-            ),
-        };
+            return Some(path);
+        }
+        let path = path_of(self.doc, self.owners, &owner)?;
         if !self.entries.contains_key(&path) {
-            let module = self.module(&owner_id).unwrap_or_default();
-            let grandparent = match &owner_item.inner {
-                ItemEnum::Impl(_) => None,
-                _ => self.parent(&owner_id, sources),
-            };
-            self.insert(
-                path.clone(),
-                declaration,
-                module,
-                grandparent,
-                &owner_id,
-                true,
-            );
+            // The container is in another tier, so it is only context here.
+            let module = self.module(&owner)?;
+            let grandparent = self.parent(&owner, sources);
+            let declaration = render(sources, self.doc, owner_item);
+            self.insert(path.clone(), declaration, module, grandparent, &owner, true);
         }
         Some(path)
     }

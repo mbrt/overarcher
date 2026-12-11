@@ -50,9 +50,10 @@ struct Args {
     #[arg(long, value_enum, default_value_t = Format::Markdown)]
     format: Format,
 
-    /// The heading of a Markdown report.
-    #[arg(long, default_value = "Interface changes")]
-    title: String,
+    /// The heading of a Markdown report. The default is "Interface changes"
+    /// for a diff and "Interfaces" for a listing.
+    #[arg(long)]
+    title: Option<String>,
 
     /// Document the crates with all their features.
     #[arg(long)]
@@ -124,7 +125,10 @@ fn list(
 fn render_diff(mut diff: Diff, args: &Args, tiers: &[Tier]) -> Result<String> {
     diff.retain_tiers(tiers);
     Ok(match args.format {
-        Format::Markdown => diff.markdown(&args.title, false),
+        Format::Markdown => {
+            let title = args.title.as_deref().unwrap_or("Interface changes");
+            diff.markdown(title, false)
+        }
         Format::Json => serde_json::to_string_pretty(&diff)? + "\n",
     })
 }
@@ -141,6 +145,9 @@ fn render_listing(mut listing: Listing, args: &Args, tiers: &[Tier]) -> Result<S
                 .collect();
             serde_json::to_string_pretty(&groups)? + "\n"
         }
-        Format::Markdown => diff::whole(&listing).markdown(&args.title, true),
+        Format::Markdown => {
+            let title = args.title.as_deref().unwrap_or("Interfaces");
+            diff::whole(&listing).markdown(title, true)
+        }
     })
 }

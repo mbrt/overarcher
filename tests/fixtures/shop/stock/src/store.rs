@@ -21,3 +21,18 @@ impl crate::Priced for Item {
 pub struct Shelf;
 
 fn private_helper() {}
+
+/// A pair with two impls that have different bounds.
+pub(crate) struct Pair<T>(pub(crate) T);
+
+impl<T> Pair<T> {
+    pub(crate) fn first(&self) -> &T {
+        &self.0
+    }
+}
+
+impl<T: Clone> Pair<T> {
+    pub(crate) fn cloned(&self) -> T {
+        self.0.clone()
+    }
+}

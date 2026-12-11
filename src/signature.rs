@@ -96,9 +96,14 @@ pub fn declaration(text: &str, keep: Keep) -> String {
 /// The declaration without the fields of a tuple struct, which have their
 /// own entries.
 pub fn without_tuple_fields(declaration: &str) -> &str {
+    // The fields come after the name, not in a visibility such as
+    // `pub(crate)`.
+    let Some(start) = declaration.find("struct ") else {
+        return declaration;
+    };
     let mut angle = 0i32;
     let mut prev = ' ';
-    for (offset, c) in declaration.char_indices() {
+    for (offset, c) in declaration.char_indices().skip_while(|(i, _)| *i < start) {
         match c {
             '<' => angle += 1,
             '>' if prev != '-' && prev != '=' => angle -= 1,
@@ -333,6 +338,10 @@ mod tests {
         assert_eq!(
             without_tuple_fields("pub struct W<F: Fn(u8)>(F)"),
             "pub struct W<F: Fn(u8)>"
+        );
+        assert_eq!(
+            without_tuple_fields("pub(crate) struct Id(u64)"),
+            "pub(crate) struct Id"
         );
     }
 }

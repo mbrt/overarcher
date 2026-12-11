@@ -44,10 +44,13 @@ pub enum Status {
 
 impl Change {
     fn new(base: Option<&Entry>, head: Option<&Entry>) -> Self {
-        let context = base.or(head).is_some_and(|entry| entry.context);
-        let status = match (base, head) {
-            // A container shows a change through its members.
-            _ if context => Status::Unchanged,
+        // A container is not part of the tier, so it counts as absent. It
+        // shows a change through its members.
+        let status = match (
+            base.filter(|entry| !entry.context),
+            head.filter(|entry| !entry.context),
+        ) {
+            (None, None) => Status::Unchanged,
             (None, Some(_)) => Status::Added,
             (Some(_), None) => Status::Removed,
             (Some(b), Some(h)) if b.declaration != h.declaration => Status::Changed,
@@ -140,7 +143,11 @@ impl Diff {
         let mut out = format!("# {title}\n\n");
         let sections = self.sections(all);
         if sections.is_empty() {
-            out.push_str("No interface changes.\n");
+            out.push_str(if all {
+                "No interfaces.\n"
+            } else {
+                "No interface changes.\n"
+            });
         }
         for (tier, blocks) in sections {
             let _ = writeln!(out, "## {}\n", tier.title());
@@ -152,12 +159,18 @@ impl Diff {
     }
 }
 
+/// Where an entry goes: in a module, or in the entry that contains it.
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+enum Place<'a> {
+    Module(&'a str),
+    Parent(&'a str),
+}
+
 /// Renders the entries of one group as Rust code.
 struct Renderer<'a> {
     entries: &'a BTreeMap<String, Change>,
-    /// The paths of the children of each entry, and of each module under the
-    /// parent `None`, in source order.
-    children: HashMap<(&'a str, Option<&'a str>), Vec<&'a str>>,
+    /// The paths of the children of each place, in source order.
+    children: HashMap<Place<'a>, Vec<&'a str>>,
     /// Whether each entry or one of its children changed.
     changed: HashMap<&'a str, bool>,
 }
@@ -165,18 +178,15 @@ struct Renderer<'a> {
 impl<'a> Renderer<'a> {
     fn new(group: &'a Group) -> Self {
         let entries = &group.entries;
-        let mut siblings: HashMap<(&str, Option<&str>), Vec<&str>> = HashMap::new();
+        let mut siblings: HashMap<Place, Vec<&str>> = HashMap::new();
         for (path, change) in entries {
             let entry = change.entry();
             // An entry whose parent is not in the group goes to its module.
-            let parent = entry
-                .parent
-                .as_deref()
-                .filter(|parent| entries.contains_key(*parent));
-            siblings
-                .entry((entry.module.as_str(), parent))
-                .or_default()
-                .push(path);
+            let place = match entry.parent.as_deref() {
+                Some(parent) if entries.contains_key(parent) => Place::Parent(parent),
+                _ => Place::Module(&entry.module),
+            };
+            siblings.entry(place).or_default().push(path);
         }
         let children = siblings
             .into_iter()
@@ -199,10 +209,9 @@ impl<'a> Renderer<'a> {
             return *changed;
         }
         let change = &self.entries[path];
-        let module = change.entry().module.as_str();
         let children = self
             .children
-            .get(&(module, Some(path)))
+            .get(&Place::Parent(path))
             .cloned()
             .unwrap_or_default();
         let mut changed = change.status != Status::Unchanged;
@@ -218,16 +227,18 @@ impl<'a> Renderer<'a> {
         let mut modules: Vec<&str> = self
             .children
             .keys()
-            .filter(|(_, parent)| parent.is_none())
-            .map(|(module, _)| *module)
+            .filter_map(|place| match place {
+                Place::Module(module) => Some(*module),
+                Place::Parent(_) => None,
+            })
             .collect();
         modules.sort();
         let mut blocks = Vec::new();
         for module in modules {
             let mut lines = String::new();
-            for path in &self.children[&(module, None)] {
+            for path in &self.children[&Place::Module(module)] {
                 if all || self.changed[path] {
-                    self.render(module, path, 0, &mut lines);
+                    self.render(path, 0, &mut lines);
                 }
             }
             if !lines.is_empty() {
@@ -237,10 +248,10 @@ impl<'a> Renderer<'a> {
         blocks
     }
 
-    fn render(&self, module: &str, path: &str, depth: usize, out: &mut String) {
+    fn render(&self, path: &str, depth: usize, out: &mut String) {
         let change = &self.entries[path];
         let indent = "    ".repeat(depth);
-        let children = self.children.get(&(module, Some(path)));
+        let children = self.children.get(&Place::Parent(path));
         // The fields of a tuple struct have numbers for names.
         let tuple = children.is_some_and(|children| {
             children
@@ -252,9 +263,9 @@ impl<'a> Renderer<'a> {
             (Some(_), true) => ("(", ")"),
             (Some(_), false) => (" {", "}"),
         };
-        let marker = match (&change.base, &change.head) {
-            (None, Some(_)) => '+',
-            (Some(_), None) => '-',
+        let marker = match (change.status, &change.base, &change.head) {
+            (Status::Added, _, _) | (_, None, Some(_)) => '+',
+            (Status::Removed, _, _) | (_, Some(_), None) => '-',
             _ => ' ',
         };
         let line = |marker: char, declaration: &str| {
@@ -281,7 +292,7 @@ impl<'a> Renderer<'a> {
         }
         if let Some(children) = children {
             for child in children {
-                self.render(module, child, depth + 1, out);
+                self.render(child, depth + 1, out);
             }
             let _ = writeln!(out, "{marker} {indent}{close}");
         }
@@ -472,6 +483,22 @@ mod tests {
             "",
         ];
         assert_eq!(lines, expected);
+    }
+
+    #[test]
+    fn an_item_that_joins_a_tier_is_added() {
+        let base = listing(&[(
+            "a::S",
+            Entry {
+                context: true,
+                ..entry("pub struct S", None, 1)
+            },
+        )]);
+        let head = listing(&[("a::S", entry("pub(crate) struct S", None, 1))]);
+        let diff = diff(&base, &head);
+        assert_eq!(diff.groups[0].entries["a::S"].status, Status::Added);
+        let text = diff.markdown("Changes", false);
+        assert!(text.contains("+ pub(crate) struct S\n"), "{text}");
     }
 
     #[test]

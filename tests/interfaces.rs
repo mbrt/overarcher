@@ -191,6 +191,21 @@ fn shows_what_other_code_can_use() {
 }
 
 #[test]
+fn shows_each_impl_as_a_block() {
+    let report = run(&fixture(), &["--tier", "internal"]);
+    for block in [
+        "  impl<T> Pair<T> {\n      pub(crate) fn first(&self) -> &T\n  }\n",
+        "  impl<T: Clone> Pair<T> {\n      pub(crate) fn cloned(&self) -> T\n  }\n",
+    ] {
+        assert!(report.contains(block), "{report}");
+    }
+    assert!(
+        report.contains("  pub(crate) struct Pair<T>(\n      pub(crate) T\n  )\n"),
+        "{report}"
+    );
+}
+
+#[test]
 fn rejects_an_unknown_user_crate() {
     let output = overarcher(&fixture(), &["--user-crate", "nope"]);
     assert!(!output.status.success());
@@ -280,6 +295,15 @@ fn shows_the_changes_since_a_revision() {
     // The changes to bodies, for example of `Cart::len`, are not interface
     // changes, so no other group changed.
     assert_eq!(groups.len(), 3, "{json}");
+
+    let report = run(&dir, &["--base", "HEAD", "--tier", "internal"]);
+    let expected = "### `shop::cart`\n\n```diff\n\
+        \x20 impl Cart {\n\
+        -     pub(super) fn clear(&mut self)\n\
+        +     pub(super) fn empty(&mut self)\n\
+        \x20 }\n\
+        ```\n";
+    assert!(report.contains(expected), "{report}");
 }
 
 /// Two runs on the same source give the same listing.
