@@ -47,7 +47,7 @@ struct Args {
     #[arg(long = "tier", value_enum)]
     tiers: Vec<Tier>,
 
-    #[arg(long, value_enum, default_value_t = Format::Text)]
+    #[arg(long, value_enum, default_value_t = Format::Markdown)]
     format: Format,
 
     /// The heading of a Markdown report.
@@ -65,7 +65,6 @@ struct Args {
 
 #[derive(Clone, Copy, ValueEnum)]
 enum Format {
-    Text,
     Markdown,
     Json,
 }
@@ -125,7 +124,6 @@ fn list(
 fn render_diff(mut diff: Diff, args: &Args, tiers: &[Tier]) -> Result<String> {
     diff.retain_tiers(tiers);
     Ok(match args.format {
-        Format::Text => diff.text(false),
         Format::Markdown => diff.markdown(&args.title, false),
         Format::Json => serde_json::to_string_pretty(&diff)? + "\n",
     })
@@ -143,7 +141,6 @@ fn render_listing(mut listing: Listing, args: &Args, tiers: &[Tier]) -> Result<S
                 .collect();
             serde_json::to_string_pretty(&groups)? + "\n"
         }
-        Format::Text => diff::whole(&listing).text(true),
         Format::Markdown => diff::whole(&listing).markdown(&args.title, true),
     })
 }

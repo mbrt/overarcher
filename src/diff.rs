@@ -135,21 +135,6 @@ impl Diff {
         sections
     }
 
-    /// The report as text.
-    pub fn text(&self, all: bool) -> String {
-        let mut out = String::new();
-        for (tier, blocks) in self.sections(all) {
-            let _ = writeln!(out, "# {}\n", tier.title());
-            for (module, lines) in blocks {
-                let _ = writeln!(out, "## {module}\n\n{lines}");
-            }
-        }
-        if out.is_empty() {
-            out.push_str("No interface changes.\n");
-        }
-        out
-    }
-
     /// The report as Markdown, with one `diff` block for each module.
     pub fn markdown(&self, title: &str, all: bool) -> String {
         let mut out = format!("# {title}\n\n");
@@ -381,17 +366,21 @@ mod tests {
             ("a::Store::get", entry("pub fn get(&self)", impl_, 5)),
             ("a::Other", entry("pub struct Other", None, 6)),
         ]);
-        let text = diff(&base, &head).text(false);
+        let text = diff(&base, &head).markdown("Changes", false);
         let expected = [
-            "# User interface",
+            "# Changes",
             "",
-            "## a",
+            "## User interface",
             "",
+            "### `a`",
+            "",
+            "```diff",
             "  impl Store {",
             "      pub fn put(&self)",
             "+     pub fn keys(&self)",
             "      pub fn get(&self)",
             "  }",
+            "```",
             "",
         ];
         assert_eq!(text.lines().collect::<Vec<_>>(), expected);
@@ -410,8 +399,8 @@ mod tests {
             ("a::E::A", entry("A", Some("a::E"), 2)),
             ("a::E::C", entry("C = 3", Some("a::E"), 3)),
         ]);
-        let text = diff(&base, &head).text(false);
-        let lines: Vec<&str> = text.lines().skip(4).collect();
+        let text = diff(&base, &head).markdown("Changes", false);
+        let lines: Vec<&str> = text.lines().skip(7).collect();
         let expected = [
             "  pub enum E {",
             "      A",
@@ -419,6 +408,7 @@ mod tests {
             "-     C",
             "+     C = 3",
             "  }",
+            "```",
             "",
         ];
         assert_eq!(lines, expected);
