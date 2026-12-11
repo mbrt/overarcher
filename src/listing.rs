@@ -60,9 +60,33 @@ pub struct CrateDoc {
     pub doc: Crate,
 }
 
-/// The entries of each tier and crate. A path maps to its declaration. The
-/// path of an impl is its whole entry, and its declaration is empty.
-pub type Listing = BTreeMap<(Tier, String), BTreeMap<String, String>>;
+/// One item of an interface.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Entry {
+    pub declaration: String,
+    /// The module that the item is in, by its path. For an exported item,
+    /// this is the module that exports it.
+    pub module: String,
+    /// The path of the entry that contains this one, such as the struct of a
+    /// field or the impl block of a method.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent: Option<String>,
+    /// The position of the item in its revision. Siblings come in this order,
+    /// which is the order of the source.
+    pub order: u64,
+    /// The entry is only a container for other entries of its tier, such as
+    /// an impl block, or an exported struct with an internal field. A change
+    /// to its declaration is not a change of the tier.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub context: bool,
+}
+
+/// The entries of one tier of one crate, by path. The path identifies the
+/// item across revisions.
+pub type Entries = BTreeMap<String, Entry>;
+
+/// The entries of each tier and crate.
+pub type Listing = BTreeMap<(Tier, String), Entries>;
 
 /// Sorts the items of `crates` into tiers. The exports of `user_crate`, a
 /// package name, are the user interface.
@@ -84,7 +108,8 @@ pub fn list(crates: &[CrateDoc], user_crate: Option<&str>, sources: &mut Sources
             home: index,
             by_name: &by_name,
             sources,
-            entries: BTreeMap::new(),
+            entries: Entries::new(),
+            order: 0,
             exported: HashSet::new(),
             stack: HashSet::new(),
         };
@@ -110,7 +135,9 @@ struct Walk<'a> {
     sources: &'a mut Sources,
     /// The crate whose exports the walk lists.
     home: usize,
-    entries: BTreeMap<String, String>,
+    entries: Entries,
+    /// The order of the next entry. The walk follows the source order.
+    order: u64,
     /// The items of the home crate that the walk reached.
     exported: HashSet<Id>,
     /// The modules that the walk is in. A module can export itself through a
@@ -118,7 +145,28 @@ struct Walk<'a> {
     stack: HashSet<(usize, Id)>,
 }
 
+/// Where an entry goes: its module and its parent.
+#[derive(Clone, Copy)]
+struct Place<'p> {
+    module: &'p str,
+    parent: Option<&'p str>,
+}
+
 impl Walk<'_> {
+    fn insert(&mut self, path: String, declaration: String, place: Place<'_>, context: bool) {
+        self.order += 1;
+        self.entries.insert(
+            path,
+            Entry {
+                declaration,
+                module: place.module.to_owned(),
+                parent: place.parent.map(str::to_owned),
+                order: self.order,
+                context,
+            },
+        );
+    }
+
     fn module(&mut self, krate: usize, id: &Id, path: &str) {
         if !self.stack.insert((krate, *id)) {
             return;
@@ -144,34 +192,39 @@ impl Walk<'_> {
         if item.visibility != Visibility::Public {
             return;
         }
+        let top = Place {
+            module: path,
+            parent: None,
+        };
         let name = item.name.as_deref().unwrap_or_default();
         let ItemEnum::Use(using) = &item.inner else {
             match &item.inner {
                 ItemEnum::Module(_) => self.module(krate, id, &format!("{path}::{name}")),
-                _ => self.item(krate, id, &format!("{path}::{name}")),
+                _ => self.item(krate, id, &format!("{path}::{name}"), top),
             }
             return;
         };
         let Some((target, target_id)) = self.resolve(krate, using.id.as_ref()) else {
             // The target is outside of the workspace.
             let source = &using.source;
-            if using.is_glob {
-                self.entries
-                    .insert(format!("{path} pub use {source}::*"), String::new());
+            let (key, declaration) = if using.is_glob {
+                let declaration = format!("pub use {source}::*");
+                (format!("{path} {declaration}"), declaration)
             } else if using.name == "_" {
-                self.entries
-                    .insert(format!("{path} pub use {source} as _"), String::new());
-            } else {
-                let rename = if source.rsplit("::").next() == Some(using.name.as_str()) {
-                    String::new()
-                } else {
-                    format!(" as {}", using.name)
-                };
-                self.entries.insert(
+                let declaration = format!("pub use {source} as _");
+                (format!("{path} {declaration}"), declaration)
+            } else if source.rsplit("::").next() == Some(using.name.as_str()) {
+                (
                     format!("{path}::{}", using.name),
-                    format!("pub use {source}{rename}"),
-                );
-            }
+                    format!("pub use {source}"),
+                )
+            } else {
+                (
+                    format!("{path}::{}", using.name),
+                    format!("pub use {source} as {}", using.name),
+                )
+            };
+            self.insert(key, declaration, top, false);
             return;
         };
         let target_doc = &self.crates[target].doc;
@@ -184,13 +237,13 @@ impl Walk<'_> {
                         .name
                         .as_deref()
                         .unwrap_or_default();
-                    self.item(target, variant, &format!("{path}::{name}"));
+                    self.item(target, variant, &format!("{path}::{name}"), top);
                 }
             }
             (ItemEnum::Module(_), false) => {
                 self.module(target, &target_id, &format!("{path}::{}", using.name))
             }
-            _ => self.item(target, &target_id, &format!("{path}::{}", using.name)),
+            _ => self.item(target, &target_id, &format!("{path}::{}", using.name), top),
         }
     }
 
@@ -220,7 +273,7 @@ impl Walk<'_> {
             .map(|(id, _)| (target, *id))
     }
 
-    fn item(&mut self, krate: usize, id: &Id, path: &str) {
+    fn item(&mut self, krate: usize, id: &Id, path: &str, place: Place<'_>) {
         let doc = &self.crates[krate].doc;
         let Some(item) = doc.index.get(id) else {
             return;
@@ -228,8 +281,19 @@ impl Walk<'_> {
         if krate == self.home {
             self.exported.insert(*id);
         }
-        let declaration = render(self.sources, doc, item);
-        self.entries.insert(path.to_owned(), declaration);
+        let mut declaration = render(self.sources, doc, item);
+        // A re-export can give an item another name, which its declaration
+        // does not show.
+        let name = item.name.as_deref().unwrap_or_default();
+        let exported_name = path.rsplit("::").next().unwrap_or_default();
+        if place.parent.is_none() && !name.is_empty() && exported_name != name {
+            declaration.push_str(&format!(" // as {exported_name}"));
+        }
+        self.insert(path.to_owned(), declaration, place, false);
+        let inside = Place {
+            module: place.module,
+            parent: Some(path),
+        };
         for member in members_of(item) {
             let Some(member_item) = doc.index.get(&member) else {
                 continue;
@@ -239,7 +303,7 @@ impl Walk<'_> {
             }
             if member_item.visibility == Visibility::Public || inherits_visibility(item) {
                 let name = member_item.name.as_deref().unwrap_or_default();
-                self.item(krate, &member, &format!("{path}::{name}"));
+                self.item(krate, &member, &format!("{path}::{name}"), inside);
             }
         }
         let impls: Vec<Id> = match &item.inner {
@@ -256,6 +320,11 @@ impl Walk<'_> {
                 .collect(),
             _ => impls_of(item).to_vec(),
         };
+        let top = Place {
+            module: place.module,
+            parent: None,
+        };
+        let block = impl_block(path);
         for impl_id in impls {
             let Some(impl_item) = doc.index.get(&impl_id) else {
                 continue;
@@ -274,21 +343,35 @@ impl Walk<'_> {
             }
             if imp.trait_.is_some() {
                 let declaration = render_impl(self.sources, impl_item, imp);
-                self.entries
-                    .insert(format!("{path} {declaration}"), String::new());
+                self.insert(format!("{path} {declaration}"), declaration, top, false);
                 continue;
             }
             for method in &imp.items {
                 let Some(method_item) = doc.index.get(method) else {
                     continue;
                 };
-                if method_item.visibility == Visibility::Public {
-                    let name = method_item.name.as_deref().unwrap_or_default();
-                    self.item(krate, method, &format!("{path}::{name}"));
+                if method_item.visibility != Visibility::Public {
+                    continue;
                 }
+                if !self.entries.contains_key(&block) {
+                    let declaration = render_impl(self.sources, impl_item, imp);
+                    self.insert(block.clone(), declaration, top, true);
+                }
+                let name = method_item.name.as_deref().unwrap_or_default();
+                let in_block = Place {
+                    module: place.module,
+                    parent: Some(&block),
+                };
+                self.item(krate, method, &format!("{path}::{name}"), in_block);
             }
         }
     }
+}
+
+/// The path of the block that holds the inherent methods of the type at
+/// `path`. All the inherent impls of a type share one block.
+fn impl_block(path: &str) -> String {
+    format!("{path} impl")
 }
 
 fn is_glob(doc: &Crate, id: &Id) -> bool {
@@ -306,14 +389,17 @@ fn implements_hidden_trait(doc: &Crate, imp: &Impl) -> bool {
 
 /// The internal interface of `doc`: the items that it shares between its
 /// modules and does not export.
-fn internal(
-    doc: &Crate,
-    exported: &HashSet<Id>,
-    sources: &mut Sources,
-) -> BTreeMap<String, String> {
+fn internal(doc: &Crate, exported: &HashSet<Id>, sources: &mut Sources) -> Entries {
     let owners = owners(doc);
     let scope = Scope::new(doc, &owners, sources);
-    let mut entries = BTreeMap::new();
+    let order = source_order(doc);
+    let mut internal = Internal {
+        doc,
+        owners: &owners,
+        scope: &scope,
+        order: &order,
+        entries: Entries::new(),
+    };
     for (id, item) in &doc.index {
         if item.crate_id != 0 || exported.contains(id) {
             continue;
@@ -344,11 +430,20 @@ fn internal(
                 if !scope.is_shared(&owner) {
                     continue;
                 }
-                let Some(path) = path_of(doc, &owners, &owner) else {
+                let (Some(path), Some(module)) =
+                    (path_of(doc, &owners, &owner), internal.module(&owner))
+                else {
                     continue;
                 };
                 let declaration = render_impl(sources, item, imp);
-                entries.insert(format!("{path} {declaration}"), String::new());
+                internal.insert(
+                    format!("{path} {declaration}"),
+                    declaration,
+                    module,
+                    None,
+                    id,
+                    false,
+                );
             }
             _ => {
                 let variant_field = owners
@@ -357,14 +452,130 @@ fn internal(
                 if variant_field || in_trait_impl(doc, &owners, id) || !scope.is_shared(id) {
                     continue;
                 }
-                let Some(path) = path_of(doc, &owners, id) else {
+                let (Some(path), Some(module)) = (path_of(doc, &owners, id), internal.module(id))
+                else {
                     continue;
                 };
-                entries.insert(path, render(sources, doc, item));
+                let parent = internal.parent(id, sources);
+                let declaration = render(sources, doc, item);
+                internal.insert(path, declaration, module, parent, id, false);
             }
         }
     }
-    entries
+    internal.entries
+}
+
+/// The entries of the internal interface of a crate, with the containers that
+/// they need.
+struct Internal<'a> {
+    doc: &'a Crate,
+    owners: &'a HashMap<Id, Id>,
+    scope: &'a Scope<'a>,
+    order: &'a HashMap<Id, u64>,
+    entries: Entries,
+}
+
+impl Internal<'_> {
+    fn insert(
+        &mut self,
+        path: String,
+        declaration: String,
+        module: String,
+        parent: Option<String>,
+        id: &Id,
+        context: bool,
+    ) {
+        let order = self.order.get(id).copied().unwrap_or(u64::MAX);
+        let entry = Entry {
+            declaration,
+            module,
+            parent,
+            order,
+            context,
+        };
+        // A container can be an entry of its own, which wins.
+        match self.entries.get(&path) {
+            Some(existing) if !existing.context => {}
+            _ => {
+                self.entries.insert(path, entry);
+            }
+        }
+    }
+
+    /// The path of the module that declares the item.
+    fn module(&self, id: &Id) -> Option<String> {
+        let module = self.scope.module_of(id)?;
+        Some(self.doc.paths.get(&module)?.path.join("::"))
+    }
+
+    /// The path of the container of a member, which it adds as a context
+    /// entry. An item of a module has no container.
+    fn parent(&mut self, id: &Id, sources: &mut Sources) -> Option<String> {
+        let owner = *self.owners.get(id)?;
+        let owner_item = &self.doc.index[&owner];
+        let (path, declaration, owner_id) = match &owner_item.inner {
+            ItemEnum::Impl(imp) => {
+                let ty = impl_owner(self.doc, imp)?;
+                let path = path_of(self.doc, self.owners, &ty)?;
+                (
+                    impl_block(&path),
+                    render_impl(sources, owner_item, imp),
+                    owner,
+                )
+            }
+            _ => (
+                path_of(self.doc, self.owners, &owner)?,
+                render(sources, self.doc, owner_item),
+                owner,
+            ),
+        };
+        if !self.entries.contains_key(&path) {
+            let module = self.module(&owner_id).unwrap_or_default();
+            let grandparent = match &owner_item.inner {
+                ItemEnum::Impl(_) => None,
+                _ => self.parent(&owner_id, sources),
+            };
+            self.insert(
+                path.clone(),
+                declaration,
+                module,
+                grandparent,
+                &owner_id,
+                true,
+            );
+        }
+        Some(path)
+    }
+}
+
+/// The position of each item in a walk of the source: each module in order,
+/// each item with its members, then its impls with their items.
+fn source_order(doc: &Crate) -> HashMap<Id, u64> {
+    fn visit(doc: &Crate, id: &Id, order: &mut HashMap<Id, u64>) {
+        if order.contains_key(id) {
+            return;
+        }
+        let next = order.len() as u64;
+        order.insert(*id, next);
+        let Some(item) = doc.index.get(id) else {
+            return;
+        };
+        let mut children: Vec<Id> = match &item.inner {
+            ItemEnum::Module(module) => module.items.clone(),
+            ItemEnum::Impl(imp) => imp.items.clone(),
+            _ => members_of(item),
+        };
+        children.extend_from_slice(impls_of(item));
+        if let ItemEnum::Trait(t) = &item.inner {
+            children.extend_from_slice(&t.implementations);
+        }
+        for child in &children {
+            visit(doc, child, order);
+        }
+    }
+    let mut order = HashMap::new();
+    visit(doc, &doc.root, &mut order);
+    order
 }
 
 /// The container of each member: the impl of an impl item, the enum of a

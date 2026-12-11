@@ -43,7 +43,12 @@ fn listing(dir: &Path) -> Groups {
                 .as_object()
                 .unwrap()
                 .iter()
-                .map(|(path, declaration)| (path.clone(), declaration.as_str().unwrap().to_owned()))
+                .map(|(path, entry)| {
+                    (
+                        path.clone(),
+                        entry["declaration"].as_str().unwrap().to_owned(),
+                    )
+                })
                 .collect();
             (
                 group["tier"].as_str().unwrap().to_owned(),
@@ -154,7 +159,7 @@ fn follows_each_kind_of_re_export() {
         "shop pub use std::fmt::Write as _",
         "shop pub use std::io::Write as _",
     ] {
-        assert_entry(user, reexport, "");
+        assert_entry(user, reexport, reexport.trim_start_matches("shop "));
     }
 }
 
@@ -173,10 +178,16 @@ fn shows_what_other_code_can_use() {
     assert_entry(stock, "stock::Wrap", "pub struct Wrap");
     assert!(!stock.contains_key("stock::Wrap::0"), "{stock:#?}");
     // Each impl that a macro generates has its own entry.
-    assert_entry(stock, "stock::Count impl From<u8> for Count", "");
-    assert_entry(stock, "stock::Count impl From<u16> for Count", "");
+    for from in ["u8", "u16"] {
+        let declaration = format!("impl From<{from}> for Count");
+        assert_entry(stock, &format!("stock::Count {declaration}"), &declaration);
+    }
     // An impl of a trait for a type of another crate goes with the trait.
-    assert_entry(stock, "stock::Priced impl Priced for u32", "");
+    assert_entry(
+        stock,
+        "stock::Priced impl Priced for u32",
+        "impl Priced for u32",
+    );
 }
 
 #[test]
@@ -239,12 +250,13 @@ fn shows_the_changes_since_a_revision() {
             .find(|g| g["tier"] == tier && g["crate"] == krate)
             .unwrap_or_else(|| panic!("no {tier} group for {krate}: {json}"))
     };
-    let names = |group: &Value, kind: &str| -> Vec<String> {
-        group[kind]
-            .as_array()
+    let names = |group: &Value, status: &str| -> Vec<String> {
+        group["entries"]
+            .as_object()
             .unwrap()
             .iter()
-            .map(|entry| entry["path"].as_str().unwrap().to_owned())
+            .filter(|(_, change)| change["status"] == status)
+            .map(|(path, _)| path.clone())
             .collect()
     };
 
