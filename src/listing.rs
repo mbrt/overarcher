@@ -14,11 +14,13 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use rustdoc_types::{
-    Attribute, Crate, Id, Impl, Item, ItemEnum, StructKind, Type, VariantKind, Visibility,
+    Attribute, AttributeRepr, Crate, Id, Impl, Item, ItemEnum, ReprKind, StructKind, Type,
+    VariantKind, Visibility,
 };
 use serde::{Deserialize, Serialize};
 
-use crate::signature::Sources;
+use crate::signature::{self, Keep, Sources};
+use crate::types;
 
 /// How widely the items of an entry are visible.
 #[derive(
@@ -58,7 +60,8 @@ pub struct CrateDoc {
     pub doc: Crate,
 }
 
-/// The entries of each tier and crate. A path maps to its declaration.
+/// The entries of each tier and crate. A path maps to its declaration. The
+/// path of an impl is its whole entry, and its declaration is empty.
 pub type Listing = BTreeMap<(Tier, String), BTreeMap<String, String>>;
 
 /// Sorts the items of `crates` into tiers. The exports of `user_crate`, a
@@ -120,46 +123,74 @@ impl Walk<'_> {
         if !self.stack.insert((krate, *id)) {
             return;
         }
-        self.module_items(krate, id, path);
+        let doc = &self.crates[krate].doc;
+        if let Some(ItemEnum::Module(module)) = doc.index.get(id).map(|item| &item.inner) {
+            // An item of the module hides an item of a glob with the same
+            // name, so the globs go first and the items replace their entries.
+            let (globs, items): (Vec<&Id>, Vec<&Id>) =
+                module.items.iter().partition(|child| is_glob(doc, child));
+            for child in globs.into_iter().chain(items) {
+                self.child(krate, child, path);
+            }
+        }
         self.stack.remove(&(krate, *id));
     }
 
-    fn module_items(&mut self, krate: usize, id: &Id, path: &str) {
+    fn child(&mut self, krate: usize, id: &Id, path: &str) {
         let doc = &self.crates[krate].doc;
-        let Some(ItemEnum::Module(module)) = doc.index.get(id).map(|item| &item.inner) else {
+        let Some(item) = doc.index.get(id) else {
             return;
         };
-        for child in &module.items {
-            let Some(item) = doc.index.get(child) else {
-                continue;
-            };
-            if item.visibility != Visibility::Public {
-                continue;
-            }
-            let name = item.name.as_deref().unwrap_or_default();
+        if item.visibility != Visibility::Public {
+            return;
+        }
+        let name = item.name.as_deref().unwrap_or_default();
+        let ItemEnum::Use(using) = &item.inner else {
             match &item.inner {
-                ItemEnum::Module(_) => self.module(krate, child, &format!("{path}::{name}")),
-                ItemEnum::Use(using) => match self.resolve(krate, using.id.as_ref()) {
-                    Some((target, target_id)) if using.is_glob => {
-                        self.module(target, &target_id, path)
-                    }
-                    Some((target, target_id)) => {
-                        let name = &using.name;
-                        let path = format!("{path}::{name}");
-                        if is_module(&self.crates[target].doc, &target_id) {
-                            self.module(target, &target_id, &path);
-                        } else {
-                            self.item(target, &target_id, &path);
-                        }
-                    }
-                    None => {
-                        let path = format!("{path}::{}", using.name);
-                        let declaration = format!("pub use {}", using.source);
-                        self.entries.insert(path, declaration);
-                    }
-                },
-                _ => self.item(krate, child, &format!("{path}::{name}")),
+                ItemEnum::Module(_) => self.module(krate, id, &format!("{path}::{name}")),
+                _ => self.item(krate, id, &format!("{path}::{name}")),
             }
+            return;
+        };
+        let Some((target, target_id)) = self.resolve(krate, using.id.as_ref()) else {
+            // The target is outside of the workspace.
+            let source = &using.source;
+            if using.is_glob {
+                self.entries
+                    .insert(format!("{path} pub use {source}::*"), String::new());
+            } else if using.name == "_" {
+                self.entries
+                    .insert(format!("{path} pub use {source} as _"), String::new());
+            } else {
+                let rename = if source.rsplit("::").next() == Some(using.name.as_str()) {
+                    String::new()
+                } else {
+                    format!(" as {}", using.name)
+                };
+                self.entries.insert(
+                    format!("{path}::{}", using.name),
+                    format!("pub use {source}{rename}"),
+                );
+            }
+            return;
+        };
+        let target_doc = &self.crates[target].doc;
+        let target_item = &target_doc.index[&target_id];
+        match (&target_item.inner, using.is_glob) {
+            (ItemEnum::Module(_), true) => self.module(target, &target_id, path),
+            (ItemEnum::Enum(e), true) => {
+                for variant in &e.variants {
+                    let name = target_doc.index[variant]
+                        .name
+                        .as_deref()
+                        .unwrap_or_default();
+                    self.item(target, variant, &format!("{path}::{name}"));
+                }
+            }
+            (ItemEnum::Module(_), false) => {
+                self.module(target, &target_id, &format!("{path}::{}", using.name))
+            }
+            _ => self.item(target, &target_id, &format!("{path}::{}", using.name)),
         }
     }
 
@@ -175,17 +206,18 @@ impl Walk<'_> {
         let name = &doc.external_crates.get(&summary.crate_id)?.name;
         let target = *self.by_name.get(name.as_str())?;
         let target_doc = &self.crates[target].doc;
-        let target_id = target_doc
+        // A module and a function can have the same path, so the kind must
+        // match too.
+        target_doc
             .paths
             .iter()
             .find(|(id, other)| {
                 other.crate_id == 0
                     && other.path == summary.path
+                    && other.kind == summary.kind
                     && target_doc.index.contains_key(id)
             })
-            .map(|(id, _)| *id)
-            .or_else(|| (summary.path.len() == 1).then_some(target_doc.root))?;
-        Some((target, target_id))
+            .map(|(id, _)| (target, *id))
     }
 
     fn item(&mut self, krate: usize, id: &Id, path: &str) {
@@ -198,35 +230,47 @@ impl Walk<'_> {
         }
         let declaration = render(self.sources, doc, item);
         self.entries.insert(path.to_owned(), declaration);
-        let mut members: Vec<(String, Id)> = Vec::new();
         for member in members_of(item) {
             let Some(member_item) = doc.index.get(&member) else {
                 continue;
             };
-            let name = member_item.name.as_deref().unwrap_or_default();
-            // The declaration of a tuple struct or variant shows its fields.
-            if name.parse::<usize>().is_ok() {
+            if is_variant_tuple_field(item, member_item) {
                 continue;
             }
             if member_item.visibility == Visibility::Public || inherits_visibility(item) {
-                members.push((format!("{path}::{name}"), member));
+                let name = member_item.name.as_deref().unwrap_or_default();
+                self.item(krate, &member, &format!("{path}::{name}"));
             }
         }
-        for (member_path, member) in members {
-            self.item(krate, &member, &member_path);
-        }
-        for impl_id in impls_of(item) {
-            let Some(impl_item) = doc.index.get(impl_id) else {
+        let impls: Vec<Id> = match &item.inner {
+            // The impls of a trait for the types of the crate are listed with
+            // those types.
+            ItemEnum::Trait(t) => t
+                .implementations
+                .iter()
+                .filter(|impl_id| {
+                    matches!(&doc.index.get(impl_id).map(|i| &i.inner),
+                        Some(ItemEnum::Impl(imp)) if impl_owner(doc, imp).is_none())
+                })
+                .copied()
+                .collect(),
+            _ => impls_of(item).to_vec(),
+        };
+        for impl_id in impls {
+            let Some(impl_item) = doc.index.get(&impl_id) else {
                 continue;
             };
             let ItemEnum::Impl(imp) = &impl_item.inner else {
                 continue;
             };
-            if !is_listed_impl(impl_item, imp) {
+            if impl_item.crate_id != 0
+                || !is_listed_impl(impl_item, imp)
+                || implements_hidden_trait(doc, imp)
+            {
                 continue;
             }
             if krate == self.home {
-                self.exported.insert(*impl_id);
+                self.exported.insert(impl_id);
             }
             if imp.trait_.is_some() {
                 let declaration = render_impl(self.sources, impl_item, imp);
@@ -247,7 +291,20 @@ impl Walk<'_> {
     }
 }
 
-/// The internal interface of `krate`: the items that it shares between its
+fn is_glob(doc: &Crate, id: &Id) -> bool {
+    matches!(doc.index.get(id).map(|item| &item.inner), Some(ItemEnum::Use(u)) if u.is_glob)
+}
+
+/// Reports whether an impl is of a trait of the crate that the crate does not
+/// export. Such an impl is not part of an exported interface.
+fn implements_hidden_trait(doc: &Crate, imp: &Impl) -> bool {
+    imp.trait_
+        .as_ref()
+        .and_then(|path| doc.index.get(&path.id))
+        .is_some_and(|t| t.crate_id == 0 && t.visibility != Visibility::Public)
+}
+
+/// The internal interface of `doc`: the items that it shares between its
 /// modules and does not export.
 fn internal(
     doc: &Crate,
@@ -255,7 +312,7 @@ fn internal(
     sources: &mut Sources,
 ) -> BTreeMap<String, String> {
     let owners = owners(doc);
-    let scope = Scope::new(doc, &owners);
+    let scope = Scope::new(doc, &owners, sources);
     let mut entries = BTreeMap::new();
     for (id, item) in &doc.index {
         if item.crate_id != 0 || exported.contains(id) {
@@ -267,11 +324,22 @@ fn internal(
             | ItemEnum::ExternCrate { .. }
             | ItemEnum::Primitive(_) => continue,
             ItemEnum::Impl(imp) => {
-                if !is_listed_impl(item, imp) || imp.trait_.is_none() {
+                let Some(trait_) = &imp.trait_ else {
+                    continue;
+                };
+                if !is_listed_impl(item, imp) {
                     continue;
                 }
-                let Some(owner) = impl_owner(doc, imp) else {
+                let local_trait = doc.index.contains_key(&trait_.id);
+                if local_trait && !scope.is_shared(&trait_.id) {
                     continue;
+                }
+                // An impl goes with its type, or with its trait if the type is
+                // not a type of the crate.
+                let owner = match impl_owner(doc, imp) {
+                    Some(owner) => owner,
+                    None if local_trait => trait_.id,
+                    None => continue,
                 };
                 if !scope.is_shared(&owner) {
                     continue;
@@ -283,12 +351,10 @@ fn internal(
                 entries.insert(format!("{path} {declaration}"), String::new());
             }
             _ => {
-                let tuple_field = matches!(item.inner, ItemEnum::StructField(_))
-                    && item
-                        .name
-                        .as_deref()
-                        .is_some_and(|name| name.parse::<usize>().is_ok());
-                if tuple_field || in_trait_impl(doc, &owners, id) || !scope.is_shared(id) {
+                let variant_field = owners
+                    .get(id)
+                    .is_some_and(|owner| is_variant_tuple_field(&doc.index[owner], item));
+                if variant_field || in_trait_impl(doc, &owners, id) || !scope.is_shared(id) {
                     continue;
                 }
                 let Some(path) = path_of(doc, &owners, id) else {
@@ -301,7 +367,7 @@ fn internal(
     entries
 }
 
-/// The container of each member: the type of an impl item, the enum of a
+/// The container of each member: the impl of an impl item, the enum of a
 /// variant, the struct or variant of a field, and the trait of a trait item.
 fn owners(doc: &Crate) -> HashMap<Id, Id> {
     let mut owners = HashMap::new();
@@ -328,10 +394,14 @@ struct Scope<'a> {
     owners: &'a HashMap<Id, Id>,
     /// The module that declares each item of a module.
     modules: HashMap<Id, Id>,
+    /// The private items of the crate root. Rustdoc shows them as
+    /// `pub(crate)`, because they are visible in the whole crate, so only the
+    /// source tells them apart.
+    private_at_root: HashSet<Id>,
 }
 
 impl<'a> Scope<'a> {
-    fn new(doc: &'a Crate, owners: &'a HashMap<Id, Id>) -> Self {
+    fn new(doc: &'a Crate, owners: &'a HashMap<Id, Id>, sources: &mut Sources) -> Self {
         let mut modules = HashMap::new();
         for (id, item) in &doc.index {
             if let ItemEnum::Module(module) = &item.inner {
@@ -340,11 +410,31 @@ impl<'a> Scope<'a> {
                 }
             }
         }
-        Scope {
+        let mut scope = Scope {
             doc,
             owners,
             modules,
-        }
+            private_at_root: HashSet::new(),
+        };
+        let private_at_root = doc
+            .index
+            .iter()
+            .filter(|(id, item)| {
+                item.crate_id == 0
+                    && item.visibility == Visibility::Crate
+                    && scope.module_of(id) == Some(doc.root)
+            })
+            .filter(|(_, item)| {
+                let declaration = item
+                    .span
+                    .as_ref()
+                    .and_then(|span| sources.declaration(span, Keep::Signature));
+                !declaration.is_some_and(|d| signature::has_visibility(&d))
+            })
+            .map(|(id, _)| *id)
+            .collect();
+        scope.private_at_root = private_at_root;
+        scope
     }
 
     /// Reports whether the item is visible outside of its module, and so is
@@ -372,7 +462,8 @@ impl<'a> Scope<'a> {
     /// Rustdoc shows a private item as visible in its own module.
     fn own_visibility_is_shared(&self, id: &Id, item: &Item) -> bool {
         match &item.visibility {
-            Visibility::Public | Visibility::Crate => true,
+            Visibility::Public => true,
+            Visibility::Crate => !self.private_at_root.contains(id),
             Visibility::Default => false,
             Visibility::Restricted { parent, .. } => self.module_of(id) != Some(*parent),
         }
@@ -432,11 +523,14 @@ fn inherits_visibility(owner: &Item) -> bool {
     )
 }
 
-fn is_module(doc: &Crate, id: &Id) -> bool {
-    matches!(
-        doc.index.get(id).map(|item| &item.inner),
-        Some(ItemEnum::Module(_))
-    )
+/// Reports whether `member` is a field of the tuple variant `owner`. The
+/// declaration of the variant shows these fields.
+fn is_variant_tuple_field(owner: &Item, member: &Item) -> bool {
+    matches!(owner.inner, ItemEnum::Variant(_))
+        && member
+            .name
+            .as_deref()
+            .is_some_and(|name| name.parse::<usize>().is_ok())
 }
 
 /// The fields, variants, and trait items of an item.
@@ -468,16 +562,47 @@ fn impls_of(item: &Item) -> &[Id] {
     }
 }
 
-/// The declaration of an item. The declaration of a type starts with the
-/// traits that it derives.
+/// The declaration of an item, after the attributes that are part of its
+/// interface. The attributes of a type include the traits that it derives.
 fn render(sources: &mut Sources, doc: &Crate, item: &Item) -> String {
-    let declaration = render_item(sources, item);
+    let mut parts = attributes(doc, item);
+    parts.push(render_item(sources, item));
+    parts.join(" ")
+}
+
+/// The attributes that change how other code can use the item.
+fn attributes(doc: &Crate, item: &Item) -> Vec<String> {
+    let mut attributes = Vec::new();
     let derives = derives(doc, item);
-    if derives.is_empty() {
-        declaration
-    } else {
-        format!("#[derive({})] {declaration}", derives.join(", "))
+    if !derives.is_empty() {
+        attributes.push(format!("#[derive({})]", derives.join(", ")));
     }
+    for attribute in &item.attrs {
+        match attribute {
+            Attribute::NonExhaustive => attributes.push("#[non_exhaustive]".to_owned()),
+            Attribute::MustUse { .. } => attributes.push("#[must_use]".to_owned()),
+            Attribute::Repr(repr) => attributes.extend(render_repr(repr)),
+            _ => {}
+        }
+    }
+    if item.deprecation.is_some() {
+        attributes.push("#[deprecated]".to_owned());
+    }
+    attributes
+}
+
+fn render_repr(repr: &AttributeRepr) -> Option<String> {
+    let mut parts = Vec::new();
+    match repr.kind {
+        ReprKind::Rust => {}
+        ReprKind::C => parts.push("C".to_owned()),
+        ReprKind::Transparent => parts.push("transparent".to_owned()),
+        ReprKind::Simd => parts.push("simd".to_owned()),
+    }
+    parts.extend(repr.int.clone());
+    parts.extend(repr.align.map(|n| format!("align({n})")));
+    parts.extend(repr.packed.map(|n| format!("packed({n})")));
+    (!parts.is_empty()).then(|| format!("#[repr({})]", parts.join(", ")))
 }
 
 /// The traits that a type derives, by name, without the traits that only
@@ -499,16 +624,24 @@ fn derives(doc: &Crate, item: &Item) -> Vec<String> {
 }
 
 fn render_item(sources: &mut Sources, item: &Item) -> String {
-    let keep_value = matches!(
-        item.inner,
-        ItemEnum::Constant { .. } | ItemEnum::Static(_) | ItemEnum::TypeAlias(_)
-    );
+    let keep = match item.inner {
+        ItemEnum::Constant { .. } | ItemEnum::Static(_) => Keep::All,
+        ItemEnum::TypeAlias(_) | ItemEnum::Variant(_) => Keep::Value,
+        _ => Keep::Signature,
+    };
     let declaration = item
         .span
         .as_ref()
-        .and_then(|span| sources.declaration(span, keep_value));
+        .and_then(|span| sources.declaration(span, keep));
     match declaration {
-        Some(declaration) if !declaration.is_empty() => declaration,
+        Some(declaration) if !declaration.is_empty() => match &item.inner {
+            // The fields of a tuple struct have entries of their own, which
+            // show their visibility.
+            ItemEnum::Struct(s) if matches!(s.kind, StructKind::Tuple(_)) => {
+                signature::without_tuple_fields(&declaration).to_owned()
+            }
+            _ => declaration,
+        },
         _ => format!(
             "{:?} {}",
             item.inner.item_kind(),
@@ -525,19 +658,15 @@ fn is_listed_impl(item: &Item, imp: &Impl) -> bool {
         && !item.attrs.contains(&Attribute::AutomaticallyDerived)
 }
 
-/// The declaration of a trait impl.
+/// The declaration of a trait impl. An impl that a macro generates has the
+/// macro call as its source, so it renders from the rustdoc data.
 fn render_impl(sources: &mut Sources, item: &Item, imp: &Impl) -> String {
-    let trait_path = imp
-        .trait_
-        .as_ref()
-        .map(|path| path.path.as_str())
-        .unwrap_or_default();
     let declaration = item
         .span
         .as_ref()
-        .and_then(|span| sources.declaration(span, false));
+        .and_then(|span| sources.declaration(span, Keep::Signature));
     match declaration {
-        Some(declaration) if declaration.contains("impl") => declaration,
-        _ => format!("impl {trait_path}"),
+        Some(d) if d.starts_with("impl") || d.starts_with("unsafe impl") => d,
+        _ => types::impl_header(imp),
     }
 }

@@ -18,7 +18,12 @@ interface, so the tool skips tools, benchmarks, and examples.
 
 An entry is the path of an item and its declaration, as the source writes it,
 without the body. A change to a body or to a doc comment is not an interface
-change.
+change. The declaration also shows the attributes that change how other code
+can use the item: derives, `#[non_exhaustive]`, `#[repr]`, `#[must_use]`, and
+`#[deprecated]`.
+
+An item that a `macro_rules!` call generates has the call as its source. Its
+entry shows the call, so a change to the macro definition shows no change.
 
 ## Install
 

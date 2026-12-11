@@ -176,7 +176,7 @@ fn is_library(target: &Target) -> bool {
     target
         .kind
         .iter()
-        .any(|kind| kind == "lib" || kind == "rlib")
+        .any(|kind| matches!(kind.as_str(), "lib" | "rlib" | "proc-macro"))
 }
 
 fn read_doc(path: &Path) -> Result<rustdoc_types::Crate> {

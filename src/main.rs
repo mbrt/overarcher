@@ -4,13 +4,14 @@
 mod diff;
 mod listing;
 mod signature;
+mod types;
 mod workspace;
 
 use std::fs;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use clap::{Parser, ValueEnum};
 
 use crate::diff::Diff;
@@ -110,6 +111,13 @@ fn list(
     user_crate: Option<&str>,
 ) -> Result<Listing> {
     let docs = workspace.document(build, target_dir)?;
+    if let Some(user_crate) = user_crate {
+        ensure!(
+            docs.iter().any(|doc| doc.package == user_crate),
+            "{user_crate} is not a published library package of {}",
+            workspace.root.display()
+        );
+    }
     let mut sources = Sources::new(&workspace.root);
     Ok(listing::list(&docs, user_crate, &mut sources))
 }

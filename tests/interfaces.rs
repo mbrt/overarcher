@@ -1,23 +1,29 @@
 //! Runs the tool on the fixture workspace in `tests/fixtures/shop`. The tests
 //! need the nightly toolchain that the tool pins.
 
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::process::{Command, Output};
 
 use serde_json::Value;
+
+type Groups = Vec<(String, String, BTreeMap<String, String>)>;
 
 fn fixture() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/shop")
 }
 
-fn run(dir: &Path, args: &[&str]) -> String {
-    let output = Command::new(env!("CARGO_BIN_EXE_overarcher"))
+fn overarcher(dir: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_overarcher"))
         .arg(dir)
-        .args(["--user-crate", "shop"])
         .args(args)
         .output()
-        .expect("run overarcher");
+        .expect("run overarcher")
+}
+
+fn run(dir: &Path, args: &[&str]) -> String {
+    let output = overarcher(dir, &[&["--user-crate", "shop"], args].concat());
     assert!(
         output.status.success(),
         "overarcher failed: {}",
@@ -26,85 +32,157 @@ fn run(dir: &Path, args: &[&str]) -> String {
     String::from_utf8(output.stdout).expect("UTF-8 output")
 }
 
-/// The paths of each tier and crate of a JSON listing.
-fn listing(dir: &Path) -> Vec<(String, String, Vec<String>)> {
+/// The entries of each tier and crate of a JSON listing.
+fn listing(dir: &Path) -> Groups {
     let json: Value = serde_json::from_str(&run(dir, &["--format", "json"])).unwrap();
     json.as_array()
         .unwrap()
         .iter()
         .map(|group| {
-            let entries = group["entries"].as_object().unwrap();
+            let entries = group["entries"]
+                .as_object()
+                .unwrap()
+                .iter()
+                .map(|(path, declaration)| (path.clone(), declaration.as_str().unwrap().to_owned()))
+                .collect();
             (
                 group["tier"].as_str().unwrap().to_owned(),
                 group["crate"].as_str().unwrap().to_owned(),
-                entries.keys().cloned().collect(),
+                entries,
             )
         })
         .collect()
 }
 
-fn paths<'a>(groups: &'a [(String, String, Vec<String>)], tier: &str, krate: &str) -> &'a [String] {
+fn entries<'a>(groups: &'a Groups, tier: &str, krate: &str) -> &'a BTreeMap<String, String> {
     groups
         .iter()
         .find(|(t, c, _)| t == tier && c == krate)
-        .map(|(_, _, paths)| paths.as_slice())
-        .unwrap_or_default()
+        .map(|(_, _, entries)| entries)
+        .unwrap_or_else(|| panic!("no {tier} group for {krate}: {groups:?}"))
+}
+
+#[track_caller]
+fn assert_entry(entries: &BTreeMap<String, String>, path: &str, declaration: &str) {
+    assert_eq!(
+        entries.get(path).map(String::as_str),
+        Some(declaration),
+        "{path} in {entries:#?}"
+    );
 }
 
 #[test]
 fn sorts_items_into_tiers() {
     let groups = listing(&fixture());
-    let user = paths(&groups, "user", "shop");
+    let user = entries(&groups, "user", "shop");
     // Re-exports of another crate are part of the user interface.
-    assert!(
-        user.contains(&"shop::StockItem::new".to_owned()),
-        "{user:?}"
+    assert_entry(
+        user,
+        "shop::StockItem::new",
+        "pub fn new(name: &str) -> Self",
     );
-    assert!(
-        user.contains(&"shop::ledger::record".to_owned()),
-        "{user:?}"
+    assert_entry(
+        user,
+        "shop::ledger::record",
+        "pub fn record(change: Change) -> u32",
     );
-    assert!(user.contains(&"shop::Cart::add".to_owned()), "{user:?}");
+    assert_entry(user, "shop::Cart::add", "pub fn add(&mut self, item: Item)");
 
-    let stock = paths(&groups, "crate", "stock");
-    assert!(stock.contains(&"stock::Item::new".to_owned()), "{stock:?}");
-    assert!(
-        stock.contains(&"stock::Priced::price".to_owned()),
-        "{stock:?}"
-    );
+    let stock = entries(&groups, "crate", "stock");
+    assert_entry(stock, "stock::Item::new", "pub fn new(name: &str) -> Self");
+    assert_entry(stock, "stock::Priced::price", "fn price(&self) -> u64");
 
-    let internal = paths(&groups, "internal", "stock");
-    assert!(
-        internal.contains(&"stock::store::Item::cost".to_owned()),
-        "{internal:?}"
-    );
-    assert!(
-        internal.contains(&"stock::ledger::entry::size".to_owned()),
-        "{internal:?}"
+    let internal = entries(&groups, "internal", "stock");
+    assert_entry(internal, "stock::store::Item::cost", "pub(crate) cost: u64");
+    assert_entry(
+        internal,
+        "stock::ledger::entry::size",
+        "pub(super) fn size(change: &Change) -> u32",
     );
     // A `pub` item that the root does not export is internal.
-    assert!(
-        internal.contains(&"stock::store::Shelf".to_owned()),
-        "{internal:?}"
+    assert_entry(internal, "stock::store::Shelf", "pub struct Shelf");
+
+    let internal = entries(&groups, "internal", "shop");
+    assert_entry(
+        internal,
+        "shop::cart::Cart::clear",
+        "pub(super) fn clear(&mut self)",
+    );
+    assert_entry(
+        internal,
+        "shop::audit",
+        "pub(crate) fn audit(cart: &Cart) -> bool",
     );
 
-    let internal = paths(&groups, "internal", "shop");
-    assert!(
-        internal.contains(&"shop::cart::Cart::clear".to_owned()),
-        "{internal:?}"
-    );
-
-    let all: Vec<&String> = groups.iter().flat_map(|(_, _, paths)| paths).collect();
-    assert!(
-        !all.iter().any(|path| path.ends_with("private_helper")),
-        "{all:?}"
-    );
-    assert!(!all.iter().any(|path| path.ends_with("secret")), "{all:?}");
+    // Private items are in no tier, also in the crate root, where rustdoc
+    // shows them as `pub(crate)`.
+    let all: Vec<&String> = groups.iter().flat_map(|(_, _, e)| e.keys()).collect();
+    for private in [
+        "private_helper",
+        "secret",
+        "root_private",
+        "RootPrivate",
+        "Hidden",
+    ] {
+        assert!(
+            !all.iter().any(|path| path.contains(private)),
+            "{private}: {all:?}"
+        );
+    }
     // A package with `publish = false` has no interface.
     assert!(
         !groups.iter().any(|(_, krate, _)| krate == "scripts"),
         "{groups:?}"
     );
+}
+
+#[test]
+fn follows_each_kind_of_re_export() {
+    let groups = listing(&fixture());
+    let user = entries(&groups, "user", "shop");
+    // A local item hides the item of a glob import with the same name.
+    assert_entry(user, "shop::f", "pub fn f() -> u32");
+    // A glob import of the variants of an enum exports each variant.
+    assert_entry(user, "shop::A", "A");
+    assert_entry(user, "shop::B", "B");
+    // A module and a function with the same path are both exported.
+    assert_entry(user, "shop::dup", "pub fn dup()");
+    assert_entry(user, "shop::dup::x", "pub fn x()");
+    // The re-exports of other crates show as written.
+    for reexport in [
+        "shop pub use std::collections::*",
+        "shop pub use std::fmt::Write as _",
+        "shop pub use std::io::Write as _",
+    ] {
+        assert_entry(user, reexport, "");
+    }
+}
+
+#[test]
+fn shows_what_other_code_can_use() {
+    let groups = listing(&fixture());
+    let stock = entries(&groups, "crate", "stock");
+    assert_entry(stock, "stock::Code", "#[repr(u8)] pub enum Code");
+    assert_entry(stock, "stock::Code::Ok", "Ok = 1");
+    assert_entry(stock, "stock::Opts", "#[non_exhaustive] pub struct Opts");
+    assert_entry(stock, "stock::DEF", "pub const DEF: Opts = Opts { x: 4 }");
+    assert_entry(stock, "stock::FMT", "pub const FMT: &str = \"{} items\"");
+    // The fields of a tuple struct show only if other code can use them.
+    assert_entry(stock, "stock::Count", "pub struct Count");
+    assert_entry(stock, "stock::Count::0", "pub u64");
+    assert_entry(stock, "stock::Wrap", "pub struct Wrap");
+    assert!(!stock.contains_key("stock::Wrap::0"), "{stock:#?}");
+    // Each impl that a macro generates has its own entry.
+    assert_entry(stock, "stock::Count impl From<u8> for Count", "");
+    assert_entry(stock, "stock::Count impl From<u16> for Count", "");
+    // An impl of a trait for a type of another crate goes with the trait.
+    assert_entry(stock, "stock::Priced impl Priced for u32", "");
+}
+
+#[test]
+fn rejects_an_unknown_user_crate() {
+    let output = overarcher(&fixture(), &["--user-crate", "nope"]);
+    assert!(!output.status.success());
 }
 
 #[test]
@@ -141,11 +219,16 @@ fn shows_the_changes_since_a_revision() {
     );
     edit(&cart, "self.items.len()", "self.items.iter().count()");
     edit(&cart, "pub(super) fn clear(", "pub(super) fn empty(");
+    let stock = dir.join("stock/src/lib.rs");
     edit(
-        &dir.join("stock/src/lib.rs"),
+        &stock,
         "pub trait Priced",
         "pub fn restock() {}\n\npub trait Priced",
     );
+    edit(&stock, "Ok = 1", "Ok = 7");
+    edit(&stock, "Opts { x: 4 }", "Opts { x: 9 }");
+    edit(&stock, "\"{} items\"", "\"{} things\"");
+    edit(&stock, "#[non_exhaustive]\n", "");
 
     let json: Value =
         serde_json::from_str(&run(&dir, &["--base", "HEAD", "--format", "json"])).unwrap();
@@ -171,6 +254,12 @@ fn shows_the_changes_since_a_revision() {
 
     let stock = group("crate", "stock");
     assert_eq!(names(stock, "added"), ["stock::restock"]);
+    let mut changed = names(stock, "changed");
+    changed.sort();
+    assert_eq!(
+        changed,
+        ["stock::Code::Ok", "stock::DEF", "stock::FMT", "stock::Opts"]
+    );
 
     let internal = group("internal", "shop");
     assert_eq!(names(internal, "added"), ["shop::cart::Cart::empty"]);
@@ -179,6 +268,15 @@ fn shows_the_changes_since_a_revision() {
     // The changes to bodies, for example of `Cart::len`, are not interface
     // changes, so no other group changed.
     assert_eq!(groups.len(), 3, "{json}");
+}
+
+/// Two runs on the same source give the same listing.
+#[test]
+fn lists_the_same_source_the_same_way() {
+    let first = run(&fixture(), &["--format", "json"]);
+    for _ in 0..3 {
+        assert_eq!(run(&fixture(), &["--format", "json"]), first);
+    }
 }
 
 fn edit(path: &Path, from: &str, to: &str) {
