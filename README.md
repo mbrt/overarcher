@@ -62,4 +62,5 @@ whole interface: `+` for an added entry, `-` for a removed one, both for a
 changed one, and a space for the others. A path that is in both revisions with
 another declaration is changed. A moved or renamed item is removed at one path
 and added at the other. `--context N` keeps only N unchanged entries around
-each change. The Markdown report has one `diff` block for each tier and crate.
+each change, and a `...` line replaces the others. JSON output always has all
+the entries. The Markdown report has one `diff` block for each tier and crate.

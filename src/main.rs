@@ -51,7 +51,9 @@ struct Args {
     format: Format,
 
     /// Show only this many unchanged entries around each change, instead of
-    /// the whole interface of each tier and crate that changed.
+    /// the whole interface of each tier and crate that changed. A `...` line
+    /// replaces the entries that it leaves out. Only text and Markdown diffs
+    /// use it: JSON always has all the entries.
     #[arg(long)]
     context: Option<usize>,
 
