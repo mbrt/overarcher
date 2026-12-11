@@ -1,0 +1,18 @@
+[package]
+name = "overarcher"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Lists the interfaces of a Rust workspace and shows how they change between revisions"
+repository = "https://github.com/mbrt/overarcher"
+publish = false
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.5", features = ["derive"] }
+rustdoc-types = "=0.61.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[dev-dependencies]
+tempfile = "3"
